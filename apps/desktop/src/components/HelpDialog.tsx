@@ -21,6 +21,7 @@ const KEYS: Array<[string, string]> = [
   ['p  x', 'Palm mute, note étouffée'],
   ['c', 'Insérer un accord (bibliothèque)'],
   ['Ctrl+D', 'Dupliquer la mesure ou les mesures sélectionnées'],
+  ['Alt+Maj+← →', 'Déplacer la mesure (ou la sélection) vers la gauche / droite'],
   ['Ctrl+S', 'Enregistrer dans Mes morceaux'],
   ['Ctrl+Maj+O', 'Mes morceaux (récents, recherche, favoris)'],
   ['Ctrl+Maj+E', 'Exporter en audio MP3 ou WAV'],
@@ -76,6 +77,9 @@ export function HelpDialog() {
       </table>
       <p className="hint">
         Une mesure encadrée en rouge a une durée totale qui ne correspond pas à sa signature : l’étiquette indique le compte, par exemple « 3½ / 4 temps » (il manque ½ temps) ou « 5 / 4 temps » (1 temps en trop). Ajoutez, retirez ou changez la durée de notes jusqu’à ce que le rouge disparaisse.
+        <br />
+        Déplacer des mesures : attrapez la poignée ⠿ en haut à droite d’une mesure et déposez-la ailleurs (avec une sélection, tout le bloc suit).
+        Lecture : ▶ part de la note sélectionnée si vous en avez choisi une depuis l’arrêt, sinon il reprend où la lecture s’était arrêtée.
         <br />
         Sélection : glissez la souris sur la tablature (ou Maj+clic) pour sélectionner plusieurs temps ou mesures, puis copiez, dupliquez ou bouclez.
         Les menus « Bend ▾ » et « Slide ▾ » règlent la hauteur et la direction ; « Son » dans le panneau Pistes choisit clean, crunch ou distorsion ; « Plus… » ajoute D.C., D.S. et Coda.

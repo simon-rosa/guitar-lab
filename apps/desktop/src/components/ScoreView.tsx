@@ -4,7 +4,7 @@
  * ouvre le sélecteur de frette ; on peut aussi taper la frette au clavier.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { barFillInfo, deleteBars, insertBarAfter, selectedBeats, setCursor } from '@guitar-lab/core';
+import { barFillInfo, deleteBars, moveBars, insertBarAfter, selectedBeats, setCursor } from '@guitar-lab/core';
 import { BAR_START_ROOM, player } from '../audio/player';
 import { useApp, useEditor } from '../app/store';
 import { FretPicker } from './FretPicker';
@@ -112,6 +112,84 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
     app.edit((st) => deleteBars(st, bar));
     app.notify(last ? 'Mesure vidée (il en faut au moins une). Ctrl+Z pour annuler.' : `Mesure ${bar + 1} supprimée. Ctrl+Z pour annuler.`);
   };
+
+  // Glisser-déposer de mesures par leur poignée ⠿ (en haut à droite de chaque mesure).
+  const [barDrag, setBarDrag] = useState<{ from: number; to: number; dest: number | null } | null>(null);
+  const barRectsRef = useRef(barRects);
+  barRectsRef.current = barRects;
+  const barDragRef = useRef(barDrag);
+  const updateBarDrag = (d: typeof barDrag) => {
+    barDragRef.current = d;
+    setBarDrag(d);
+  };
+
+  const startBarDrag = (e: React.MouseEvent, bar: number) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const app = useApp.getState();
+    app.setPicker(false);
+    const s = app.history.present;
+    // La poignée d'une mesure sélectionnée emporte toute la sélection.
+    let from = bar;
+    let to = bar;
+    if (s.anchor) {
+      const lo = Math.min(s.anchor.bar, s.cursor.bar);
+      const hi = Math.max(s.anchor.bar, s.cursor.bar);
+      if (bar >= lo && bar <= hi) [from, to] = [lo, hi];
+    }
+    updateBarDrag({ from, to, dest: null });
+    const host = hostRef.current!;
+    const onMove = (ev: MouseEvent) => {
+      const hr = host.getBoundingClientRect();
+      const x = ev.clientX - hr.left;
+      const y = ev.clientY - hr.top;
+      const r = barRectsRef.current.find((b) => x >= b.x && x <= b.x + b.w && y >= b.top - 30 && y <= b.bottom + 16);
+      if (!r) return;
+      const d = barDragRef.current;
+      const dest = x > r.x + r.w / 2 ? r.bar + 1 : r.bar;
+      if (d && d.dest !== dest) updateBarDrag({ ...d, dest });
+    };
+    const finish = (commit: boolean) => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      window.removeEventListener('keydown', onKey, true);
+      const d = barDragRef.current;
+      updateBarDrag(null);
+      if (commit && d && d.dest !== null && (d.dest < d.from || d.dest > d.to + 1)) {
+        const st = useApp.getState();
+        const count = d.to - d.from + 1;
+        const newStart = d.dest > d.to ? d.dest - count : d.dest;
+        st.edit((x) => moveBars(x, d.from, d.to, d.dest!));
+        st.notify(
+          count === 1
+            ? `Mesure ${d.from + 1} déplacée en position ${newStart + 1}. Ctrl+Z pour annuler.`
+            : `Mesures ${d.from + 1} à ${d.to + 1} déplacées en position ${newStart + 1}. Ctrl+Z pour annuler.`,
+        );
+      }
+    };
+    const onUp = () => finish(true);
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') {
+        ev.stopPropagation();
+        finish(false);
+      }
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('keydown', onKey, true);
+  };
+
+  // Repère d'insertion pendant le glisser : trait vertical à la frontière visée.
+  const dropMarker = (() => {
+    if (!barDrag || barDrag.dest === null) return null;
+    const { dest, from, to } = barDrag;
+    if (dest >= from && dest <= to + 1) return null;
+    const at = barRects.find((b) => b.bar === dest);
+    const last = barRects[barRects.length - 1];
+    if (at) return { x: at.x, top: at.top, h: at.bottom - at.top };
+    if (last && dest === last.bar + 1) return { x: last.x + last.w, top: last.top, h: last.bottom - last.top };
+    return null;
+  })();
 
   // Garder le curseur (et le sélecteur) visibles.
   useEffect(() => {
@@ -263,9 +341,24 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
                 >
                   −
                 </button>
+                <button
+                  type="button"
+                  className={`bar-grip${barDrag && r.bar >= barDrag.from && r.bar <= barDrag.to ? ' dragging' : ''}`}
+                  style={{ left: r.x + r.w - 22, top: r.top - 21 }}
+                  title={`Glisser pour déplacer la mesure ${r.bar + 1} (ou les mesures sélectionnées)`}
+                  aria-label={`Déplacer la mesure ${r.bar + 1}`}
+                  onMouseDown={(e) => startBarDrag(e, r.bar)}
+                >
+                  ⠿
+                </button>
               </div>
             );
           })}
+          {barDrag &&
+            barRects
+              .filter((r) => r.bar >= barDrag.from && r.bar <= barDrag.to)
+              .map((r) => <div key={`m${r.bar}`} className="bar-moving" style={{ left: r.x, top: r.top, width: r.w, height: r.bottom - r.top }} />)}
+          {dropMarker && <div className="bar-drop" style={{ left: dropMarker.x - 2, top: dropMarker.top - 6, height: dropMarker.h + 12 }} />}
         </div>
         {cursorRect && (
           <div className="cursor-layer" aria-hidden>

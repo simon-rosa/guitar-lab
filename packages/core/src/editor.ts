@@ -397,6 +397,33 @@ export function duplicateBars(s: EditorState, from: number, to = from): EditorSt
   return { ...setCursor(st, { bar: b + 1, beat: 0 }), anchor: null };
 }
 
+/**
+ * Déplace les mesures `from`..`to` (toutes les pistes, avec leur signature, section,
+ * reprises…) pour qu'elles commencent avant la mesure `dest` (indice d'origine,
+ * 0 à nombre de mesures). La sélection suit les mesures déplacées.
+ */
+export function moveBars(s: EditorState, from: number, to: number, dest: number): EditorState {
+  const [a, b] = from <= to ? [from, to] : [to, from];
+  const n = s.song.masterBars.length;
+  if (a < 0 || b >= n || dest < 0 || dest > n) return s;
+  if (dest >= a && dest <= b + 1) return s; // déposé sur place
+  const count = b - a + 1;
+  const newStart = dest > b ? dest - count : dest;
+  const move = <T,>(arr: T[]) => {
+    const block = arr.splice(a, count);
+    arr.splice(newStart, 0, ...block);
+  };
+  const st = withSong(s, (song) => {
+    move(song.masterBars);
+    for (const t of song.tracks) move(t.bars);
+  });
+  const shift = newStart - a;
+  const inBlock = (bar: number) => bar >= a && bar <= b;
+  const anchor = s.anchor && inBlock(s.anchor.bar) ? { ...s.anchor, bar: s.anchor.bar + shift } : null;
+  const cursorBar = inBlock(s.cursor.bar) ? s.cursor.bar + shift : newStart;
+  return { ...st, cursor: { ...s.cursor, bar: cursorBar, beat: inBlock(s.cursor.bar) ? s.cursor.beat : 0 }, anchor };
+}
+
 export function insertBarBefore(s: EditorState, barIndex: number): EditorState {
   const st = withSong(s, (song) => {
     song.masterBars.splice(barIndex, 0, createMasterBar(song.masterBars[barIndex] as MasterBar));

@@ -165,3 +165,32 @@ describe('compte des temps de la mesure', () => {
     expect(info.text).toBe('5 / 6 croches');
   });
 });
+
+describe('déplacer des mesures', () => {
+  const frets = (s: EditorState) => s.song.tracks[0].bars.map((b) => b.voices[0].beats[0]?.notes[0]?.fret ?? '-').join(' ');
+  const build = async () => {
+    const { moveRightFree } = await import('../src');
+    let s = createEditorState(createSong({ bars: 5 }));
+    for (let i = 0; i < 5; i++) s = setFret(setCursor(s, { bar: i, beat: 0 }), i + 1);
+    s = updateMasterBar(s, 1, { section: { marker: 'B', text: 'Refrain' } });
+    void moveRightFree;
+    return s;
+  };
+  it('vers la droite et vers la gauche, avec la section', async () => {
+    const { moveBars } = await import('../src');
+    let s = await build();
+    s = moveBars(s, 1, 1, 4); // mesure 2 avant la mesure 5
+    expect(frets(s)).toBe('1 3 4 2 5');
+    expect(s.song.masterBars[3].section?.text).toBe('Refrain');
+    s = moveBars(s, 3, 3, 0); // et tout au début
+    expect(frets(s)).toBe('2 1 3 4 5');
+    expect(s.cursor.bar).toBe(0);
+  });
+  it('un bloc de mesures, jusqu’à la fin', async () => {
+    const { moveBars } = await import('../src');
+    let s = await build();
+    s = moveBars(s, 0, 1, 5);
+    expect(frets(s)).toBe('3 4 5 1 2');
+    expect(moveBars(s, 1, 2, 2)).toBe(s); // déposé sur place : rien ne change
+  });
+});

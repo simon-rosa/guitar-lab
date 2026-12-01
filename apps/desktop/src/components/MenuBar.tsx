@@ -5,6 +5,7 @@ import { input_midi_input } from '@guitar-lab/features';
 import { runAction, writeNote } from '../app/actions';
 import { exportAs, newSong, openAny, openFromLibrary, saveFileCopy } from '../app/files';
 import { useLibrary } from './LibraryDialog';
+import { useShallow } from 'zustand/react/shallow';
 import { getEditor, useApp, type DialogId } from '../app/store';
 import { isPreview, isTauri } from '../app/platform';
 
@@ -76,7 +77,13 @@ function Menu({ label, items }: { label: string; items: Item[] }) {
 const sep: Item = { label: '', separator: true };
 
 export function MenuBar({ right }: { right?: ReactNode }) {
-  const st = useApp();
+  // Abonnement limité aux réglages affichés dans les menus (pas à la lecture en cours).
+  const st = {
+    ...useApp(useShallow((x) => ({ theme: x.theme, layout: x.layout, notation: x.notation, showAllTracks: x.showAllTracks, showFretboard: x.showFretboard, auditionNotes: x.auditionNotes }))),
+    setPrefs: useApp.getState().setPrefs,
+    notify: useApp.getState().notify,
+    openDialog: useApp.getState().openDialog,
+  };
   const open = (d: DialogId) => () => st.openDialog(d);
   const [midiOn, setMidiOn] = useState(false);
   const midiStop = useRef<(() => void) | null>(null);

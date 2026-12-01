@@ -118,6 +118,9 @@ class Player {
     // L'aperçu en ligne ne sert pas les .sf2 : la banque y est livrée en base64 (.txt) et décodée ici.
     if (!isPreview()) settings.player.soundFont = new URL('soundfont/sonivox.sf2', document.baseURI).href;
     settings.player.scrollElement = scrollElement;
+    // Défilement pendant la lecture : on garde visible la rangée au-dessus de la ligne
+    // (compte des temps, poignées ⠿ de déplacement des mesures).
+    settings.player.scrollOffsetY = -44;
     settings.player.enableCursor = true;
     settings.player.enableAnimatedBeatCursor = true;
     // Les clics servent à l'édition, pas à déplacer la tête de lecture.
@@ -141,7 +144,14 @@ class Player {
     window.addEventListener('keydown', this.unlockAudio, true);
     window.addEventListener('pointerdown', this.unlockAudio, true);
     api.playerReady.on(() => useApp.getState().setPlayer({ ready: true, loadingSoundFont: 1 }));
-    api.playerStateChanged.on((e) => useApp.getState().setPlayer({ playing: e.state === alphaTab.synth.PlayerState.Playing }));
+    api.playerStateChanged.on((e) => {
+      const playing = e.state === alphaTab.synth.PlayerState.Playing;
+      // Arrêt demandé par l'utilisateur : la position a déjà été notée au clic (l'annonce
+      // du lecteur arrive un peu plus tard, parfois après un clic sur une autre note).
+      if (!playing && !this.stopRequested) this.rememberStopCursor();
+      if (!playing) this.stopRequested = false;
+      useApp.getState().setPlayer({ playing });
+    });
     api.playerPositionChanged.on((e) => {
       const st = useApp.getState();
       st.setPlayer({ currentTime: e.currentTime, endTime: e.endTime });
@@ -426,20 +436,61 @@ class Player {
 
   // ------------------------------------------------------------ transport
 
+  /** Position du curseur d'édition quand la lecture s'est arrêtée (pause, stop ou fin). */
+  private resumeKey: string | null = null;
+  private stopRequested = false;
+
+  private static cursorKey(c: Cursor): string {
+    return `${c.track}:${c.bar}:${c.voice}:${c.beat}`;
+  }
+
+  /** Mémorise la position d'édition au moment où la lecture s'arrête. */
+  rememberStopCursor() {
+    const s = useApp.getState().history.present;
+    this.resumeKey = Player.cursorKey(s.anchor ?? s.cursor) + (s.anchor ? `>${Player.cursorKey(s.cursor)}` : '');
+  }
+
+  /**
+   * ▶ : si une note a été choisie depuis l'arrêt (clic, flèches, sélection), la lecture
+   * part de cette note (ou du début de la sélection) ; sinon elle reprend où elle s'était arrêtée.
+   */
   playPause() {
-    this.api?.playPause();
+    const api = this.api;
+    if (!api) return;
+    if (useApp.getState().player.playing) {
+      this.rememberStopCursor();
+      this.stopRequested = true;
+      api.pause();
+      return;
+    }
+    const s = useApp.getState().history.present;
+    const key = Player.cursorKey(s.anchor ?? s.cursor) + (s.anchor ? `>${Player.cursorKey(s.cursor)}` : '');
+    if (key !== this.resumeKey) {
+      const start = s.anchor && (s.anchor.bar < s.cursor.bar || (s.anchor.bar === s.cursor.bar && s.anchor.beat < s.cursor.beat)) ? s.anchor : s.cursor;
+      this.playFrom({ ...s.cursor, bar: start.bar, beat: start.beat });
+      return;
+    }
+    api.play();
   }
 
   stop() {
+    // Après ⏮, ▶ repart du début tant qu'on ne choisit pas une autre note.
+    this.rememberStopCursor();
+    if (useApp.getState().player.playing) this.stopRequested = true;
     this.api?.stop();
   }
 
   playFrom(c: Cursor) {
     const api = this.api;
     if (!api || !this.score) return;
-    const beat = findAlphaTabBeat(this.score, c);
+    const beat = findAlphaTabBeat(this.score, { ...c, beat: Math.min(c.beat, Math.max(0, this.beatCount(c) - 1)) });
     if (beat) api.tickPosition = beat.absolutePlaybackStart;
     api.play();
+  }
+
+  private beatCount(c: Cursor): number {
+    const bar = useApp.getState().history.present.song.tracks[c.track]?.bars[c.bar];
+    return bar?.voices[c.voice]?.beats.length ?? 0;
   }
 
   setSpeed(speed: number) {

@@ -2,6 +2,7 @@
  * Manche virtuel : montre les notes sous le curseur (ou en cours de lecture)
  * et sert à la saisie à la souris — un clic écrit la frette sur la corde.
  */
+import { useMemo } from 'react';
 import { pitchName } from '@guitar-lab/core';
 import { writeNote } from '../app/actions';
 import { useApp, useEditor } from '../app/store';
@@ -14,7 +15,6 @@ export function Fretboard() {
   const playing = useApp((st) => st.player.playing);
   const playingBeat = useApp((st) => st.player.playingBeat);
   const track = s.song.tracks[s.cursor.track];
-  if (track.kind === 'drums') return <div className="fretboard empty">Piste de batterie : saisissez la touche General MIDI au clavier (36 = grosse caisse, 38 = caisse claire, 42 = charleston).</div>;
 
   const ref = playing && playingBeat && playingBeat.track === s.cursor.track ? playingBeat : s.cursor;
   const beat = track.bars[ref.bar]?.voices[ref.voice]?.beats[ref.beat];
@@ -32,9 +32,11 @@ export function Fretboard() {
     writeNote(fret, { string, advance: useApp.getState().autoAdvance });
   };
 
-  return (
-    <div className="fretboard" aria-label="Manche virtuel">
-      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Notes sur le manche">
+  // Le manche (bois, frettes, cordes, zones cliquables) ne change qu'avec l'accordage :
+  // pendant la lecture, seules les notes jouées se redessinent.
+  const board = useMemo(
+    () => (
+      <g>
         <rect x={nut} y={12} width={width - nut - 10} height={strings * rowH} className="fb-wood" rx={3} />
         {INLAYS.map((f) => (
           <circle key={f} cx={(fretX(f - 1) + fretX(f)) / 2} cy={12 + (strings * rowH) / 2} r={5} className="fb-inlay" />
@@ -80,6 +82,18 @@ export function Fretboard() {
           }),
         )}
         {track.capo > 0 && <rect x={fretX(track.capo) - 6} y={8} width={8} height={strings * rowH + 8} rx={3} className="fb-capo" />}
+      </g>
+    ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [track.tuning, track.capo, s.cursor.string, strings],
+  );
+
+  if (track.kind === 'drums') return <div className="fretboard empty">Piste de batterie : saisissez la touche General MIDI au clavier (36 = grosse caisse, 38 = caisse claire, 42 = charleston).</div>;
+
+  return (
+    <div className="fretboard" aria-label="Manche virtuel">
+      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Notes sur le manche">
+        {board}
         {notes.map((n) => {
           const f = n.fret + track.capo;
           const cx = f === 0 ? nut - 14 : (fretX(f - 1) + fretX(f)) / 2;

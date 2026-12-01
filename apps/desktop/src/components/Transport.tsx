@@ -1,5 +1,6 @@
 /** Barre de transport : lecture, boucle, vitesse, métronome, décompte. */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { barFillInfo, currentBeat, setSongReverb, setSongTempo, tempoAtBars } from '@guitar-lab/core';
 import { DEFAULT_REVERB, setReverb } from '../audio/fx';
 import { player } from '../audio/player';
@@ -73,15 +74,30 @@ const fmt = (ms: number) => {
 };
 
 
+/**
+ * Temps de lecture : seul composant abonné à la position, qui change plusieurs fois
+ * par seconde. Le reste de la barre ne se redessine pas pendant la lecture.
+ */
+function TimeDisplay() {
+  const t = useApp(useShallow((st) => ({ ready: st.player.ready, cur: Math.floor(st.player.currentTime / 1000), end: Math.floor(st.player.endTime / 1000), loading: st.player.loadingSoundFont })));
+  return (
+    <span className="time">
+      {t.ready ? `${fmt(t.cur * 1000)} / ${fmt(t.end * 1000)}` : t.loading > 0 ? `Sons… ${Math.round(t.loading * 100)} %` : 'Chargement des sons…'}
+    </span>
+  );
+}
+
 export function Transport() {
-  const p = useApp((s) => s.player);
+  // Tout l'état du lecteur sauf ce qui bouge pendant la lecture (position, temps joué).
+  const p = useApp(useShallow(({ player: { currentTime: _c, endTime: _e, playingBeat: _b, ...rest } }) => rest));
   const s = useEditor();
   const beat = currentBeat(s);
   const track = s.song.tracks[s.cursor.track];
   const mb = s.song.masterBars[s.cursor.bar];
   const fillInfo = barFillInfo(track.bars[s.cursor.bar], mb);
   const fill = fillInfo.status;
-  const tempo = tempoAtBars(s.song)[s.cursor.bar];
+  const tempos = useMemo(() => tempoAtBars(s.song), [s.song]);
+  const tempo = tempos[s.cursor.bar];
 
   return (
     <footer className="transport">
@@ -132,9 +148,7 @@ export function Transport() {
         <button type="button" className={`tool${p.countIn ? ' active' : ''}`} title="Décompte avant lecture" aria-pressed={p.countIn} onClick={() => player.setCountIn(!p.countIn)}>
           1-2-3
         </button>
-        <span className="time">
-          {p.ready ? `${fmt(p.currentTime)} / ${fmt(p.endTime)}` : p.loadingSoundFont > 0 ? `Sons… ${Math.round(p.loadingSoundFont * 100)} %` : 'Chargement des sons…'}
-        </span>
+        <TimeDisplay />
       </div>
       <div className="status" aria-live="polite">
         <span>Mesure {s.cursor.bar + 1}/{s.song.masterBars.length}</span>

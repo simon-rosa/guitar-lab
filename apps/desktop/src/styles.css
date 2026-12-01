@@ -2087,3 +2087,48 @@ legend {
   font-size: 10.5px;
   color: var(--ink-2);
 }
+
+/* ---------- Déplacement des mesures ---------- */
+.bar-grip {
+  position: absolute;
+  width: 20px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 18px;
+  opacity: 0.45;
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.bar-grip:hover,
+.bar-grip.dragging {
+  opacity: 1;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.bar-grip.dragging {
+  cursor: grabbing;
+}
+
+.bar-moving {
+  position: absolute;
+  background: var(--accent-soft);
+  outline: 2px dashed var(--accent);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.bar-drop {
+  position: absolute;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}

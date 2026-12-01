@@ -14,7 +14,7 @@ export type ActionId =
   | 'beat.dot' | 'beat.triplet' | 'beat.pickUp' | 'beat.pickDown'
   | 'note.tie' | 'note.hammer' | 'note.slide' | 'note.bend' | 'note.vibrato' | 'note.palmMute'
   | 'note.dead' | 'note.letRing' | 'note.harmonic' | 'note.ghost' | 'note.accent' | 'note.staccato' | 'note.tap'
-  | 'bar.insert' | 'bar.delete' | 'bar.fill' | 'bar.duplicate' | 'edit.chord'
+  | 'bar.insert' | 'bar.delete' | 'bar.fill' | 'bar.duplicate' | 'bar.moveLeft' | 'bar.moveRight' | 'edit.chord'
   | 'voice.1' | 'voice.2' | 'voice.3' | 'voice.4'
   | 'transpose.up' | 'transpose.down'
   | 'play.toggle' | 'play.fromCursor' | 'play.loop'
@@ -75,6 +75,8 @@ export const ACTIONS: ActionInfo[] = [
   { id: 'bar.delete', label: 'Supprimer la mesure', group: 'Mesures' },
   { id: 'bar.fill', label: 'Compléter la mesure avec des silences', group: 'Mesures' },
   { id: 'bar.duplicate', label: 'Dupliquer la mesure (ou les mesures sélectionnées)', group: 'Mesures' },
+  { id: 'bar.moveLeft', label: 'Déplacer la mesure vers la gauche', group: 'Mesures' },
+  { id: 'bar.moveRight', label: 'Déplacer la mesure vers la droite', group: 'Mesures' },
   { id: 'edit.chord', label: 'Insérer un accord…', group: 'Édition' },
   { id: 'voice.1', label: 'Voix 1', group: 'Mesures' },
   { id: 'voice.2', label: 'Voix 2', group: 'Mesures' },
@@ -148,6 +150,8 @@ export const DEFAULT_KEYMAP: Keymap = {
   'bar.delete': ['Ctrl+Delete', 'Ctrl+Backspace'],
   'bar.fill': ['f'],
   'bar.duplicate': ['Ctrl+d'],
+  'bar.moveLeft': ['Alt+Shift+ArrowLeft'],
+  'bar.moveRight': ['Alt+Shift+ArrowRight'],
   'edit.chord': ['c'],
   'voice.1': ['Ctrl+1'],
   'voice.2': ['Ctrl+2'],
