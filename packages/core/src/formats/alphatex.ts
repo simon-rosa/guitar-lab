@@ -42,13 +42,15 @@ function noteEffects(n: Note): string[] {
   }
   if (e.bend) {
     const v = Math.round(e.bend.semitones * 2); // quarts de ton
-    const pts =
-      e.bend.type === 'bend' ? [0, v]
-      : e.bend.type === 'release' ? [v, 0]
-      : e.bend.type === 'bend-release' ? [0, v, v, 0]
-      : e.bend.type === 'pre-bend' ? [v, v]
-      : [v, 0];
-    fx.push(`b (${pts.join(' ')})`);
+    // Points exacts (position 0 à 60, hauteur) : la corde monte vite puis tient la note,
+    // comme un vrai bend ; sans cela la hauteur glisserait sur toute la durée de la note.
+    const [type, pts] =
+      e.bend.type === 'bend' ? ['bend', [0, 0, 10, v, 60, v]]
+      : e.bend.type === 'release' ? ['release', [0, v, 10, 0, 60, 0]]
+      : e.bend.type === 'bend-release' ? ['bendrelease', [0, 0, 10, v, 40, v, 50, 0, 60, 0]]
+      : e.bend.type === 'pre-bend' ? ['prebend', [0, v, 60, v]]
+      : ['prebendrelease', [0, v, 24, 0, 60, 0]]; // le dessin lit le 2e point comme arrivée
+    fx.push(`be ${type} (${pts.join(' ')})`);
   }
   if (e.vibrato) fx.push(e.vibrato === 'wide' ? 'vw' : 'v');
   if (e.harmonic) fx.push({ natural: 'nh', artificial: 'ah', pinch: 'ph', tap: 'th', semi: 'sh' }[e.harmonic]);

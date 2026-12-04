@@ -121,6 +121,8 @@ class Player {
     // Défilement pendant la lecture : on garde visible la rangée au-dessus de la ligne
     // (compte des temps, poignées ⠿ de déplacement des mesures).
     settings.player.scrollOffsetY = -44;
+    // Durée de la montée d'un bend (le reste de la note tient la hauteur atteinte).
+    settings.player.songBookBendDuration = 160;
     settings.player.enableCursor = true;
     settings.player.enableAnimatedBeatCursor = true;
     // Les clics servent à l'édition, pas à déplacer la tête de lecture.

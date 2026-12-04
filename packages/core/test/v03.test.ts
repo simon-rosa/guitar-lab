@@ -65,9 +65,9 @@ describe('techniques fines', () => {
   it('bend : amplitude et type réglables', () => {
     let s = setFret(createEditorState(createSong({ bars: 1 })), 7);
     s = setNoteEffect(s, 'bend', { type: 'pre-bend-release', semitones: 3 });
-    expect(songToAlphaTex(s.song)).toContain('b (6 0)');
+    expect(songToAlphaTex(s.song)).toContain('be prebendrelease (0 6 24 0 60 0)');
     s = setNoteEffect(s, 'bend', { type: 'bend', semitones: 1 });
-    expect(songToAlphaTex(s.song)).toContain('b (0 2)');
+    expect(songToAlphaTex(s.song)).toContain('be bend (0 0 10 2 60 2)');
     s = setNoteEffect(s, 'bend', undefined);
     expect(s.song.tracks[0].bars[0].voices[0].beats[0].notes[0].effects.bend).toBeUndefined();
   });
