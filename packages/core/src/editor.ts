@@ -82,7 +82,17 @@ function beatAtCursor(song: Draft<Song>, c: Cursor, duration: Duration, create: 
   const bar = song.tracks[c.track].bars[c.bar];
   ensureVoice(bar, c.voice);
   const beats = bar.voices[c.voice].beats;
-  if (c.beat < beats.length) return beats[c.beat];
+  if (c.beat < beats.length) {
+    const b = beats[c.beat];
+    // Écrire sur un silence automatique : il devient un vrai temps, à la durée choisie.
+    if (create && b.autoRest) {
+      delete b.autoRest;
+      b.duration = duration;
+      b.dots = 0;
+      delete b.tuplet;
+    }
+    return b;
+  }
   if (!create) return undefined;
   const b = createBeat(duration);
   beats.push(b);
@@ -170,7 +180,9 @@ export function setDuration(s: EditorState, duration: Duration): EditorState {
   if (!beat) return next;
   const c = s.cursor;
   return withSong(next, (song) => {
-    song.tracks[c.track].bars[c.bar].voices[c.voice].beats[c.beat].duration = duration;
+    const b = song.tracks[c.track].bars[c.bar].voices[c.voice].beats[c.beat];
+    delete b.autoRest; // durée choisie à la main : ce silence est voulu
+    b.duration = duration;
   });
 }
 
@@ -702,3 +714,63 @@ export function replaceSong(s: EditorState, song: Song): EditorState {
 }
 
 export { uid };
+
+// ---------------------------------------------------------------- mesures complètes
+
+/** Silences alignés sur les temps pour aller de `start` à `end` ticks (noire, puis blanche…). */
+function restsBetween(start: number, end: number): Beat[] {
+  const out: Beat[] = [];
+  const sizes = ([1, 2, 4, 8, 16, 32, 64] as Duration[]).map((d) => ({ d, t: beatTicks({ duration: d, dots: 0 }) }));
+  let pos = start;
+  let guard = 0;
+  while (end - pos >= sizes[sizes.length - 1].t && guard++ < 64) {
+    const fit = sizes.filter((x) => x.t <= end - pos);
+    const aligned = fit.find((x) => pos % x.t === 0) ?? fit[0];
+    out.push({ ...createBeat(aligned.d), autoRest: true });
+    pos += aligned.t;
+  }
+  return out;
+}
+
+/**
+ * Complète chaque mesure par des silences automatiques pour que son total soit juste :
+ * on retire les anciens silences automatiques, puis on comble ce qui manque à la fin.
+ * Une mesure trop longue reste trop longue (rien n'est supprimé de ce qu'on a écrit).
+ * Les voix 2 à 4 ne sont complétées que si elles contiennent quelque chose.
+ * Le curseur et la sélection suivent les temps qui ont bougé.
+ */
+export function completeBars(s: EditorState): EditorState {
+  type Change = { t: number; b: number; v: number; beats: Beat[]; map: (i: number) => number };
+  const changes: Change[] = [];
+  s.song.tracks.forEach((track, t) => {
+    track.bars.forEach((bar, b) => {
+      const mb = s.song.masterBars[b];
+      if (!mb || mb.anacrusis) return;
+      const cap = barCapacityTicks(mb);
+      bar.voices.forEach((voice, v) => {
+        const real = voice.beats.filter((x) => !x.autoRest);
+        if (v > 0 && real.length === 0) {
+          if (voice.beats.length) changes.push({ t, b, v, beats: [], map: () => 0 });
+          return;
+        }
+        const used = real.reduce((n, x) => n + beatTicks(x), 0);
+        const fill = used < cap ? restsBetween(used, cap) : [];
+        const old = voice.beats.filter((x) => x.autoRest);
+        const same = old.length === fill.length && old.every((x, i) => x.duration === fill[i].duration && x.dots === 0 && !x.tuplet) && voice.beats.slice(real.length).every((x) => x.autoRest);
+        if (same) return;
+        // Position d'un ancien indice dans la nouvelle liste.
+        const realBefore = (i: number) => voice.beats.slice(0, i).filter((x) => !x.autoRest).length;
+        changes.push({ t, b, v, beats: [...real, ...fill], map: (i) => realBefore(i) });
+      });
+    });
+  });
+  if (!changes.length) return s;
+  const st = withSong(s, (song) => {
+    for (const ch of changes) song.tracks[ch.t].bars[ch.b].voices[ch.v].beats = ch.beats as Draft<Beat>[];
+  });
+  const remap = (c: Cursor): Cursor => {
+    const ch = changes.find((x) => x.t === c.track && x.b === c.bar && x.v === c.voice);
+    return ch ? { ...c, beat: ch.map(c.beat) } : c;
+  };
+  return { ...st, cursor: remap(s.cursor), anchor: s.anchor ? remap(s.anchor) : null };
+}

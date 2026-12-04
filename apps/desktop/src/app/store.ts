@@ -6,6 +6,7 @@
 import { create } from 'zustand';
 import {
   commit,
+  completeBars,
   createEditorState,
   createHistory,
   createSong,
@@ -56,6 +57,8 @@ interface Prefs {
   welcomeDone: boolean;
   /** Jouer chaque note au moment où on l'écrit. */
   auditionNotes: boolean;
+  /** Compléter automatiquement chaque mesure par des silences. */
+  autoRests: boolean;
 }
 
 
@@ -109,6 +112,7 @@ function loadPrefs(): Prefs {
     autoAdvance: true,
     welcomeDone: false,
     auditionNotes: true,
+    autoRests: true,
   };
   try {
     const raw = localStorage.getItem(PREFS_KEY);
@@ -160,8 +164,10 @@ export const useApp = create<AppState>((set, get) => ({
 
   edit: (fn) =>
     set((st) => {
-      const next = fn(st.history.present);
+      let next = fn(st.history.present);
       if (next === st.history.present) return {};
+      // Mesures complétées par des silences, sauf si l'option est désactivée.
+      if (st.autoRests && next.song !== st.history.present.song) next = completeBars(next);
       // Une modification qui ne touche que le curseur n'est pas une modification.
       if (next.song === st.history.present.song) return { history: replacePresent(st.history, next) };
       return { history: commit(st.history, next), dirty: true };
@@ -186,6 +192,7 @@ export const useApp = create<AppState>((set, get) => ({
       autoAdvance: s.autoAdvance,
       welcomeDone: s.welcomeDone,
       auditionNotes: s.auditionNotes,
+      autoRests: s.autoRests,
     });
   },
   setPlayer: (p) => set((st) => ({ player: { ...st.player, ...p } })),

@@ -95,6 +95,11 @@ export interface Beat {
   /** Un temps sans note est un silence. */
   notes: Note[];
   effects: BeatEffects;
+  /**
+   * Silence ajouté automatiquement pour compléter la mesure : il se recalcule à chaque
+   * modification et devient une vraie note dès qu'on écrit dessus.
+   */
+  autoRest?: boolean;
 }
 
 export interface Voice {

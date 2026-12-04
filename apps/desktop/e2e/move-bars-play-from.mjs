@@ -4,6 +4,7 @@ const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome'
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
+page.on('console', (m) => { if (m.text().startsWith('[playFrom]')) console.log('   ', m.text()); });
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 const ok = (c, l) => { console.log(c ? '✓' : '✗', l); if (!c) process.exitCode = 1; };
 await page.goto('http://localhost:1420/');
@@ -51,7 +52,7 @@ await clickBeat(1, 0);
 await page.keyboard.press('Space');
 await page.waitForTimeout(250);
 s = await state();
-ok(s.pbar === 1 && s.pbeat === 0, `Espace après un clic sur une autre note : départ mesure ${s.pbar + 1}, temps ${s.pbeat + 1}`);
+ok(s.pbar === 1 && s.pbeat === 0, `Espace après un clic sur une autre note : départ mesure ${s.pbar + 1}, temps ${s.pbeat + 1} (lecture ${s.playing}, curseur m.${s.cursor.bar + 1} t.${s.cursor.beat + 1}, tick ${await page.evaluate(() => window.__guitarLab.player.api.tickPosition)})`);
 await page.keyboard.press('Space');
 await page.click('.transport .tool[title="Retour au début"]');
 await page.waitForTimeout(150);

@@ -194,3 +194,32 @@ describe('déplacer des mesures', () => {
     expect(moveBars(s, 1, 2, 2)).toBe(s); // déposé sur place : rien ne change
   });
 });
+
+describe('mesures complétées par des silences', () => {
+  it('ajoute les silences qui manquent, alignés sur les temps', async () => {
+    const { completeBars, moveRightFree } = await import('../src');
+    let s = createEditorState(createSong({ bars: 2 }));
+    s = completeBars(s);
+    // Mesure vide : une pause (ronde).
+    expect(s.song.tracks[0].bars[0].voices[0].beats.map((b) => `${b.duration}${b.autoRest ? 'r' : ''}`)).toEqual(['1r']);
+    // Une noire écrite sur le silence : noire + silences (noire, blanche).
+    s = completeBars(setFret(s, 5));
+    let beats = s.song.tracks[0].bars[0].voices[0].beats;
+    expect(beats.map((b) => (b.notes.length ? `${b.duration}` : `${b.duration}r`))).toEqual(['4', '4r', '2r']);
+    // Note suivante : elle prend la place du premier silence.
+    s = completeBars(setFret(moveRightFree(s), 7));
+    beats = s.song.tracks[0].bars[0].voices[0].beats;
+    expect(beats.map((b) => (b.notes.length ? `${b.duration}` : `${b.duration}r`))).toEqual(['4', '4', '2r']);
+    expect(s.cursor.beat).toBe(1);
+  });
+  it('une insertion au milieu raccourcit les silences de fin', async () => {
+    const { completeBars, insertBeatAfter, setCursor: sc } = await import('../src');
+    let s = createEditorState(createSong({ bars: 1 }));
+    s = completeBars(setFret(s, 5));
+    s = completeBars(setFret(sc(s, { beat: 1 }), 7));
+    s = completeBars(setFret(insertBeatAfter(sc(s, { beat: 0 })), 9));
+    const beats = s.song.tracks[0].bars[0].voices[0].beats;
+    expect(beats.map((b) => (b.notes.length ? `${b.notes[0].fret}` : `${b.duration}r`))).toEqual(['5', '9', '7', '4r']);
+    expect(s.cursor.beat).toBe(1);
+  });
+});

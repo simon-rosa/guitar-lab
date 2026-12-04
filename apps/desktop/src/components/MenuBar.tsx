@@ -5,6 +5,7 @@ import { input_midi_input } from '@guitar-lab/features';
 import { runAction, writeNote } from '../app/actions';
 import { exportAs, newSong, openAny, openFromLibrary, saveFileCopy } from '../app/files';
 import { useLibrary } from './LibraryDialog';
+import { completeBars } from '@guitar-lab/core';
 import { useShallow } from 'zustand/react/shallow';
 import { getEditor, useApp, type DialogId } from '../app/store';
 import { isPreview, isTauri } from '../app/platform';
@@ -79,7 +80,7 @@ const sep: Item = { label: '', separator: true };
 export function MenuBar({ right }: { right?: ReactNode }) {
   // Abonnement limité aux réglages affichés dans les menus (pas à la lecture en cours).
   const st = {
-    ...useApp(useShallow((x) => ({ theme: x.theme, layout: x.layout, notation: x.notation, showAllTracks: x.showAllTracks, showFretboard: x.showFretboard, auditionNotes: x.auditionNotes }))),
+    ...useApp(useShallow((x) => ({ theme: x.theme, layout: x.layout, notation: x.notation, showAllTracks: x.showAllTracks, showFretboard: x.showFretboard, auditionNotes: x.auditionNotes, autoRests: x.autoRests }))),
     setPrefs: useApp.getState().setPrefs,
     notify: useApp.getState().notify,
     openDialog: useApp.getState().openDialog,
@@ -188,6 +189,15 @@ export function MenuBar({ right }: { right?: ReactNode }) {
         label="Outils"
         items={[
           { label: 'Entendre chaque note en l’écrivant', checked: st.auditionNotes, run: () => st.setPrefs({ auditionNotes: !st.auditionNotes }) },
+          {
+            label: 'Compléter les mesures avec des silences',
+            checked: st.autoRests,
+            run: () => {
+              st.setPrefs({ autoRests: !st.autoRests });
+              // Activé : on complète tout de suite le morceau ouvert.
+              if (!st.autoRests) useApp.getState().edit((x) => completeBars(x));
+            },
+          },
           {
             label: 'Instruments réalistes (GeneralUser GS)',
             checked: !basicSounds(),

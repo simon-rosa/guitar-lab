@@ -146,13 +146,18 @@ class Player {
     window.addEventListener('keydown', this.unlockAudio, true);
     window.addEventListener('pointerdown', this.unlockAudio, true);
     api.playerReady.on(() => useApp.getState().setPlayer({ ready: true, loadingSoundFont: 1 }));
+    // Position de reprise : notée au clic sur pause / ⏮ (voir playPause, stop), ou à la fin
+    // du morceau. Jamais à l'annonce d'arrêt du lecteur, qui peut arriver après un clic sur une note.
+    api.playerFinished.on(() => this.rememberStopCursor());
     api.playerStateChanged.on((e) => {
       const playing = e.state === alphaTab.synth.PlayerState.Playing;
-      // Arrêt demandé par l'utilisateur : la position a déjà été notée au clic (l'annonce
-      // du lecteur arrive un peu plus tard, parfois après un clic sur une autre note).
-      if (!playing && !this.stopRequested) this.rememberStopCursor();
-      if (!playing) this.stopRequested = false;
+      if (this.intent === playing) this.intent = null; // ordre confirmé
       useApp.getState().setPlayer({ playing });
+      if (!playing && this.pendingStart) {
+        const start = this.pendingStart;
+        this.pendingStart = null;
+        start();
+      }
     });
     api.playerPositionChanged.on((e) => {
       const st = useApp.getState();
@@ -440,7 +445,18 @@ class Player {
 
   /** Position du curseur d'édition quand la lecture s'est arrêtée (pause, stop ou fin). */
   private resumeKey: string | null = null;
-  private stopRequested = false;
+  /**
+   * Dernier ordre donné (lecture / arrêt), valable jusqu'à ce que le lecteur le confirme :
+   * son annonce arrive avec un léger retard, et un double appui rapide ne doit pas s'annuler.
+   */
+  private intent: boolean | null = null;
+
+  /** Départ demandé pendant qu'une pause est encore en cours : lancé dès qu'elle est confirmée. */
+  private pendingStart: (() => void) | null = null;
+
+  private isPlayingNow(): boolean {
+    return this.intent ?? useApp.getState().player.playing;
+  }
 
   private static cursorKey(c: Cursor): string {
     return `${c.track}:${c.bar}:${c.voice}:${c.beat}`;
@@ -459,26 +475,38 @@ class Player {
   playPause() {
     const api = this.api;
     if (!api) return;
-    if (useApp.getState().player.playing) {
+    if (this.isPlayingNow()) {
       this.rememberStopCursor();
-      this.stopRequested = true;
+      this.intent = false;
+      this.pendingStart = null;
       api.pause();
       return;
     }
     const s = useApp.getState().history.present;
     const key = Player.cursorKey(s.anchor ?? s.cursor) + (s.anchor ? `>${Player.cursorKey(s.cursor)}` : '');
-    if (key !== this.resumeKey) {
-      const start = s.anchor && (s.anchor.bar < s.cursor.bar || (s.anchor.bar === s.cursor.bar && s.anchor.beat < s.cursor.beat)) ? s.anchor : s.cursor;
-      this.playFrom({ ...s.cursor, bar: start.bar, beat: start.beat });
+    const go = () => {
+      if (key !== this.resumeKey) {
+        const start = s.anchor && (s.anchor.bar < s.cursor.bar || (s.anchor.bar === s.cursor.bar && s.anchor.beat < s.cursor.beat)) ? s.anchor : s.cursor;
+        this.playFrom({ ...s.cursor, bar: start.bar, beat: start.beat });
+        return;
+      }
+      this.intent = true;
+      api.play();
+    };
+    // La pause précédente n'est pas encore confirmée par le lecteur : un déplacement fait
+    // maintenant serait écrasé par sa position. On part dès la confirmation.
+    if (useApp.getState().player.playing) {
+      this.intent = true;
+      this.pendingStart = go;
       return;
     }
-    api.play();
+    go();
   }
 
   stop() {
     // Après ⏮, ▶ repart du début tant qu'on ne choisit pas une autre note.
     this.rememberStopCursor();
-    if (useApp.getState().player.playing) this.stopRequested = true;
+    this.intent = false;
     this.api?.stop();
   }
 
@@ -487,6 +515,7 @@ class Player {
     if (!api || !this.score) return;
     const beat = findAlphaTabBeat(this.score, { ...c, beat: Math.min(c.beat, Math.max(0, this.beatCount(c) - 1)) });
     if (beat) api.tickPosition = beat.absolutePlaybackStart;
+    this.intent = true;
     api.play();
   }
 
