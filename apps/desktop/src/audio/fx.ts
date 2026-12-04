@@ -225,3 +225,38 @@ export function audioContextsInfo(): string[] {
   });
   return out;
 }
+
+/**
+ * Diagnostic : état de la chaîne d'effets, sans le synthétiseur.
+ * 1. niveaux au repos (un NaN ici veut dire que la chaîne était déjà bloquée) ;
+ * 2. un son pur (440 Hz) injecté à l'entrée des effets : arrive-t-il à la sortie ?
+ */
+export async function probeEffects(): Promise<{ idleIn: number; idleOut: number; tone: number; contexts: number } | null> {
+  const c = [...chains.values()].find((x) => x.ctx.state === 'running') ?? [...chains.values()].find((x) => x.ctx.state !== 'closed');
+  if (!c) return null;
+  // Au repos, le lecteur met la sortie en veille : les mesures gardent la dernière image du son.
+  const idleIn = peak(c.inMeter);
+  const idleOut = peak(c.outMeter);
+  const ctx = c.ctx as AudioContext;
+  const wasSuspended = ctx.state === 'suspended';
+  if (wasSuspended) await ctx.resume();
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.frequency.value = 440;
+  g.gain.value = 0.05;
+  link(osc, g);
+  link(g, c.input);
+  osc.start();
+  let tone = 0;
+  const t0 = performance.now();
+  while (performance.now() - t0 < 400) {
+    await new Promise((r) => setTimeout(r, 50));
+    const o = peak(c.outMeter);
+    tone = Number.isNaN(o) || Number.isNaN(tone) ? Number.NaN : Math.max(tone, o);
+  }
+  osc.stop();
+  g.disconnect();
+  if (wasSuspended) await ctx.suspend();
+  return { idleIn, idleOut, tone, contexts: chains.size };
+}
+
