@@ -505,7 +505,8 @@ class Player {
   /** Départ demandé pendant qu'une pause est encore en cours : lancé dès qu'elle est confirmée. */
   private pendingStart: (() => void) | null = null;
 
-  private isPlayingNow(): boolean {
+  /** Lecture en cours, en tenant compte d'un ordre (pause / lecture) pas encore confirmé. */
+  isPlayingNow(): boolean {
     return this.intent ?? useApp.getState().player.playing;
   }
 
@@ -568,6 +569,15 @@ class Player {
     if (beat) api.tickPosition = beat.absolutePlaybackStart;
     this.intent = true;
     api.play();
+  }
+
+  /** Pendant la lecture : saute à la note sans interrompre la musique. */
+  seekTo(c: Cursor) {
+    const api = this.api;
+    if (!api || !this.score) return;
+    const beat = findAlphaTabBeat(this.score, { ...c, beat: Math.min(c.beat, Math.max(0, this.beatCount(c) - 1)) });
+    if (!beat) return;
+    api.tickPosition = beat.absolutePlaybackStart;
   }
 
   private beatCount(c: Cursor): number {

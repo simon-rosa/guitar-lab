@@ -241,6 +241,12 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
       return;
     }
     st.nav((s) => setCursor(s, { ...hit, string: hit.string ?? s.cursor.string }, e.shiftKey));
+    // Pendant la lecture, un clic sur une note y fait sauter la lecture, sans l'arrêter.
+    if (player.isPlayingNow() && !e.shiftKey) {
+      st.setPicker(false);
+      player.seekTo({ ...st.history.present.cursor, ...hit });
+      return;
+    }
     const drums = song.tracks[hit.track]?.kind === 'drums';
     // Le sélecteur s'ouvre quand on vise une corde de la tablature (ou la batterie).
     st.setPicker(!e.shiftKey && (hit.string !== undefined || drums));

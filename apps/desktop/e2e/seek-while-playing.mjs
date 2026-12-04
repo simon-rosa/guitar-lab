@@ -1,0 +1,34 @@
+// Pendant la lecture, un clic sur une note y fait sauter la musique sans l'arrêter.
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const errors = [];
+page.on('pageerror', (e) => errors.push(String(e)));
+const ok = (c, l) => { console.log(c ? '✓' : '✗', l); if (!c) process.exitCode = 1; };
+await page.addInitScript(() => { localStorage.setItem('guitar-lab:prefs', JSON.stringify({ welcomeDone: true })); });
+await page.goto('http://localhost:1420/');
+await page.evaluate(() => indexedDB.deleteDatabase('guitar-lab'));
+await page.waitForFunction(() => window.__guitarLab?.store.getState().player.ready, null, { timeout: 30000 });
+await page.evaluate(() => {
+  const st = window.__guitarLab.store.getState(); const s = st.history.present; const song = structuredClone(s.song);
+  const mb = song.masterBars[0]; song.masterBars = Array.from({ length: 6 }, () => structuredClone(mb)); song.tracks = [song.tracks[0]];
+  let id = 0; song.tracks[0].bars = Array.from({ length: 6 }, (_, b) => ({ voices: [{ beats: [0, 1, 2, 3].map((k) => ({ id: 'q' + id++, duration: 4, dots: 0, notes: [{ string: 2, fret: b + k, effects: {} }], effects: {} })) }] }));
+  st.loadDocument({ ...s, song, cursor: { track: 0, bar: 0, voice: 0, beat: 0, string: 2 }, anchor: null }, null);
+});
+await page.waitForTimeout(1500);
+const state = () => page.evaluate(() => { const s = window.__guitarLab.store.getState(); return { playing: s.player.playing, bar: s.player.playingBeat?.bar, beat: s.player.playingBeat?.beat, picker: s.picker }; });
+await page.click('.transport .tool.play');
+await page.waitForTimeout(700);
+const b = await page.evaluate(() => window.__guitarLab.player.cursorBounds({ track: 0, voice: 0, bar: 4, beat: 1, string: 2 }));
+const box = await page.locator('.score-host').boundingBox();
+await page.mouse.click(box.x + b.beat.x + b.beat.w / 2, box.y + b.stringY);
+await page.waitForTimeout(150);
+let s = await state();
+ok(s.playing && s.bar === 4 && s.beat === 1, `clic pendant la lecture : la lecture saute à mesure ${s.bar + 1}, temps ${s.beat + 1}, sans s'arrêter (${s.playing ? 'en lecture' : 'ARRÊTÉE'})`);
+ok(!s.picker, 'le sélecteur de frettes ne s’ouvre pas pendant la lecture');
+await page.waitForTimeout(600);
+s = await state();
+ok(s.playing && s.bar === 4 && s.beat >= 2, `puis continue la suite : mesure ${s.bar + 1}, temps ${s.beat + 1}`);
+await page.click('.transport .tool.play');
+ok(errors.length === 0, `aucune erreur ${errors.join(' | ')}`);
+await browser.close();
