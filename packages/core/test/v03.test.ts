@@ -266,3 +266,21 @@ describe('copier-coller de plusieurs mesures', () => {
     expect(sig(s, 2, 3)).toBe(sig(s, 0, 1));
   });
 });
+
+describe('insérer une mesure dans une seule piste', () => {
+  it('décale seulement cette piste ; les autres gagnent une mesure vide à la fin', async () => {
+    const { insertBarInTrack, addTrack, setCursor: sc } = await import('../src');
+    let s = createEditorState(createSong({ bars: 3 }));
+    s = addTrack(s, { kind: 'bass' } as never);
+    for (const t of [0, 1]) for (let b = 0; b < 3; b++) s = setFret(sc(s, { track: t, bar: b, beat: 0, string: 1 }), 10 * t + b + 1);
+    const frets = (t: number) => s.song.tracks[t].bars.map((b) => b.voices[0].beats[0]?.notes[0]?.fret ?? '-').join(' ');
+    s = insertBarInTrack(s, 0, 0);
+    expect(frets(0)).toBe('1 - 2 3');
+    expect(frets(1)).toBe('11 12 13 -');
+    expect(s.song.masterBars).toHaveLength(4);
+    // Dernière mesure vide dans la piste modifiée : pas de mesure en plus.
+    s = insertBarInTrack(s, 1, 0);
+    expect(frets(1)).toBe('11 - 12 13');
+    expect(s.song.masterBars).toHaveLength(4);
+  });
+});

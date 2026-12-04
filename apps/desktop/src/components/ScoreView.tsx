@@ -4,7 +4,7 @@
  * ouvre le sélecteur de frette ; on peut aussi taper la frette au clavier.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { barFillInfo, formatBeats, deleteBars, moveBars, insertBarAfter, selectedBeats, setCursor } from '@guitar-lab/core';
+import { barFillInfo, formatBeats, deleteBars, moveBars, insertBarInTrack, selectedBeats, setCursor } from '@guitar-lab/core';
 import { BAR_START_ROOM, player } from '../audio/player';
 import { useApp, useEditor } from '../app/store';
 import { FretPicker } from './FretPicker';
@@ -105,7 +105,10 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
   const addBarAfter = (bar: number) => {
     const app = useApp.getState();
     app.setPicker(false);
-    app.edit((st) => setCursor(insertBarAfter(st, bar), { bar: bar + 1, beat: 0 }));
+    // Dans la piste affichée seulement : ses mesures suivantes se décalent, les autres pistes
+    // ne bougent pas (elles reçoivent une mesure vide à la fin).
+    const track = Number(tracksKey.split(',')[0]);
+    app.edit((st) => setCursor(insertBarInTrack(st, track, bar), { track, bar: bar + 1, beat: 0 }));
   };
   const removeBar = (bar: number) => {
     const app = useApp.getState();
@@ -333,7 +336,7 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
                   type="button"
                   className="bar-tool add"
                   style={{ left, top: r.staffY + space / 2 - size / 2, width: size, height: size, fontSize: Math.round(size * 1.25) }}
-                  title={`Ajouter une mesure vide après la mesure ${r.bar + 1}`}
+                  title={`Ajouter une mesure vide après la mesure ${r.bar + 1} (dans cette piste seulement)`}
                   aria-label={`Ajouter une mesure après la mesure ${r.bar + 1}`}
                   onClick={() => addBarAfter(r.bar)}
                 >

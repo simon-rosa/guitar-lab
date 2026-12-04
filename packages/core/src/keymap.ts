@@ -14,7 +14,7 @@ export type ActionId =
   | 'beat.dot' | 'beat.triplet' | 'beat.pickUp' | 'beat.pickDown'
   | 'note.tie' | 'note.hammer' | 'note.slide' | 'note.bend' | 'note.vibrato' | 'note.palmMute'
   | 'note.dead' | 'note.letRing' | 'note.harmonic' | 'note.ghost' | 'note.accent' | 'note.staccato' | 'note.tap'
-  | 'bar.insert' | 'bar.delete' | 'bar.fill' | 'bar.duplicate' | 'bar.moveLeft' | 'bar.moveRight' | 'edit.chord'
+  | 'bar.insert' | 'bar.insertAll' | 'bar.delete' | 'bar.fill' | 'bar.duplicate' | 'bar.moveLeft' | 'bar.moveRight' | 'edit.chord'
   | 'voice.1' | 'voice.2' | 'voice.3' | 'voice.4'
   | 'transpose.up' | 'transpose.down'
   | 'play.toggle' | 'play.fromCursor' | 'play.loop'
@@ -71,7 +71,8 @@ export const ACTIONS: ActionInfo[] = [
   { id: 'note.accent', label: 'Accent', group: 'Techniques' },
   { id: 'note.staccato', label: 'Staccato', group: 'Techniques' },
   { id: 'note.tap', label: 'Tapping', group: 'Techniques' },
-  { id: 'bar.insert', label: 'Insérer une mesure', group: 'Mesures' },
+  { id: 'bar.insert', label: 'Insérer une mesure dans cette piste (les autres pistes ne bougent pas)', group: 'Mesures' },
+  { id: 'bar.insertAll', label: 'Insérer une mesure dans toutes les pistes', group: 'Mesures' },
   { id: 'bar.delete', label: 'Supprimer la mesure', group: 'Mesures' },
   { id: 'bar.fill', label: 'Compléter la mesure avec des silences', group: 'Mesures' },
   { id: 'bar.duplicate', label: 'Dupliquer la mesure (ou les mesures sélectionnées)', group: 'Mesures' },

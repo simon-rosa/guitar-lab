@@ -69,6 +69,8 @@ export function ContextMenu({ x, y, onClose }: { x: number; y: number; onClose: 
     ],
     [
       { label: 'Insérer un accord…', action: 'edit.chord', disabled: drums },
+      { label: 'Insérer une mesure après (cette piste)', action: 'bar.insert' },
+      { label: 'Insérer une mesure après (toutes les pistes)', action: 'bar.insertAll' },
       { label: 'Dupliquer la mesure', action: 'bar.duplicate' },
       { label: 'Déplacer la mesure vers la gauche', action: 'bar.moveLeft', disabled: s.cursor.bar === 0 && !s.anchor },
       { label: 'Déplacer la mesure vers la droite', action: 'bar.moveRight', disabled: s.cursor.bar === s.song.masterBars.length - 1 && !s.anchor },

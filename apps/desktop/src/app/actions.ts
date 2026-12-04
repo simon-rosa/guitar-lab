@@ -8,6 +8,7 @@ import {
   moveBars,
   fillBarWithRests,
   insertBarAfter,
+  insertBarInTrack,
   insertBeatAfter,
   insertBeatBefore,
   makeRest,
@@ -106,7 +107,12 @@ export function runAction(id: ActionId): void {
     case 'note.accent': return edit((s) => toggleNoteEffect(s, 'accent', 'normal'));
     case 'note.staccato': return edit((s) => toggleNoteEffect(s, 'staccato'));
     case 'note.tap': return edit((s) => toggleNoteEffect(s, 'tap'));
-    case 'bar.insert': return edit((s) => moveBar(insertBarAfter(s, s.cursor.bar), 1));
+    case 'bar.insert': {
+      // Seule la piste courante se décale ; les autres reçoivent une mesure vide à la fin.
+      edit((s) => moveBar(insertBarInTrack(s, s.cursor.track, s.cursor.bar), 1));
+      return getEditor().song.tracks.length > 1 ? app.notify('Mesure insérée dans cette piste seulement (les autres pistes ne bougent pas). Ctrl+Z pour annuler.') : undefined;
+    }
+    case 'bar.insertAll': return edit((s) => moveBar(insertBarAfter(s, s.cursor.bar), 1));
     case 'bar.delete': return edit((s) => deleteBars(s, s.cursor.bar));
     case 'bar.fill': return edit((s) => fillBarWithRests(s));
     case 'bar.duplicate': {

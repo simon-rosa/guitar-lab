@@ -385,6 +385,31 @@ export function insertBarAfter(s: EditorState, barIndex: number, count = 1): Edi
 }
 
 /**
+ * Insère une mesure vide dans UNE seule piste, après `barIndex` : la suite de cette piste
+ * se décale d'une mesure, les autres pistes ne bougent pas. Pour que toutes les pistes
+ * gardent le même nombre de mesures, une mesure vide est ajoutée à la fin des autres
+ * (sauf si la dernière mesure de la piste modifiée était vide : elle est simplement consommée).
+ */
+export function insertBarInTrack(s: EditorState, trackIndex: number, barIndex: number): EditorState {
+  const track = s.song.tracks[trackIndex];
+  if (!track) return s;
+  const last = track.bars[track.bars.length - 1];
+  const lastEmpty = !!last && last.voices.every((v) => v.beats.every((b) => b.autoRest || b.notes.length === 0));
+  return withSong(s, (song) => {
+    const t = song.tracks[trackIndex];
+    t.bars.splice(barIndex + 1, 0, createBar());
+    if (lastEmpty && t.bars.length > song.masterBars.length) {
+      t.bars.pop();
+      return;
+    }
+    song.masterBars.push(createMasterBar(song.masterBars[song.masterBars.length - 1] as MasterBar));
+    song.tracks.forEach((other, i) => {
+      if (i !== trackIndex) other.bars.push(createBar());
+    });
+  });
+}
+
+/**
  * Duplique les mesures `from`..`to` (toutes les pistes) juste après `to`.
  * Les copies gardent signature, armure, tempo et feeling ; les sections, reprises
  * et renvois ne sont pas recopiés pour ne pas dérouter la lecture.
