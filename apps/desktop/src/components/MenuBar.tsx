@@ -222,6 +222,7 @@ export function MenuBar({ right }: { right?: ReactNode }) {
           { label: 'Guide de démarrage et aide-mémoire', action: 'view.help' },
           { label: 'Raccourcis clavier…', run: open('shortcuts') },
           { label: 'Feuille de route des fonctionnalités', run: open('roadmap') },
+          { label: 'Diagnostic du son…', run: open('soundDiag') },
           { label: 'À propos de Guitar Lab', run: open('about') },
         ]}
       />

@@ -2132,3 +2132,17 @@ legend {
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
   pointer-events: none;
 }
+
+.diag-report {
+  width: 100%;
+  margin-top: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.45;
+  white-space: pre;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+}

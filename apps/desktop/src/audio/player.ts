@@ -6,7 +6,7 @@
  */
 import * as alphaTab from '@coderline/alphatab';
 import { AlphaTexError, cursorFromAlphaTabBeat, findAlphaTabBeat, stringFromAlphaTabNote, toAlphaTabScore } from '@guitar-lab/alphatab-bridge';
-import type { Cursor, Song } from '@guitar-lab/core';
+import { createBeat, createNote, createSong, type Cursor, type Song } from '@guitar-lab/core';
 import { useApp } from '../app/store';
 import { isPreview } from '../app/platform';
 import { bypassEffects, DEFAULT_REVERB, effectsBypassed, installOutputEffects, outputLevels, setReverb } from './fx';
@@ -134,9 +134,16 @@ class Player {
     if (import.meta.env.DEV) (window as unknown as { __guitarLab: unknown }).__guitarLab = { player: this, alphaTab, store: useApp };
 
     if (isPreview()) void this.loadPreviewSoundFont(api);
+    this.soundStatus.base = isPreview() ? 'téléchargement (aperçu, base64)' : `téléchargement (${settings.player.soundFont})`;
+    api.player?.soundFontLoadFailed?.on((e) => {
+      this.soundStatus.errors.push(`Banque de sons : ${(e as Error)?.message ?? e}`);
+      console.error('Banque de sons non chargée', e);
+    });
     // Une fois la banque de base prête, on ajoute les instruments réalistes (une seule fois).
     let extrasRequested = basicSoundsOnly();
     api.soundFontLoaded.on(() => {
+      this.soundStatus.loadedEvents++;
+      if (this.soundStatus.loadedEvents === 1) this.soundStatus.base = 'chargée';
       if (extrasRequested) return;
       extrasRequested = true;
       void this.loadRealisticBanks(api);
@@ -197,7 +204,16 @@ class Player {
   /** Vrai quand les guitares, basses et batterie réalistes sont chargées. */
   realisticReady = false;
 
+  /** État du chargement des sons, pour le diagnostic. */
+  soundStatus = {
+    base: 'pas encore demandée',
+    realistic: basicSoundsOnly() ? 'désactivés (sons de base choisis)' : 'en attente de la banque de base',
+    loadedEvents: 0,
+    errors: [] as string[],
+  };
+
   private async loadRealisticBanks(api: Api) {
+    this.soundStatus.realistic = `téléchargement de ${REALISTIC_BANKS.length} fichiers`;
     try {
       // Téléchargements en parallèle, ajout dans l'ordre (le dernier chargé l'emporte).
       const banks = await Promise.all(REALISTIC_BANKS.map((b) => fetchBank(`soundfont/generaluser/${b}.sf3`)));
@@ -206,11 +222,46 @@ class Player {
       const valid = banks.filter(isValidBank);
       if (valid.length !== banks.length) console.warn(`${banks.length - valid.length} banque(s) de sons ignorée(s) (fichier incomplet).`);
       for (const bytes of valid) api.loadSoundFont(bytes, true);
+      this.soundStatus.realistic = `${valid.length}/${banks.length} chargés${valid.length !== banks.length ? ' (fichiers incomplets écartés)' : ''}`;
       this.realisticReady = true;
       window.dispatchEvent(new CustomEvent('guitarlab:sounds-ready'));
     } catch (e) {
+      this.soundStatus.realistic = `échec : ${(e as Error).message}`;
+      this.soundStatus.errors.push(`Instruments réalistes : ${(e as Error).message}`);
       console.warn('Instruments réalistes indisponibles, sons de base utilisés.', e);
     }
+  }
+
+  /**
+   * Diagnostic : joue une note isolée (corde 3, frette 7, ronde), avec ou sans bend d'un ton,
+   * en passant par exactement le même chemin que le morceau (Song → alphaTex → alphaTab).
+   */
+  playTestNote(program: number, bend: boolean): string | null {
+    const api = this.api;
+    if (!api) return 'lecteur non créé';
+    if (!useApp.getState().player.ready) return 'lecteur pas prêt (sons non chargés)';
+    this.unlockAudio();
+    const song = createSong({ bars: 1 });
+    const t = song.tracks[0];
+    t.program = program;
+    t.bars[0].voices[0].beats = [{ ...createBeat(1), notes: [{ ...createNote(3, 7), effects: bend ? { bend: { type: 'bend', semitones: 2 } } : {} }] }];
+    try {
+      const score = toAlphaTabScore(song);
+      const note = score.tracks[0].staves[0].bars[0].voices[0].beats[0].notes[0];
+      if (bend && !note.hasBend) return 'le bend n’a pas été transmis au lecteur';
+      api.playNote(note);
+      return null;
+    } catch (e) {
+      return `erreur : ${(e as Error).message}`;
+    }
+  }
+
+  /** Volume général et état du contexte audio de sortie. */
+  outputInfo(): string {
+    const api = this.api;
+    const out = api?.player?.output as unknown as { context?: AudioContext } | undefined;
+    const ctx = out?.context;
+    return `volume général ${Math.round((api?.masterVolume ?? 0) * 100)} %, sortie ${ctx ? `${ctx.state}, ${ctx.sampleRate} Hz` : 'non ouverte'}, mode ${api?.actualPlayerMode ?? '?'}`;
   }
 
   destroy() {

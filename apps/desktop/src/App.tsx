@@ -11,6 +11,7 @@ import { HelpDialog } from './components/HelpDialog';
 import { ChordDialog } from './components/ChordDialog';
 import { LibraryDialog } from './components/LibraryDialog';
 import { AudioExportDialog } from './components/AudioExportDialog';
+import { SoundDiagnosticDialog } from './components/SoundDiagnosticDialog';
 import { MenuBar } from './components/MenuBar';
 import { Modal } from './components/Modal';
 import { RoadmapDialog } from './components/RoadmapDialog';
@@ -45,7 +46,7 @@ function About() {
     <Modal title="Guitar Lab">
       <p>Éditeur de tablatures et partitions pour guitaristes, bassistes et musiciens professionnels.</p>
       <p className="hint">
-        Version 0.4.4 · {s.done} fonctionnalités faites, {s.partial} partielles, {s.skeleton} en squelette sur {s.total}.
+        Version {__APP_VERSION__} · {s.done} fonctionnalités faites, {s.partial} partielles, {s.skeleton} en squelette sur {s.total}.
         Rendu et lecture : alphaTab (MPL-2.0), police Bravura (SIL OFL), sons SONiVOX.
       </p>
     </Modal>
@@ -121,6 +122,7 @@ export function App() {
       {dialog === 'chord' && <ChordDialog />}
       {dialog === 'library' && <LibraryDialog />}
       {dialog === 'audio' && <AudioExportDialog />}
+      {dialog === 'soundDiag' && <SoundDiagnosticDialog />}
       <ConfirmDialog />
       <Toast />
     </div>

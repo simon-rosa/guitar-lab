@@ -182,3 +182,46 @@ export function outputLevels(): { input: number; output: number } | null {
   });
   return any ? { input, output } : null;
 }
+
+/** Hauteur (Hz) d'un signal par autocorrélation, entre 70 et 1000 Hz ; 0 si trop faible. */
+function pitchOf(a: AnalyserNode): number {
+  const b = new Float32Array(a.fftSize);
+  a.getFloatTimeDomainData(b);
+  let m = 0;
+  for (const v of b) m = Math.max(m, Math.abs(v));
+  if (!(m > 0.003)) return 0;
+  const sr = a.context.sampleRate;
+  const lo = Math.floor(sr / 1000);
+  const hi = Math.min(b.length - 1, Math.floor(sr / 70));
+  let best = 0;
+  let bk = 0;
+  for (let k = lo; k < hi; k++) {
+    let c = 0;
+    for (let i = 0; i + k < b.length; i++) c += b[i] * b[i + k];
+    if (c > best) {
+      best = c;
+      bk = k;
+    }
+  }
+  return bk ? Math.round(sr / bk) : 0;
+}
+
+/** Mesure instantanée pour le diagnostic : niveaux avant / après effets et hauteur entendue. */
+export function measureOutput(): { input: number; output: number; pitch: number; contexts: number } {
+  const lv = outputLevels();
+  let pitch = 0;
+  chains.forEach((c) => {
+    if (c.ctx.state !== 'closed' && !pitch) pitch = pitchOf(c.inMeter);
+  });
+  return { input: lv?.input ?? 0, output: lv?.output ?? 0, pitch, contexts: chains.size };
+}
+
+/** États des contextes audio connus (pour le rapport). */
+export function audioContextsInfo(): string[] {
+  const out: string[] = [];
+  chains.forEach((c) => {
+    const ctx = c.ctx as AudioContext;
+    out.push(`${ctx.state}, ${ctx.sampleRate} Hz${'baseLatency' in ctx ? `, latence ${Math.round((ctx.baseLatency ?? 0) * 1000)} ms` : ''}${c.bypassed ? ', effets contournés' : ''}`);
+  });
+  return out;
+}

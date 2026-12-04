@@ -14,7 +14,11 @@ const pkg = (name: string) => resolve(here, `../../packages/${name}/src/index.ts
 // https://v2.tauri.app/start/frontend/vite/
 const host = process.env.TAURI_DEV_HOST;
 
+const appVersion = (require('./package.json') as { version: string }).version;
+
 export default defineConfig({
+  // Numéro de version affiché dans l'app (À propos, diagnostic), pris dans package.json.
+  define: { __APP_VERSION__: JSON.stringify(appVersion) },
   // Chemins relatifs : le même build sert à Tauri et à l'aperçu en ligne.
   base: './',
   plugins: [react(), alphaTab({ alphaTabSourceDir: alphaTabDist })],
