@@ -72,7 +72,13 @@ const BAR_TOOL_ROOM = 24;
  */
 export const BAR_START_ROOM = 15;
 
-const MIXER_KEYS = new Set(['volume', 'pan', 'mute', 'solo']);
+// Réglages appliqués en direct, sans redessiner. Le panoramique n'en fait pas partie :
+// le lecteur ne sait pas le changer en direct, il est donc inscrit dans la partition.
+const MIXER_KEYS = new Set(['volume', 'mute', 'solo']);
+
+/** Volume par défaut d'une piste (curseur à 80 %) et volume de base fixe inscrit dans la partition (0-16). */
+const DEFAULT_TRACK_VOLUME = 0.8;
+const BASE_TRACK_VOLUME = Math.round(DEFAULT_TRACK_VOLUME * 16);
 
 /** Vrai si seuls les réglages de mixage diffèrent (immer garde l'identité du reste). */
 function onlyMixerChanged(a: Song, b: Song): boolean {
@@ -149,7 +155,11 @@ class Player {
       void this.loadRealisticBanks(api);
     });
     api.soundFontLoad.on((e) => useApp.getState().setPlayer({ loadingSoundFont: e.total ? e.loaded / e.total : 0 }));
-    api.midiLoaded.on(() => this.flushAudition());
+    api.midiLoaded.on(() => {
+      // Après chaque mise à jour de la partition : volume, muet et solo de chaque piste.
+      if (this.lastSong) this.updateMixer(this.lastSong);
+      this.flushAudition();
+    });
     window.addEventListener('keydown', this.unlockAudio, true);
     window.addEventListener('pointerdown', this.unlockAudio, true);
     api.playerReady.on(() => useApp.getState().setPlayer({ ready: true, loadingSoundFont: 1 }));
@@ -292,6 +302,8 @@ class Player {
     try {
       if (songChanged || !this.score) {
         this.score = toAlphaTabScore(song, api.settings);
+        // Numéro au-dessus de chaque mesure (et pas seulement en début de ligne).
+        this.score.stylesheet.barNumberDisplay = alphaTab.model.BarNumberDisplay.AllBars;
         this.applyMixer(song, this.score);
       }
       useApp.getState().setRenderError(null);
@@ -471,7 +483,10 @@ class Player {
     song.tracks.forEach((t, i) => {
       const pi = score.tracks[i]?.playbackInfo;
       if (!pi) return;
-      pi.volume = Math.round(t.volume * 16);
+      // Volume de base fixe (maximum) : le curseur de volume s'applique en direct, comme un
+      // coefficient (updateMixer). Inscrire ici le volume de la piste faisait qu'une piste
+      // redessinée à 0 restait muette pour toujours (0 × coefficient = 0).
+      pi.volume = BASE_TRACK_VOLUME;
       pi.balance = Math.round((t.pan + 1) * 8);
       pi.isMute = t.mute;
       pi.isSolo = t.solo;
@@ -488,7 +503,7 @@ class Player {
       if (!at) return;
       this.api!.changeTrackMute([at], t.mute);
       this.api!.changeTrackSolo([at], t.solo);
-      this.api!.changeTrackVolume([at], t.volume / 0.8);
+      this.api!.changeTrackVolume([at], t.volume / DEFAULT_TRACK_VOLUME);
     });
   }
 

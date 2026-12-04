@@ -4,7 +4,7 @@
  * ouvre le sélecteur de frette ; on peut aussi taper la frette au clavier.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { barFillInfo, deleteBars, moveBars, insertBarAfter, selectedBeats, setCursor } from '@guitar-lab/core';
+import { barFillInfo, formatBeats, deleteBars, moveBars, insertBarAfter, selectedBeats, setCursor } from '@guitar-lab/core';
 import { BAR_START_ROOM, player } from '../audio/player';
 import { useApp, useEditor } from '../app/store';
 import { FretPicker } from './FretPicker';
@@ -83,7 +83,9 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
         if (info.status !== 'incomplete' && info.status !== 'overfull') return;
         const r = player.barRect(ti, bi);
         // « 3½ / 4 temps » : ce que contiennent les notes, sur ce que demande la signature.
-        if (r) out.push({ ...r, labelTop: r.top - 22, key: `${ti}-${bi}`, over: info.status === 'overfull', label: info.text, title: info.detail });
+        // Mesure étroite : forme courte (« 1/4 »), pour ne pas passer sous la poignée ⠿.
+        const label = r && r.w < 130 ? `${formatBeats(info.used)}/${info.total}` : info.text;
+        if (r) out.push({ ...r, labelTop: r.top - 22, key: `${ti}-${bi}`, over: info.status === 'overfull', label, title: `${info.text} · ${info.detail}` });
       });
     }
     setBadBars(out);
@@ -311,7 +313,7 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
           {badBars.map((b) => (
             <div key={b.key}>
               <div className={`bar-bad${b.over ? ' over' : ''}`} style={{ left: b.x, top: b.y - 4, width: b.w, height: b.h + 8 }} />
-              <span className="bar-bad-label" style={{ left: b.x + 4, top: b.labelTop }} title={b.title}>
+              <span className="bar-bad-label" style={{ left: b.x + 4, top: b.labelTop, maxWidth: b.w - 30 }} title={b.title}>
                 {b.label}
               </span>
             </div>
