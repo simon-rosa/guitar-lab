@@ -589,7 +589,12 @@ export function selectedBeats(s: EditorState): BeatRef[] {
 
 export function copySelection(s: EditorState): Beat[] {
   const track = currentTrack(s);
-  return selectedBeats(s).map((r) => structuredClone(track.bars[r.bar].voices[s.cursor.voice].beats[r.beat]));
+  return selectedBeats(s).map((r) => {
+    const b = structuredClone(track.bars[r.bar].voices[s.cursor.voice].beats[r.beat]);
+    // Copiés, les silences de complément deviennent de vrais silences : le rythme est gardé tel quel.
+    delete b.autoRest;
+    return b;
+  });
 }
 
 export function deleteSelection(s: EditorState): EditorState {
@@ -605,36 +610,62 @@ export function deleteSelection(s: EditorState): EditorState {
 }
 
 /**
- * Colle des temps au curseur. Les temps sont répartis sur les mesures suivantes
- * dès que la mesure courante est pleine (de nouvelles mesures sont créées au besoin).
+ * Colle des temps au curseur, en les répartissant mesure par mesure : dès qu'une mesure est
+ * pleine, la suite passe à la mesure suivante. Les silences de complément ne comptent pas
+ * (c'est de la place libre). Une mesure suivante qui contient déjà de la musique n'est pas
+ * écrasée : une mesure vide est insérée devant elle, et la musique existante est décalée.
+ * Ce qui suivait le curseur dans sa mesure est replacé après le collage.
  */
 export function pasteBeats(s: EditorState, beats: Beat[]): EditorState {
   if (beats.length === 0) return s;
   const c = s.cursor;
-  let st: EditorState = s;
-  const copies = cloneBeatsWithNewIds(beats);
-  st = withSong(st, (song) => {
-    let barIdx = c.bar;
-    let insertAt = c.beat;
-    for (const beat of copies) {
-      if (barIdx >= song.masterBars.length) {
-        song.masterBars.push(createMasterBar(song.masterBars[song.masterBars.length - 1] as MasterBar));
-        for (const t of song.tracks) t.bars.push(createBar());
-      }
+  const copies = cloneBeatsWithNewIds(beats).map((b) => {
+    delete b.autoRest;
+    return b;
+  });
+  let endBar = c.bar;
+  let endBeat = 0;
+  const st = withSong(s, (song) => {
+    const voiceOf = (barIdx: number) => {
       const bar = song.tracks[c.track].bars[barIdx];
       ensureVoice(bar, c.voice);
-      const voice = bar.voices[c.voice];
-      voice.beats.splice(insertAt, 0, beat as Draft<Beat>);
-      insertAt++;
+      const v = bar.voices[c.voice];
+      v.beats = v.beats.filter((b) => !b.autoRest); // place libre
+      return v;
+    };
+    const insertEmptyBar = (at: number) => {
+      const ref = song.masterBars[Math.max(0, at - 1)] as MasterBar;
+      song.masterBars.splice(at, 0, createMasterBar(ref));
+      for (const t of song.tracks) t.bars.splice(at, 0, createBar() as Draft<Bar>);
+    };
+    let barIdx = c.bar;
+    let voice = voiceOf(barIdx);
+    let insertAt = Math.min(c.beat, voice.beats.length);
+    // La fin de la mesure de départ sera replacée après les temps collés.
+    const tail = voice.beats.splice(insertAt);
+    const queue = [...(copies as Draft<Beat>[]), ...tail];
+    let pasted = 0;
+    for (const beat of queue) {
       const cap = barCapacityTicks(song.masterBars[barIdx] as MasterBar);
-      const prefix = voice.beats.slice(0, insertAt).reduce((sum, b) => sum + beatTicks(b), 0);
-      if (prefix >= cap && insertAt >= voice.beats.length) {
+      const used = voice.beats.reduce((sum, b) => sum + beatTicks(b), 0);
+      if (used >= cap && insertAt > 0) {
         barIdx++;
+        if (barIdx >= song.masterBars.length) insertEmptyBar(barIdx);
+        else if (song.tracks[c.track].bars[barIdx].voices[c.voice]?.beats.some((b) => !b.autoRest)) insertEmptyBar(barIdx);
+        voice = voiceOf(barIdx);
         insertAt = 0;
+      }
+      voice.beats.splice(insertAt, 0, beat);
+      insertAt++;
+      pasted++;
+      if (pasted === copies.length) {
+        endBar = barIdx;
+        endBeat = insertAt - 1;
       }
     }
   });
-  return { ...st, anchor: null };
+  // Curseur sur le dernier temps collé.
+  return { ...st, cursor: { ...c, bar: endBar, beat: endBeat }, anchor: null };
 }
 
 // ---------------------------------------------------------------- transposition

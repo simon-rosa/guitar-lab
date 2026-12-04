@@ -223,3 +223,46 @@ describe('mesures complétées par des silences', () => {
     expect(s.cursor.beat).toBe(1);
   });
 });
+
+describe('copier-coller de plusieurs mesures', () => {
+  const sig = (s: EditorState, from: number, to: number) =>
+    s.song.tracks[0].bars.slice(from, to + 1).map((b) => b.voices[0].beats.map((x) => (x.notes.length ? x.notes.map((n) => n.fret).join('+') : `r${x.duration}`)).join(' ')).join(' | ');
+  const build = async (bars: number, filled: number) => {
+    const { completeBars, setCursor: sc } = await import('../src');
+    let s = completeBars(createEditorState(createSong({ bars })));
+    for (let b = 0; b < filled; b++) {
+      for (let k = 0; k < 4; k++) s = completeBars(setFret(sc(s, { bar: b, beat: k }), b + k));
+    }
+    return s;
+  };
+  it('8 mesures copiées puis collées dans une mesure vide occupent 8 mesures', async () => {
+    const { completeBars, copySelection, pasteBeats, setCursor: sc } = await import('../src');
+    let s = await build(16, 8);
+    s = sc(sc(s, { bar: 0, beat: 0 }), { bar: 7, beat: 3 }, true);
+    const clip = copySelection(s);
+    s = completeBars(pasteBeats(sc(s, { bar: 8, beat: 0 }), clip));
+    expect(s.song.masterBars).toHaveLength(16);
+    expect(sig(s, 8, 15)).toBe(sig(s, 0, 7));
+    expect(s.cursor.bar).toBe(15);
+  });
+  it('coller devant de la musique existante la décale de mesures entières', async () => {
+    const { completeBars, copySelection, pasteBeats, setCursor: sc } = await import('../src');
+    let s = await build(4, 3);
+    const before = sig(s, 1, 2);
+    s = sc(sc(s, { bar: 0, beat: 0 }), { bar: 0, beat: 3 }, true);
+    const clip = copySelection(s);
+    s = completeBars(pasteBeats(sc(s, { bar: 1, beat: 0 }), clip));
+    expect(sig(s, 1, 1)).toBe(sig(s, 0, 0));
+    expect(sig(s, 2, 3)).toBe(before);
+  });
+  it('les silences de complément copiés gardent le rythme', async () => {
+    const { completeBars, copySelection, pasteBeats, setCursor: sc } = await import('../src');
+    let s = completeBars(createEditorState(createSong({ bars: 4 })));
+    s = completeBars(setFret(s, 5)); // mesure 1 : 5 + silences
+    s = completeBars(setFret(sc(s, { bar: 1, beat: 0 }), 7)); // mesure 2 : 7 + silences
+    s = sc(sc(s, { bar: 0, beat: 0 }), { bar: 1, beat: 2 }, true);
+    const clip = copySelection(s);
+    s = completeBars(pasteBeats(sc(s, { bar: 2, beat: 0 }), clip));
+    expect(sig(s, 2, 3)).toBe(sig(s, 0, 1));
+  });
+});
