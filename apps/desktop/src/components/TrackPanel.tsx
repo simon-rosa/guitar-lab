@@ -1,4 +1,4 @@
-/** Pistes et mixeur : sélection, volume, panoramique, solo, muet. */
+/** Pistes et mixeur : sélection, volume, panoramique, solo, muet, réverbération. */
 import { useState } from 'react';
 import { addTrack, GM_PROGRAMS, INSTRUMENT_PRESETS, moveTrack, removeTrack, selectTrack, tonesFor, tuningLabel, updateTrack } from '@guitar-lab/core';
 import { askConfirm, useApp, useEditor } from '../app/store';
@@ -85,6 +85,20 @@ export function TrackPanel() {
                   onChange={(e) => edit((st) => updateTrack(st, i, { pan: Number(e.target.value) }))}
                 />
               </div>
+              <label className="tone-row reverb-row" title="Part de la réverbération de cette piste (la salle et la quantité générale se règlent en bas de l’écran). 0 % : son sec.">
+                <span>Réverb</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={t.reverb ?? 1}
+                  aria-label={`Réverbération de ${t.name}`}
+                  aria-valuetext={`${Math.round((t.reverb ?? 1) * 100)} %`}
+                  onChange={(e) => edit((st) => updateTrack(st, i, { reverb: Number(e.target.value) }))}
+                />
+                <output>{Math.round((t.reverb ?? 1) * 100)} %</output>
+              </label>
               {tonesFor(t.kind).length > 0 && (
                 <label className="tone-row" title="Son de l’instrument (échantillons réalistes)">
                   <span>Son</span>

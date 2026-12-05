@@ -1785,6 +1785,21 @@ legend {
   font-size: 12.5px;
 }
 
+.tone-row > span {
+  min-width: 42px;
+}
+
+.reverb-row input[type='range'] {
+  flex: 1;
+  min-width: 0;
+}
+
+.reverb-row output {
+  min-width: 34px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .tool.text.accent-outline {
   border-color: var(--accent);
   color: var(--accent);

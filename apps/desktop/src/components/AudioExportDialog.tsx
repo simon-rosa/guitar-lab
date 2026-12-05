@@ -3,7 +3,6 @@ import { useRef, useState } from 'react';
 import { safeFileName, saveFile, isPreview } from '../app/platform';
 import { getEditor, useApp } from '../app/store';
 import { encodeMp3, encodeWav, renderSong, zipSingle, type AudioFormat } from '../audio/audioExport';
-import { currentReverb, currentReverbType } from '../audio/fx';
 import { Modal } from './Modal';
 
 const FORMATS: Array<{ id: AudioFormat; label: string; hint: string }> = [
@@ -33,8 +32,8 @@ export function AudioExportDialog() {
       setProgress({ ratio: 0, label: 'Préparation…' });
       const audio = await renderSong({
         metronome,
-        reverb: reverb ? currentReverb() : 0,
-        reverbType: currentReverbType(),
+        song,
+        reverb,
         signal: ctrl.signal,
         onProgress: (ratio, label) => setProgress({ ratio, label }),
       });
@@ -81,7 +80,7 @@ export function AudioExportDialog() {
           </button>
         ))}
       </div>
-      <label className="check"><input type="checkbox" checked={reverb} onChange={(e) => setReverb(e.target.checked)} /> Avec la réverbération réglée en bas de l’écran</label>
+      <label className="check"><input type="checkbox" checked={reverb} onChange={(e) => setReverb(e.target.checked)} /> Avec la réverbération (salle réglée en bas de l’écran, part de chaque piste dans le panneau Pistes)</label>
       <label className="check"><input type="checkbox" checked={metronome} onChange={(e) => setMetronome(e.target.checked)} /> Inclure le métronome</label>
       {isPreview() && <p className="field-hint">Dans l’aperçu web, le fichier est livré dans une archive .zip (double-cliquez dessus pour l’ouvrir).</p>}
       {progress && (

@@ -83,7 +83,7 @@ export function HelpDialog() {
         Lecture : ▶ part de la note sélectionnée si vous en avez choisi une depuis l’arrêt, sinon il reprend où la lecture s’était arrêtée.
         <br />
         Sélection : glissez la souris sur la tablature (ou Maj+clic) pour sélectionner plusieurs temps ou mesures, puis copiez, dupliquez ou bouclez.
-        Les menus « Bend ▾ » et « Slide ▾ » règlent la hauteur et la direction ; « Son » dans le panneau Pistes choisit clean, crunch ou distorsion ; en bas, le menu de réverbération choisit la salle (de « Pièce » à « Grande salle — ballade 80s » et « Cathédrale ») et le curseur « Réverb » sa quantité ; « Plus… » ajoute D.C., D.S. et Coda.
+        Les menus « Bend ▾ » et « Slide ▾ » règlent la hauteur et la direction ; « Son » dans le panneau Pistes choisit clean, crunch ou distorsion ; en bas, le menu de réverbération choisit la salle (de « Pièce » à « Grande salle — ballade 80s » et « Cathédrale ») et le curseur « Réverb » sa quantité ; dans le panneau Pistes, le curseur « Réverb » de chaque piste règle sa part (0 % : son sec, 100 % : toute la réverbération) ; « Plus… » ajoute D.C., D.S. et Coda.
         <br />
         Astuce : le manche en bas de l’écran sert aussi à saisir, un clic sur une case écrit la note. Le bouton « Tablature / Tab + partition / Partition » change les portées affichées.
       </p>

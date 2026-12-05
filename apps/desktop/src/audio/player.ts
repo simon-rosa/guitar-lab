@@ -6,10 +6,11 @@
  */
 import * as alphaTab from '@coderline/alphatab';
 import { AlphaTexError, cursorFromAlphaTabBeat, findAlphaTabBeat, stringFromAlphaTabNote, toAlphaTabScore } from '@guitar-lab/alphatab-bridge';
-import { createBeat, createNote, createSong, type Cursor, type Song } from '@guitar-lab/core';
+import { createBeat, createNote, createSong, type Cursor, type ReverbType, type Song } from '@guitar-lab/core';
 import { useApp } from '../app/store';
 import { isPreview } from '../app/platform';
-import { bypassEffects, DEFAULT_REVERB, effectsBypassed, installOutputEffects, outputLevels, setReverb } from './fx';
+import { bypassEffects, effectsBypassed, installOutputEffects, outputLevels } from './fx';
+import { DEFAULT_REVERB, reverbConfig, sendReverb } from './synthReverb';
 
 installOutputEffects();
 
@@ -74,10 +75,10 @@ export const BAR_START_ROOM = 15;
 
 // Réglages appliqués en direct, sans redessiner. Le panoramique n'en fait pas partie :
 // le lecteur ne sait pas le changer en direct, il est donc inscrit dans la partition.
-const MIXER_KEYS = new Set(['volume', 'mute', 'solo']);
+const MIXER_KEYS = new Set(['volume', 'mute', 'solo', 'reverb']);
 
 /** Volume par défaut d'une piste (curseur à 80 %) et volume de base fixe inscrit dans la partition (0-16). */
-const DEFAULT_TRACK_VOLUME = 0.8;
+export const DEFAULT_TRACK_VOLUME = 0.8;
 const BASE_TRACK_VOLUME = Math.round(DEFAULT_TRACK_VOLUME * 16);
 
 /** Vrai si seuls les réglages de mixage diffèrent (immer garde l'identité du reste). */
@@ -157,7 +158,10 @@ class Player {
     api.soundFontLoad.on((e) => useApp.getState().setPlayer({ loadingSoundFont: e.total ? e.loaded / e.total : 0 }));
     api.midiLoaded.on(() => {
       // Après chaque mise à jour de la partition : volume, muet et solo de chaque piste.
-      if (this.lastSong) this.updateMixer(this.lastSong);
+      if (this.lastSong) {
+        this.updateMixer(this.lastSong);
+        this.applyReverb(this.lastSong, true);
+      }
       this.flushAudition();
     });
     window.addEventListener('keydown', this.unlockAudio, true);
@@ -290,11 +294,11 @@ class Player {
     const optsKey = JSON.stringify(opts);
     if (song === this.lastSong && optsKey === this.lastOpts) return;
     const songChanged = song !== this.lastSong && !(this.lastSong && onlyMixerChanged(this.lastSong, song));
-    setReverb(song.reverb ?? DEFAULT_REVERB, song.reverbType ?? 'hall');
     if (!songChanged && optsKey === this.lastOpts) {
       // Seul le mixeur a bougé : pas de re-rendu, mise à jour live.
       this.lastSong = song;
       this.updateMixer(song);
+      this.applyReverb(song);
       return;
     }
     this.lastSong = song;
@@ -306,6 +310,7 @@ class Player {
         this.score.stylesheet.barNumberDisplay = alphaTab.model.BarNumberDisplay.AllBars;
         this.applyMixer(song, this.score);
       }
+      this.applyReverb(song);
       useApp.getState().setRenderError(null);
     } catch (e) {
       const msg = e instanceof AlphaTexError ? `${e.message}\n${e.diagnostics.join('\n')}` : String(e);
@@ -492,6 +497,24 @@ class Player {
       pi.isSolo = t.solo;
       if (t.kind !== 'drums') pi.program = t.program;
     });
+  }
+
+  /** Réverbération du morceau (salle, quantité, part de chaque piste) envoyée au synthétiseur. */
+  applyReverb(song: Song, force = false) {
+    sendReverb(this.api, reverbConfig(song.reverb ?? DEFAULT_REVERB, song.reverbType ?? 'hall', song, this.score), force);
+  }
+
+  /** Essai en direct pendant qu'on bouge le curseur (le morceau est mis à jour au relâchement). */
+  previewReverb(amount: number, type: ReverbType) {
+    if (this.lastSong) sendReverb(this.api, reverbConfig(amount, type, this.lastSong, this.score));
+  }
+
+  /** Essai en direct de la part de réverbération d'une piste. */
+  previewTrackReverb(track: number, value: number) {
+    const song = this.lastSong;
+    if (!song) return;
+    const tracks = song.tracks.map((t, i) => (i === track ? { ...t, reverb: value } : t));
+    sendReverb(this.api, reverbConfig(song.reverb ?? DEFAULT_REVERB, song.reverbType ?? 'hall', { ...song, tracks }, this.score));
   }
 
   /** Mise à jour live du mixeur sans re-rendu. */

@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { alphaTab } from '@coderline/alphatab-vite';
+import { alphaTabReverbPatch } from './vite/alphatabPatch';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -21,7 +22,7 @@ export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(appVersion) },
   // Chemins relatifs : le même build sert à Tauri et à l'aperçu en ligne.
   base: './',
-  plugins: [react(), alphaTab({ alphaTabSourceDir: alphaTabDist })],
+  plugins: [alphaTabReverbPatch(), react(), alphaTab({ alphaTabSourceDir: alphaTabDist })],
   resolve: {
     alias: {
       '@guitar-lab/core': pkg('core'),

@@ -1,106 +1,31 @@
 /**
- * Effets de sortie de la lecture : réverbération et léger compresseur.
+ * Effets de sortie de la lecture : léger compresseur et mesures de niveau.
+ * (La réverbération, réglable piste par piste, est calculée dans le synthétiseur :
+ * voir synthReverb.ts.)
  *
  * alphaTab relie sa source sonore directement à la sortie de la carte son.
  * On intercepte cette liaison (une seule fois, au chargement) pour faire passer
- * le son par notre chaîne : entrée → compresseur → (sec + réverbération) → sortie.
+ * le son par notre chaîne : entrée → compresseur → sortie.
  *
  * Deux mesures de niveau (avant et après les effets) permettent de vérifier
  * pendant la lecture que le son passe vraiment ; si les effets bloquent le son
  * sur un navigateur, `bypassEffects()` les retire sans interrompre la lecture.
  */
-import type { ReverbType } from '@guitar-lab/core';
 
 interface Chain {
   ctx: BaseAudioContext;
   input: GainNode;
   comp: DynamicsCompressorNode;
-  conv: ConvolverNode;
-  dry: GainNode;
-  wet: GainNode;
-  type: ReverbType;
   inMeter: AnalyserNode;
   outMeter: AnalyserNode;
   bypassed: boolean;
 }
 
 const chains = new Map<BaseAudioContext, Chain>();
-export const DEFAULT_REVERB = 0.25;
-let reverbAmount = DEFAULT_REVERB;
-let reverbType: ReverbType = 'hall';
 let bypass = false;
 const nativeConnect = AudioNode.prototype.connect;
 /** Liaison d'origine, sans notre interception. */
 const link = (from: AudioNode, to: AudioNode) => (nativeConnect as (d: AudioNode) => AudioNode).call(from, to);
-
-/**
- * Caractère de chaque taille de réverbération.
- * - seconds : temps pour que l'écho perde 60 dB (RT60) ;
- * - predelay : silence avant l'arrivée de la réverbération (sépare la note de son écho) ;
- * - brightness : aigus conservés au début de la queue (0 sombre … 1 brillant) ;
- * - early : premières réflexions (murs proches) bien audibles ;
- * - wet : niveau de la réverbération pour un même réglage du curseur.
- */
-const PRESETS: Record<ReverbType, { seconds: number; predelay: number; brightness: number; early: number; wet: number }> = {
-  room: { seconds: 0.9, predelay: 0.006, brightness: 0.45, early: 0.5, wet: 0.8 },
-  studio: { seconds: 1.6, predelay: 0.012, brightness: 0.55, early: 0.35, wet: 0.85 },
-  hall: { seconds: 2.2, predelay: 0.012, brightness: 0.55, early: 0.25, wet: 0.9 },
-  // Grande réverbération brillante des ballades de la fin des années 80 (« Don't Cry ») :
-  // longue, ample, pré-délai marqué pour que chaque note reste nette avant de s'épanouir.
-  ballad: { seconds: 4.2, predelay: 0.045, brightness: 0.8, early: 0.3, wet: 1.15 },
-  cathedral: { seconds: 6.5, predelay: 0.06, brightness: 0.6, early: 0.2, wet: 1.1 },
-};
-
-/** Durée de l'écho (RT60, en secondes) d'une taille de réverbération. */
-export function reverbSeconds(type: ReverbType): number {
-  return PRESETS[type].seconds + PRESETS[type].predelay;
-}
-
-/** Réponses impulsionnelles déjà calculées, par contexte audio et par taille. */
-const irCache = new WeakMap<BaseAudioContext, Map<ReverbType, AudioBuffer>>();
-
-/** Réponse impulsionnelle synthétique stéréo : premières réflexions + queue qui décroît et s'assombrit. */
-function impulse(ctx: BaseAudioContext, type: ReverbType): AudioBuffer {
-  let byType = irCache.get(ctx);
-  if (!byType) irCache.set(ctx, (byType = new Map()));
-  const cached = byType.get(type);
-  if (cached) return cached;
-  const p = PRESETS[type];
-  const rate = ctx.sampleRate;
-  const pre = Math.floor(rate * p.predelay);
-  const len = pre + Math.floor(rate * p.seconds);
-  const buf = ctx.createBuffer(2, len, rate);
-  for (let ch = 0; ch < 2; ch++) {
-    const data = buf.getChannelData(ch);
-    // Queue : bruit décorrélé gauche/droite, décroissance exponentielle (‑60 dB à RT60),
-    // filtrée de plus en plus (les aigus meurent plus vite que les graves, comme dans une vraie salle).
-    let lp = 0;
-    for (let i = pre; i < len; i++) {
-      const t = (i - pre) / rate;
-      const env = Math.exp((-6.91 * t) / p.seconds);
-      const cutoff = Math.max(0.04, p.brightness * Math.exp((-2.2 * t) / p.seconds));
-      lp += (Math.random() * 2 - 1 - lp) * cutoff;
-      // Montée douce (10 ms) : pas de clic à l'arrivée de la queue.
-      const fadeIn = Math.min(1, t / 0.01);
-      data[i] = lp * env * fadeIn;
-    }
-    // Premières réflexions : quelques échos nets dans les 80 ms, différents à gauche et à droite.
-    for (let k = 0; k < 10; k++) {
-      const at = pre + Math.floor(rate * (0.004 + Math.random() * 0.075));
-      if (at < len) data[at] += (Math.random() < 0.5 ? -1 : 1) * p.early * (1 - k / 12);
-    }
-  }
-  // Énergie normalisée : changer de taille ne change pas brutalement le volume.
-  let energy = 0;
-  for (let ch = 0; ch < 2; ch++) for (const v of buf.getChannelData(ch)) energy += v * v;
-  const norm = 1 / Math.sqrt(Math.max(1e-9, energy / 2) / (rate * 0.35));
-  for (let ch = 0; ch < 2; ch++) {
-    const d = buf.getChannelData(ch);
-    for (let i = 0; i < d.length; i++) d[i] *= norm * 0.306; // même énergie que la réverbération d’origine
-  }
-  byType.set(type, buf);
-  return buf;
-}
 
 function meter(ctx: BaseAudioContext): AnalyserNode {
   const a = ctx.createAnalyser();
@@ -108,8 +33,8 @@ function meter(ctx: BaseAudioContext): AnalyserNode {
   return a;
 }
 
-/** Compresseur + réverbération entre `input` et `out` (aussi utilisé pour l'export audio). */
-export function buildEffects(ctx: BaseAudioContext, amount: number, type: ReverbType = reverbType) {
+/** Compresseur entre `input` et `out` (aussi utilisé pour l'export audio). */
+export function buildEffects(ctx: BaseAudioContext) {
   const input = ctx.createGain();
   const comp = ctx.createDynamicsCompressor();
   comp.threshold.value = -14;
@@ -117,20 +42,10 @@ export function buildEffects(ctx: BaseAudioContext, amount: number, type: Reverb
   comp.ratio.value = 2.5;
   comp.attack.value = 0.01;
   comp.release.value = 0.2;
-  const dry = ctx.createGain();
-  const wet = ctx.createGain();
   const out = ctx.createGain();
-  const conv = ctx.createConvolver();
-  conv.buffer = impulse(ctx, type);
   link(input, comp);
-  link(comp, dry);
-  link(comp, conv);
-  link(conv, wet);
-  link(dry, out);
-  link(wet, out);
-  dry.gain.value = 1 - amount * 0.3;
-  wet.gain.value = amount * PRESETS[type].wet;
-  return { input, out, dry, wet, comp, conv };
+  link(comp, out);
+  return { input, out, comp };
 }
 
 /** Chaîne d'effets du contexte audio, ou `null` si elle ne peut pas être construite. */
@@ -138,46 +53,20 @@ function chainFor(ctx: BaseAudioContext): Chain | null {
   const existing = chains.get(ctx);
   if (existing) return existing;
   try {
-    const { input, out, dry, wet, comp, conv } = buildEffects(ctx, reverbAmount, reverbType);
+    const { input, out, comp } = buildEffects(ctx);
     const inMeter = meter(ctx);
     const outMeter = meter(ctx);
     link(input, inMeter);
     link(out, outMeter);
     link(out, ctx.destination);
-    const c: Chain = { ctx, input, comp, conv, dry, wet, type: reverbType, inMeter, outMeter, bypassed: false };
+    const c: Chain = { ctx, input, comp, inMeter, outMeter, bypassed: false };
     chains.set(ctx, c);
-    apply(c);
     if (bypass) bypassChain(c);
     return c;
   } catch (e) {
     console.warn('Effets audio indisponibles, sortie directe.', e);
     return null;
   }
-}
-
-function apply(c: Chain) {
-  // Nouvelle taille de salle : nouveau convolueur (sa réponse ne se remplace pas à chaud).
-  if (c.type !== reverbType && !c.bypassed) {
-    try {
-      const conv = c.ctx.createConvolver();
-      conv.buffer = impulse(c.ctx, reverbType);
-      link(c.comp, conv);
-      link(conv, c.wet);
-      c.conv.disconnect();
-      try {
-        c.comp.disconnect(c.conv);
-      } catch {
-        /* déjà déconnecté */
-      }
-      c.conv = conv;
-      c.type = reverbType;
-    } catch (e) {
-      console.warn('Changement de réverbération impossible', e);
-    }
-  }
-  // Le signal sec baisse un peu quand la réverbération monte, pour garder le même volume.
-  c.dry.gain.value = 1 - reverbAmount * 0.3;
-  c.wet.gain.value = reverbAmount * PRESETS[c.type].wet;
 }
 
 /** Relie l'entrée directement à la sortie : plus d'effets, le son passe tel quel. */
@@ -209,27 +98,10 @@ export function installOutputEffects() {
   } as typeof AudioNode.prototype.connect;
 }
 
-/** Réverbération de 0 (aucune) à 1, et taille de salle. */
-export function setReverb(amount: number, type: ReverbType = reverbType) {
-  reverbAmount = Math.max(0, Math.min(1, amount));
-  reverbType = type;
-  chains.forEach(apply);
-}
-
-/** Taille de réverbération en cours. */
-export function currentReverbType(): ReverbType {
-  return reverbType;
-}
-
-/** Retire les effets (réverbération, compresseur) pour toute la session. */
+/** Retire les effets (compresseur) pour toute la session. */
 export function bypassEffects() {
   bypass = true;
   chains.forEach(bypassChain);
-}
-
-/** Réglage de réverbération en cours (0 à 1). */
-export function currentReverb(): number {
-  return reverbAmount;
 }
 
 export function effectsBypassed(): boolean {

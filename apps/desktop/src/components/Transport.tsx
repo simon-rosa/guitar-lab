@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { barFillInfo, currentBeat, REVERB_TYPES, setSongReverb, setSongTempo, tempoAtBars, type ReverbType } from '@guitar-lab/core';
-import { DEFAULT_REVERB, setReverb } from '../audio/fx';
+import { DEFAULT_REVERB } from '../audio/synthReverb';
 import { player } from '../audio/player';
 import { runAction } from '../app/actions';
 import { useApp, useEditor } from '../app/store';
@@ -61,7 +61,7 @@ function ReverbControl({ value, type }: { value: number; type: ReverbType }) {
           // La grande salle « ballade 80s » se règle d'emblée assez présente.
           const amount = t === 'ballad' && v < 0.45 ? 0.55 : v;
           setV(amount);
-          setReverb(amount, t);
+          player.previewReverb(amount, t);
           useApp.getState().edit((st) => setSongReverb(st, amount, t));
         }}
       >
@@ -80,7 +80,7 @@ function ReverbControl({ value, type }: { value: number; type: ReverbType }) {
           onChange={(e) => {
             const n = Number(e.target.value);
             setV(n);
-            setReverb(n, type);
+            player.previewReverb(n, type);
           }}
           onPointerUp={commit}
           onKeyUp={commit}

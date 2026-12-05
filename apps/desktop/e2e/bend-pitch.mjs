@@ -26,7 +26,7 @@ for (const [name, bend] of [['none', null], ['bend2', { type: 'bend', semitones:
   await page.waitForTimeout(1500);
   const b64 = await page.evaluate(async () => {
     const m = await import('/src/audio/audioExport.ts');
-    const a = await m.renderSong({ metronome: false, reverb: 0 });
+    const a = await m.renderSong({ metronome: false, reverb: false, song: window.__guitarLab.store.getState().history.present.song });
     const bytes = m.encodeWav(a);
     let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
     return btoa(s);

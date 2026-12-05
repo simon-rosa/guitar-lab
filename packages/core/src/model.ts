@@ -198,6 +198,8 @@ export interface Track {
   displayTranspose: number;
   volume: number; // 0..1
   pan: number; // -1..1
+  /** Part de la réverbération du morceau envoyée par cette piste (0..1, 1 par défaut). */
+  reverb?: number;
   mute: boolean;
   solo: boolean;
   showTablature: boolean;

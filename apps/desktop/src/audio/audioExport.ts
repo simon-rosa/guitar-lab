@@ -1,28 +1,31 @@
 /**
  * Export audio du morceau (WAV ou MP3), pour le faire écouter sans l'app.
  *
- * 1. alphaTab rejoue le morceau hors temps réel avec les mêmes sons que la lecture ;
- * 2. la même chaîne d'effets (compresseur + réverbération) est appliquée hors ligne ;
+ * 1. alphaTab rejoue le morceau hors temps réel avec les mêmes sons que la lecture,
+ *    le mixage des pistes (volume, muet, solo) et la réverbération de chaque piste,
+ *    puis laisse l'écho s'éteindre à la fin ;
+ * 2. le même compresseur que la lecture est appliqué hors ligne ;
  * 3. le résultat est normalisé puis encodé (WAV 16 bits, ou MP3 192 kb/s).
  */
 import * as alphaTab from '@coderline/alphatab';
-import type { ReverbType } from '@guitar-lab/core';
-import { buildEffects, reverbSeconds } from './fx';
-import { player } from './player';
+import type { Song } from '@guitar-lab/core';
+import { buildEffects } from './fx';
+import { DEFAULT_TRACK_VOLUME, player } from './player';
+import { DEFAULT_REVERB, reverbConfig, setExportReverb } from './synthReverb';
 
 export type AudioFormat = 'wav' | 'mp3';
 
 export interface RenderOptions {
   metronome: boolean;
-  reverb: number;
-  reverbType?: ReverbType;
+  /** Morceau exporté (pour son mixage et sa réverbération). */
+  song: Song;
+  /** Avec la réverbération réglée pour le morceau. */
+  reverb: boolean;
   onProgress?: (ratio: number, label: string) => void;
   signal?: AbortSignal;
 }
 
 const SAMPLE_RATE = 44100;
-/** Queue de réverbération / de relâchement des notes ajoutée à la fin. */
-const TAIL_SECONDS = 2;
 
 export interface RenderedAudio {
   left: Float32Array;
@@ -40,7 +43,21 @@ export async function renderSong(opts: RenderOptions): Promise<RenderedAudio> {
   options.masterVolume = 1;
   options.metronomeVolume = opts.metronome ? 1 : 0;
   options.useSyncPoints = false;
-  const exporter = await api.exportAudio(options);
+  // Mixage : le volume de chaque piste est un coefficient sur un volume de base fixe (comme
+  // en lecture). Muet et solo sont repris explicitement.
+  const song = opts.song;
+  const anySolo = song.tracks.some((t) => t.solo);
+  song.tracks.forEach((t, i) => {
+    const silent = t.mute || (anySolo && !t.solo);
+    options.trackVolume.set(i, silent ? 0 : t.volume / DEFAULT_TRACK_VOLUME);
+  });
+  setExportReverb(opts.reverb ? reverbConfig(song.reverb ?? DEFAULT_REVERB, song.reverbType ?? 'hall', song, player.score) : null);
+  let exporter: Awaited<ReturnType<typeof api.exportAudio>>;
+  try {
+    exporter = await api.exportAudio(options);
+  } finally {
+    setExportReverb(undefined);
+  }
   const chunks: Float32Array[] = [];
   let total = 0;
   try {
@@ -57,9 +74,8 @@ export async function renderSong(opts: RenderOptions): Promise<RenderedAudio> {
   }
   // Échantillons entrelacés gauche / droite.
   const frames = Math.floor(total / 2);
-  // Fin du fichier : de quoi laisser l'écho s'éteindre (plus long pour une grande salle).
-  const tail = Math.round(Math.max(TAIL_SECONDS, opts.reverb > 0 ? reverbSeconds(opts.reverbType ?? 'hall') + 0.3 : 0) * SAMPLE_RATE);
-  const offline = new OfflineAudioContext(2, frames + tail, SAMPLE_RATE);
+  if (frames === 0) throw new Error('Le morceau ne contient aucune note à faire entendre.');
+  const offline = new OfflineAudioContext(2, frames, SAMPLE_RATE);
   const buf = offline.createBuffer(2, frames, SAMPLE_RATE);
   const l = buf.getChannelData(0);
   const r = buf.getChannelData(1);
@@ -71,10 +87,10 @@ export async function renderSong(opts: RenderOptions): Promise<RenderedAudio> {
       k++;
     }
   }
-  opts.onProgress?.(0.82, 'Réverbération…');
+  opts.onProgress?.(0.82, 'Finition…');
   const src = offline.createBufferSource();
   src.buffer = buf;
-  const fx = buildEffects(offline, opts.reverb, opts.reverbType);
+  const fx = buildEffects(offline);
   src.connect(fx.input);
   fx.out.connect(offline.destination);
   src.start();
