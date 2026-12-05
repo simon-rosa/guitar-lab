@@ -412,6 +412,29 @@ export function insertBarInTrack(s: EditorState, trackIndex: number, barIndex: n
 }
 
 /**
+ * Supprime la mesure `barIndex` d'une seule piste : ses mesures suivantes reculent d'un cran
+ * et une mesure vide la remplace à la fin ; les autres pistes ne bougent pas.
+ * Si la dernière mesure du morceau devient vide dans toutes les pistes (et ne porte ni section,
+ * ni reprise), elle est retirée.
+ */
+export function deleteBarInTrack(s: EditorState, trackIndex: number, barIndex: number): EditorState {
+  const track = s.song.tracks[trackIndex];
+  if (!track || !track.bars[barIndex]) return s;
+  const isEmpty = (b: Bar | undefined) => !b || b.voices.every((v) => v.beats.every((x) => x.autoRest || x.notes.length === 0));
+  return withSong(s, (song) => {
+    const t = song.tracks[trackIndex];
+    t.bars.splice(barIndex, 1);
+    t.bars.push(createBar());
+    const n = song.masterBars.length;
+    const lastMb = song.masterBars[n - 1];
+    if (n > 1 && !lastMb.section && !lastMb.repeat && !lastMb.directions?.length && song.tracks.every((x) => isEmpty(x.bars[n - 1]))) {
+      song.masterBars.pop();
+      for (const x of song.tracks) x.bars.pop();
+    }
+  });
+}
+
+/**
  * Duplique les mesures `from`..`to` (toutes les pistes) juste après `to`.
  * Les copies gardent signature, armure, tempo et feeling ; les sections, reprises
  * et renvois ne sont pas recopiés pour ne pas dérouter la lecture.

@@ -220,3 +220,26 @@ describe('mesures trop longues (comme Guitar Pro)', () => {
     expect(s.cursor).toMatchObject({ bar: 1, beat: 0 });
   });
 });
+
+describe('supprimer une mesure dans une seule piste', () => {
+  it('fait reculer la piste et laisse les autres en place', async () => {
+    const { createSong, createBeat, createNote, deleteBarInTrack, createTrack } = await import('../src');
+    const song = createSong({ bars: 4 });
+    song.tracks.push(createTrack(4, { presetId: 'bass-finger', index: 1 }));
+    const mark = (ti: number, bi: number, fret: number) => (song.tracks[ti].bars[bi].voices[0].beats = [createBeat(1, [createNote(1, fret)])]);
+    mark(0, 2, 5); mark(0, 3, 7); mark(1, 2, 9); mark(1, 3, 3);
+    const s = deleteBarInTrack({ song, cursor: { track: 0, bar: 0, beat: 0, string: 1, voice: 0 } } as never, 0, 1);
+    const fret = (ti: number, bi: number) => s.song.tracks[ti].bars[bi].voices[0].beats[0]?.notes[0]?.fret;
+    expect([fret(0, 1), fret(0, 2), fret(0, 3)]).toEqual([5, 7, undefined]);
+    expect([fret(1, 2), fret(1, 3)]).toEqual([9, 3]);
+    expect(s.song.masterBars).toHaveLength(4);
+  });
+  it('retire la dernière mesure si elle devient vide partout', async () => {
+    const { createSong, createBeat, createNote, deleteBarInTrack } = await import('../src');
+    const song = createSong({ bars: 3 });
+    song.tracks[0].bars[2].voices[0].beats = [createBeat(1, [createNote(1, 4)])];
+    const s = deleteBarInTrack({ song, cursor: { track: 0, bar: 0, beat: 0, string: 1, voice: 0 } } as never, 0, 0);
+    expect(s.song.masterBars).toHaveLength(2);
+    expect(s.song.tracks[0].bars[1].voices[0].beats[0].notes[0].fret).toBe(4);
+  });
+});

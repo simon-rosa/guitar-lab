@@ -1,4 +1,4 @@
-// Bouton + d'une mesure : choix « toutes les pistes » ou « cette piste seulement », Ctrl+Z.
+// Boutons + et − d'une mesure : choix « toutes les pistes » ou « cette piste seulement », Ctrl+Z.
 import { chromium } from 'playwright';
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -45,6 +45,26 @@ check('cette piste seulement : seule la piste affichée décalée', v.t0 === 2 &
 await page.locator('.bar-tool.add').first().click();
 await page.keyboard.press('Escape'); await page.waitForTimeout(300);
 check('Échap ferme le menu', (await page.locator('.bar-add-menu').count()) === 0, null);
+// − : Ctrl+Z pour revenir à l'état initial, puis suppression de la mesure 1.
+await page.keyboard.press('Control+z'); await page.waitForTimeout(500);
+v = await state();
+check('retour à l’état initial', v.t0 === 1 && v.t1 === 1, v);
+await page.locator('.bar-tool:not(.add)').first().click();
+await page.waitForSelector('.bar-add-menu');
+await page.screenshot({ path: '/tmp/bar-del-menu.png' });
+await page.click('.bar-add-menu button:has-text("seulement")');
+await page.waitForTimeout(600);
+v = await state();
+check('− cette piste seulement : seule la piste affichée recule (la dernière mesure, vide partout, est retirée)', v.t0 === 0 && v.t1 === 1 && v.bars === before.bars - 1, v);
+await page.keyboard.press('Control+z'); await page.waitForTimeout(500);
+await page.locator('.bar-tool:not(.add)').first().click();
+await page.click('.bar-add-menu button:has-text("toutes les pistes")');
+await page.waitForTimeout(600);
+v = await state();
+check('− toutes les pistes : les deux pistes reculent', v.t0 === 0 && v.t1 === 0 && v.bars === before.bars - 1, v);
+await page.keyboard.press('Control+z'); await page.waitForTimeout(500);
+v = await state();
+check('Ctrl+Z', v.t0 === 1 && v.t1 === 1 && v.bars === before.bars, v);
 await browser.close();
 console.log('erreurs :', errors.length ? errors.join(' | ') : 'aucune');
 console.log(ok && !errors.length ? 'OK' : 'ÉCHEC');

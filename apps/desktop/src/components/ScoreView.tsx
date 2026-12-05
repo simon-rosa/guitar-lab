@@ -4,7 +4,7 @@
  * ouvre le sélecteur de frette ; on peut aussi taper la frette au clavier.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { barFillInfo, commentsByBar, formatBeats, deleteBars, moveBars, insertBarAfter, insertBarInTrack, selectedBeats, setCursor } from '@guitar-lab/core';
+import { barFillInfo, commentsByBar, formatBeats, deleteBars, deleteBarInTrack, moveBars, insertBarAfter, insertBarInTrack, selectedBeats, setCursor } from '@guitar-lab/core';
 import { BAR_START_ROOM, player } from '../audio/player';
 import { useApp, useEditor } from '../app/store';
 import { FretPicker } from './FretPicker';
@@ -113,8 +113,8 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
     setBarRects(out);
   }, [editor.song, tracksKey, renderTick]);
 
-  // Menu du bouton + : ajouter la mesure dans toutes les pistes ou dans la piste affichée seulement.
-  const [addMenu, setAddMenu] = useState<{ bar: number; left: number; top: number } | null>(null);
+  // Menu des boutons + et − : dans toutes les pistes ou dans la piste affichée seulement.
+  const [addMenu, setAddMenu] = useState<{ kind: 'add' | 'del'; bar: number; left: number; top: number } | null>(null);
   const addMenuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!addMenu) return;
@@ -149,12 +149,21 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
       app.notify(`Mesure ajoutée après la mesure ${bar + 1} dans « ${name} » seulement. Ctrl+Z pour annuler.`);
     }
   };
-  const removeBar = (bar: number) => {
+  const removeBar = (bar: number, where: 'all' | 'track') => {
     const app = useApp.getState();
     app.setPicker(false);
-    const last = app.history.present.song.masterBars.length === 1;
-    app.edit((st) => deleteBars(st, bar));
-    app.notify(last ? 'Mesure vidée (il en faut au moins une). Ctrl+Z pour annuler.' : `Mesure ${bar + 1} supprimée. Ctrl+Z pour annuler.`);
+    setAddMenu(null);
+    if (where === 'all') {
+      const last = app.history.present.song.masterBars.length === 1;
+      app.edit((st) => deleteBars(st, bar));
+      app.notify(last ? 'Mesure vidée (il en faut au moins une). Ctrl+Z pour annuler.' : `Mesure ${bar + 1} supprimée dans toutes les pistes. Ctrl+Z pour annuler.`);
+    } else {
+      // Dans la piste affichée seulement : ses mesures suivantes reculent, les autres pistes ne bougent pas.
+      const track = Number(tracksKey.split(',')[0]);
+      app.edit((st) => setCursor(deleteBarInTrack(st, track, bar), { track, bar: Math.min(bar, st.song.masterBars.length - 1), beat: 0 }));
+      const name = app.history.present.song.tracks[track]?.name ?? 'cette piste';
+      app.notify(`Mesure ${bar + 1} supprimée dans « ${name} » seulement. Ctrl+Z pour annuler.`);
+    }
   };
 
   // Glisser-déposer de mesures par leur poignée ⠿ (en haut à droite de chaque mesure).
@@ -390,15 +399,24 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
         <div className="bar-tools-layer" onMouseDown={(e) => e.stopPropagation()}>
           {addMenu && (
             <div ref={addMenuRef} className="bar-add-menu" role="menu" style={{ left: addMenu.left, top: addMenu.top }}>
-              <div className="bar-add-title">Ajouter une mesure après la mesure {addMenu.bar + 1}</div>
-              <button type="button" role="menuitem" onClick={() => addBarAfter(addMenu.bar, 'all')}>
-                <strong>Dans toutes les pistes</strong>
-                <span>tout le morceau se décale</span>
-              </button>
-              <button type="button" role="menuitem" onClick={() => addBarAfter(addMenu.bar, 'track')}>
-                <strong>Dans « {editor.song.tracks[Number(tracksKey.split(',')[0])]?.name} » seulement</strong>
-                <span>les autres pistes ne bougent pas</span>
-              </button>
+              {(() => {
+                const name = editor.song.tracks[Number(tracksKey.split(',')[0])]?.name;
+                const add = addMenu.kind === 'add';
+                const act = (w: 'all' | 'track') => (add ? addBarAfter(addMenu.bar, w) : removeBar(addMenu.bar, w));
+                return (
+                  <>
+                    <div className="bar-add-title">{add ? `Ajouter une mesure après la mesure ${addMenu.bar + 1}` : `Supprimer la mesure ${addMenu.bar + 1}`}</div>
+                    <button type="button" role="menuitem" onClick={() => act('all')}>
+                      <strong>Dans toutes les pistes</strong>
+                      <span>{add ? 'tout le morceau se décale' : 'tout le morceau recule d’une mesure'}</span>
+                    </button>
+                    <button type="button" role="menuitem" onClick={() => act('track')}>
+                      <strong>Dans « {name} » seulement</strong>
+                      <span>les autres pistes ne bougent pas</span>
+                    </button>
+                  </>
+                );
+              })()}
             </div>
           )}
           {barRects.map((r) => {
@@ -418,7 +436,7 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
                   onClick={() => {
                     // Une seule piste : pas de choix à faire.
                     if (editor.song.tracks.length <= 1) addBarAfter(r.bar, 'all');
-                    else setAddMenu((m) => (m?.bar === r.bar ? null : { bar: r.bar, left, top: r.staffY + space / 2 + size / 2 + 4 }));
+                    else setAddMenu((m) => (m?.bar === r.bar && m.kind === 'add' ? null : { kind: 'add', bar: r.bar, left, top: r.staffY + space / 2 + size / 2 + 4 }));
                   }}
                 >
                   +
@@ -429,7 +447,14 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
                   style={{ left, top: r.staffY + r.staffH - space / 2 - size / 2, width: size, height: size, fontSize: Math.round(size * 1.25) }}
                   title={`Supprimer la mesure ${r.bar + 1}`}
                   aria-label={`Supprimer la mesure ${r.bar + 1}`}
-                  onClick={() => removeBar(r.bar)}
+                  aria-haspopup={editor.song.tracks.length > 1 ? 'menu' : undefined}
+                  onClick={() => {
+                    if (editor.song.tracks.length <= 1) removeBar(r.bar, 'all');
+                    else
+                      setAddMenu((m) =>
+                        m?.bar === r.bar && m.kind === 'del' ? null : { kind: 'del', bar: r.bar, left, top: r.staffY + r.staffH - space / 2 + size / 2 + 4 },
+                      );
+                  }}
                 >
                   −
                 </button>
