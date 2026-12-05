@@ -472,7 +472,8 @@ export function importMidiReport(bytes: Uint8Array, opts: { title?: string } = {
     const channel = raw[0].channel;
     const isDrums = channel === 9;
     const progEvents = midi.programs[channel];
-    const program = isDrums ? 0 : ([...progEvents].reverse().find((p) => p.tick <= raw[0].tick) ?? progEvents[0])?.value ?? 0;
+    // Batterie : le programme du canal 10 choisit le kit (808, jazz…).
+    const program = ([...progEvents].reverse().find((p) => p.tick <= raw[0].tick) ?? progEvents[0])?.value ?? 0;
     const minPitch = Math.min(...raw.map((n) => n.pitch));
     const maxPitch = Math.max(...raw.map((n) => n.pitch));
     let kind: InstrumentKind = instrumentKindFromProgram(program, isDrums);
@@ -493,7 +494,7 @@ export function importMidiReport(bytes: Uint8Array, opts: { title?: string } = {
       maxFret = 127;
     } else {
       // Clavier, vents, voix… : cordes « virtuelles » pour couvrir la tessiture (portée seule).
-      presetId = kind === 'voice' ? 'voice' : kind === 'strings' ? 'strings' : 'piano';
+      presetId = kind === 'voice' ? 'voice' : kind === 'strings' ? 'strings' : kind === 'synth' ? (program >= 88 ? 'synth-pad' : 'synth-lead') : 'piano';
       // Les cordes partent sous la note la plus grave pour que chaque note ait plusieurs cordes possibles.
       maxFret = 36;
       const n = Math.min(10, Math.max(6, maxPolyphony(raw)));

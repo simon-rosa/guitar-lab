@@ -43,6 +43,10 @@ export const INSTRUMENT_PRESETS: InstrumentPreset[] = [
   { id: 'bass-5', name: 'Basse 5 cordes', kind: 'bass', program: 33, tuningId: 'bass-5' },
   { id: 'bass-slap', name: 'Basse slap', kind: 'bass', program: 36, tuningId: 'bass-4' },
   { id: 'drums', name: 'Batterie', kind: 'drums', program: 0, tuningId: 'standard' },
+  { id: 'drums-808', name: 'Batterie électronique (808/909)', kind: 'drums', program: 25, tuningId: 'standard' },
+  { id: 'synth-lead', name: 'Synthé lead', kind: 'synth', program: 81, tuningId: 'standard' },
+  { id: 'synth-pad', name: 'Synthé nappe (pad)', kind: 'synth', program: 89, tuningId: 'standard' },
+  { id: 'synth-bass', name: 'Basse synthé', kind: 'bass', program: 38, tuningId: 'bass-4' },
   { id: 'piano', name: 'Piano', kind: 'keys', program: 0, tuningId: 'standard' },
   { id: 'voice', name: 'Voix', kind: 'voice', program: 53, tuningId: 'standard' },
   { id: 'strings', name: 'Cordes (ensemble)', kind: 'strings', program: 48, tuningId: 'standard' },
@@ -60,6 +64,7 @@ export function instrumentKindFromProgram(program: number, isPercussion: boolean
   if (program >= 24 && program <= 31) return 'guitar';
   if (program >= 32 && program <= 39) return 'bass';
   if (program <= 23) return 'keys';
+  if (program >= 80 && program <= 103) return 'synth';
   if (program >= 40 && program <= 51) return 'strings';
   if (program >= 52 && program <= 54) return 'voice';
   if (program >= 56 && program <= 71) return 'brass';
@@ -93,6 +98,63 @@ export const BASS_TONES: InstrumentTone[] = [
   { program: 38, name: 'Synthé basse', hint: 'Électronique' },
 ];
 
+export const SYNTH_TONES: InstrumentTone[] = [
+  { program: 81, name: 'Lead dents de scie', hint: 'Lead brillant et mordant (saw)' },
+  { program: 80, name: 'Lead carré', hint: 'Lead creux, rétro (square)' },
+  { program: 87, name: 'Basse + lead', hint: 'Lead épais doublé à l’octave' },
+  { program: 86, name: 'Lead quintes', hint: 'Dents de scie en quintes' },
+  { program: 84, name: 'Lead saturé', hint: 'Lead distordu (charang)' },
+  { program: 90, name: 'Polysynth', hint: 'Accords synthé, stabs' },
+  { program: 89, name: 'Nappe chaude', hint: 'Pad doux et large' },
+  { program: 95, name: 'Nappe balayée', hint: 'Pad avec filtre qui s’ouvre (sweep)' },
+  { program: 94, name: 'Nappe halo', hint: 'Pad aérien' },
+  { program: 93, name: 'Nappe métallique', hint: 'Pad brillant, métallique' },
+  { program: 88, name: 'Nappe fantasia', hint: 'Pad cristallin' },
+  { program: 92, name: 'Verre frotté', hint: 'Pad glacé' },
+  { program: 99, name: 'Atmosphère', hint: 'Ambiance' },
+  { program: 100, name: 'Brillance', hint: 'Ambiance lumineuse' },
+  { program: 102, name: 'Gouttes en écho', hint: 'Effet, échos' },
+  { program: 103, name: 'Étoiles', hint: 'Effet scintillant' },
+  { program: 38, name: 'Basse synthé 1', hint: 'Basse électronique ronde' },
+  { program: 39, name: 'Basse synthé 2', hint: 'Basse électronique plus dure' },
+  { program: 62, name: 'Cuivres synthé', hint: 'Stabs de cuivres synthé' },
+  { program: 50, name: 'Cordes synthé', hint: 'Nappe de cordes synthétiques' },
+];
+
+export const KEYS_TONES: InstrumentTone[] = [
+  { program: 0, name: 'Piano', hint: 'Piano à queue' },
+  { program: 4, name: 'Piano électrique', hint: 'Rhodes, son doux' },
+  { program: 5, name: 'Piano FM', hint: 'Piano électrique années 80' },
+  { program: 16, name: 'Orgue', hint: 'Orgue à roues phoniques' },
+  { program: 17, name: 'Orgue percussif', hint: 'Orgue avec attaque' },
+  { program: 18, name: 'Orgue rock', hint: 'Orgue saturé' },
+];
+
+/** Kits de batterie (programme du canal 10, banque 128 de GeneralUser GS). */
+export const DRUM_KITS: InstrumentTone[] = [
+  { program: 0, name: 'Standard', hint: 'Batterie acoustique' },
+  { program: 8, name: 'Room', hint: 'Acoustique, plus de pièce' },
+  { program: 16, name: 'Power', hint: 'Rock, grosse caisse et caisse claire puissantes' },
+  { program: 24, name: 'Électronique', hint: 'Batterie électronique années 80' },
+  { program: 25, name: '808 / 909', hint: 'Boîtes à rythmes TR-808 et TR-909 (techno, hip-hop)' },
+  { program: 26, name: 'Dance', hint: 'Électronique, dance' },
+  { program: 32, name: 'Jazz', hint: 'Acoustique légère' },
+  { program: 40, name: 'Balais', hint: 'Caisse claire aux balais (jazz)' },
+];
+
 export function tonesFor(kind: InstrumentKind): InstrumentTone[] {
-  return kind === 'guitar' ? GUITAR_TONES : kind === 'bass' ? BASS_TONES : [];
+  switch (kind) {
+    case 'guitar':
+      return GUITAR_TONES;
+    case 'bass':
+      return [...BASS_TONES, { program: 39, name: 'Synthé basse 2', hint: 'Électronique, plus dure' }];
+    case 'synth':
+      return SYNTH_TONES;
+    case 'keys':
+      return [...KEYS_TONES, ...SYNTH_TONES];
+    case 'drums':
+      return DRUM_KITS;
+    default:
+      return [];
+  }
 }

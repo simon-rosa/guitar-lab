@@ -106,6 +106,7 @@ export function SoundDiagnosticDialog() {
     lines.push(`Lecteur prêt : ${st.player.ready ? 'oui' : 'non'} · lecture en cours : ${st.player.playing ? 'oui' : 'non'}`);
     lines.push(`Banque de base (SONiVOX) : ${player.soundStatus.base} · événements de chargement : ${player.soundStatus.loadedEvents}`);
     lines.push(`Instruments réalistes : ${player.soundStatus.realistic}`);
+    lines.push(`Sons à la demande (synthés, claviers, kits) : ${player.soundStatus.extras}`);
     lines.push(`Effets : ${effectsBypassed() ? 'contournés' : 'actifs'} · réverbération du morceau : ${Math.round((getEditor().song.reverb ?? 0.25) * 100)} %`);
     lines.push(`Sortie : ${player.outputInfo()}`);
     lines.push(`Piste courante : ${track.name} · son ${GM_PROGRAMS[track.program] ?? track.program} (${track.program}) · volume ${Math.round(track.volume * 100)} %${track.mute ? ' · MUETTE' : ''}${track.solo ? ' · solo' : ''}`);

@@ -208,7 +208,7 @@ export interface SongComment {
   replies?: CommentReply[];
 }
 
-export type InstrumentKind = 'guitar' | 'bass' | 'drums' | 'keys' | 'voice' | 'strings' | 'brass' | 'other';
+export type InstrumentKind = 'guitar' | 'bass' | 'drums' | 'keys' | 'synth' | 'voice' | 'strings' | 'brass' | 'other';
 
 export interface ChordDiagram {
   name: string;

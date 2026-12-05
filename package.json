@@ -1,7 +1,7 @@
 {
   "name": "guitar-lab",
   "private": true,
-  "version": "0.5.5",
+  "version": "0.5.6",
   "description": "Guitar Lab — éditeur de tablatures et partitions (desktop Tauri + web)",
   "workspaces": [
     "packages/*",

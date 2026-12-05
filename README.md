@@ -45,7 +45,7 @@ Tout le MVP du cahier des charges est terminé (31 fonctionnalités faites sur 3
 - **Formats** : natif `.glab` (JSON ouvert). Import Guitar Pro 3 à 8, MusicXML, MIDI et tab texte ; export `.gp`, MIDI, tab texte et PDF.
 - **Interface** : thèmes clair, sombre et scène, raccourcis configurables (avec un préréglage Guitar Pro), palette de commandes `Ctrl+K`, accordeur au micro, saisie MIDI, sauvegarde automatique.
 
-### Depuis la v0.3 (version actuelle : 0.5.5)
+### Depuis la v0.3 (version actuelle : 0.5.6)
 
 **Écriture**
 - Sélecteur de cases compact (une barre sous la portée), ouvert au clic, au double-clic ou jamais.
@@ -90,6 +90,7 @@ Tout le MVP du cahier des charges est terminé (31 fonctionnalités faites sur 3
 ## Son
 
 - **Instruments réalistes** : guitares, basses et batterie GeneralUser GS chargées à la demande (Outils → Instruments réalistes), sons de base SONiVOX sinon ; un garde-fou revient aux sons de base si la lecture reste muette.
+- **Synthés, claviers et kits de batterie** : type de piste « Synthé » (leads, nappes, polysynth, effets), basses synthé, pianos électriques et orgues ; la batterie choisit son kit dans « Son » (Standard, Room, Power, Électronique, 808/909, Dance, Jazz, Balais). Sons GeneralUser GS chargés seulement si une piste les utilise (environ 4 Mo en tout).
 - **Ampli par piste** (panneau Pistes → Ampli) : Clean, Crunch, Lead, Métal, avec bouton Gain. Préampli égalisé, saturation suréchantillonnée ×4, noise gate, tone stack, baffle simulé ; volume égalisé d'un ampli à l'autre. Avec un ampli, partir du son « Électrique clean ».
 - **Réverbération** : salle choisie en bas de l'écran (Pièce, Studio, Salle, Grande salle — ballade 80s, Cathédrale) et quantité générale ; chaque piste règle sa part (panneau Pistes → Réverb). Réseau de 8 lignes à retard avec pré-délai et premières réflexions ; la queue s'éteint en entier à la fin des exports.
 - **Comment c'est fait** : le synthétiseur d'alphaTab mélange toutes les notes dans un seul tampon. `apps/desktop/vite/alphatabPatch.ts` le modifie au build pour rendre chaque piste dans son propre bus (moteur dans `vite/glReverb.js`) ; chaque remplacement vérifie le code d'origine, donc une mise à jour d'alphaTab incompatible fait échouer le build au lieu de couper les effets en silence. Réglages côté application : `apps/desktop/src/audio/synthReverb.ts`.

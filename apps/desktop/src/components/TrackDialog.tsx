@@ -14,7 +14,7 @@ import { useApp, useEditor } from '../app/store';
 import { Field, Modal } from './Modal';
 
 const KINDS: Array<[InstrumentKind, string]> = [
-  ['guitar', 'Guitare'], ['bass', 'Basse'], ['drums', 'Batterie'], ['keys', 'Clavier'], ['voice', 'Voix'], ['strings', 'Cordes'], ['brass', 'Vents'], ['other', 'Autre'],
+  ['guitar', 'Guitare'], ['bass', 'Basse'], ['drums', 'Batterie'], ['keys', 'Clavier'], ['synth', 'Synthé'], ['voice', 'Voix'], ['strings', 'Cordes'], ['brass', 'Vents'], ['other', 'Autre'],
 ];
 
 export function TrackDialog() {
