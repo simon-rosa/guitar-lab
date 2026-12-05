@@ -4,7 +4,7 @@
  * ouvre le sélecteur de frette ; on peut aussi taper la frette au clavier.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { barFillInfo, commentsByBar, formatBeats, deleteBars, deleteBarInTrack, moveBars, insertBarAfter, insertBarInTrack, selectedBeats, setCursor } from '@guitar-lab/core';
+import { barFillInfo, commentsByBar, formatBeats, deleteBars, deleteBarInTrack, moveBars, insertBarAfter, insertBarBefore, insertBarInTrack, selectedBeats, setCursor } from '@guitar-lab/core';
 import { BAR_START_ROOM, player, sidePlayer } from '../audio/player';
 import { useApp, useEditor } from '../app/store';
 import { FretPicker } from './FretPicker';
@@ -162,21 +162,25 @@ export function ScoreView({ scrollRef, pane = 0 }: { scrollRef: React.RefObject<
     };
   }, [addMenu]);
 
-  const addBarAfter = (bar: number, where: 'all' | 'track') => {
+  /** Ajoute une mesure vide après ou avant la mesure `bar`, dans toutes les pistes ou dans la piste du volet. */
+  const addBar = (bar: number, where: 'all' | 'track', side: 'after' | 'before' = 'after') => {
     const app = useApp.getState();
     app.setPicker(false);
     setAddMenu(null);
     const track = Number(tracksKey.split(',')[0]);
+    // Index de la nouvelle mesure ; « avant la mesure N » = « après la mesure N-1 » (−1 : tout au début).
+    const at = side === 'after' ? bar + 1 : bar;
+    const pos = side === 'after' ? `après la mesure ${bar + 1}` : `avant la mesure ${bar + 1}`;
     if (where === 'all') {
       // Toutes les pistes : une mesure vide s'insère partout, la suite se décale partout.
-      app.edit((st) => setCursor(insertBarAfter(st, bar), { track, bar: bar + 1, beat: 0 }));
-      app.notify(`Mesure ajoutée après la mesure ${bar + 1} dans toutes les pistes. Ctrl+Z pour annuler.`);
+      app.edit((st) => setCursor(side === 'after' ? insertBarAfter(st, bar) : insertBarBefore(st, bar), { track, bar: at, beat: 0 }));
+      app.notify(`Mesure ajoutée ${pos} dans toutes les pistes. Ctrl+Z pour annuler.`);
     } else {
       // Dans la piste affichée seulement : ses mesures suivantes se décalent, les autres pistes
       // ne bougent pas (elles reçoivent une mesure vide à la fin).
-      app.edit((st) => setCursor(insertBarInTrack(st, track, bar), { track, bar: bar + 1, beat: 0 }));
+      app.edit((st) => setCursor(insertBarInTrack(st, track, at - 1), { track, bar: at, beat: 0 }));
       const name = app.history.present.song.tracks[track]?.name ?? 'cette piste';
-      app.notify(`Mesure ajoutée après la mesure ${bar + 1} dans « ${name} » seulement. Ctrl+Z pour annuler.`);
+      app.notify(`Mesure ajoutée ${pos} dans « ${name} » seulement. Ctrl+Z pour annuler.`);
     }
   };
   const removeBar = (bar: number, where: 'all' | 'track') => {
@@ -432,15 +436,40 @@ export function ScoreView({ scrollRef, pane = 0 }: { scrollRef: React.RefObject<
               {(() => {
                 const name = editor.song.tracks[Number(tracksKey.split(',')[0])]?.name;
                 const add = addMenu.kind === 'add';
-                const act = (w: 'all' | 'track') => (add ? addBarAfter(addMenu.bar, w) : removeBar(addMenu.bar, w));
+                const multi = editor.song.tracks.length > 1;
+                const n = addMenu.bar + 1;
+                if (add) {
+                  const group = (side: 'after' | 'before', label: string) => (
+                    <div className="bar-add-group" role="group" aria-label={label}>
+                      <div className="bar-add-sub">{label}</div>
+                      <button type="button" role="menuitem" onClick={() => addBar(addMenu.bar, 'all', side)}>
+                        <strong>{multi ? 'Dans toutes les pistes' : label}</strong>
+                        <span>tout le morceau se décale</span>
+                      </button>
+                      {multi && (
+                        <button type="button" role="menuitem" onClick={() => addBar(addMenu.bar, 'track', side)}>
+                          <strong>Dans « {name} » seulement</strong>
+                          <span>les autres pistes ne bougent pas</span>
+                        </button>
+                      )}
+                    </div>
+                  );
+                  return (
+                    <>
+                      <div className="bar-add-title">Ajouter une mesure vide</div>
+                      {group('after', `Après la mesure ${n}`)}
+                      {group('before', `Avant la mesure ${n}`)}
+                    </>
+                  );
+                }
                 return (
                   <>
-                    <div className="bar-add-title">{add ? `Ajouter une mesure après la mesure ${addMenu.bar + 1}` : `Supprimer la mesure ${addMenu.bar + 1}`}</div>
-                    <button type="button" role="menuitem" onClick={() => act('all')}>
+                    <div className="bar-add-title">{`Supprimer la mesure ${n}`}</div>
+                    <button type="button" role="menuitem" onClick={() => removeBar(addMenu.bar, 'all')}>
                       <strong>Dans toutes les pistes</strong>
-                      <span>{add ? 'tout le morceau se décale' : 'tout le morceau recule d’une mesure'}</span>
+                      <span>tout le morceau recule d’une mesure</span>
                     </button>
-                    <button type="button" role="menuitem" onClick={() => act('track')}>
+                    <button type="button" role="menuitem" onClick={() => removeBar(addMenu.bar, 'track')}>
                       <strong>Dans « {name} » seulement</strong>
                       <span>les autres pistes ne bougent pas</span>
                     </button>
@@ -460,14 +489,12 @@ export function ScoreView({ scrollRef, pane = 0 }: { scrollRef: React.RefObject<
                   type="button"
                   className="bar-tool add"
                   style={{ left, top: r.staffY + space / 2 - size / 2, width: size, height: size, fontSize: Math.round(size * 1.25) }}
-                  title={`Ajouter une mesure vide après la mesure ${r.bar + 1}`}
-                  aria-label={`Ajouter une mesure après la mesure ${r.bar + 1}`}
-                  aria-haspopup={editor.song.tracks.length > 1 ? 'menu' : undefined}
-                  onClick={() => {
-                    // Une seule piste : pas de choix à faire.
-                    if (editor.song.tracks.length <= 1) addBarAfter(r.bar, 'all');
-                    else setAddMenu((m) => (m?.bar === r.bar && m.kind === 'add' ? null : { kind: 'add', bar: r.bar, left, top: r.staffY + space / 2 + size / 2 + 4 }));
-                  }}
+                  title={`Ajouter une mesure vide avant ou après la mesure ${r.bar + 1}`}
+                  aria-label={`Ajouter une mesure avant ou après la mesure ${r.bar + 1}`}
+                  aria-haspopup="menu"
+                  onClick={() =>
+                    setAddMenu((m) => (m?.bar === r.bar && m.kind === 'add' ? null : { kind: 'add', bar: r.bar, left, top: r.staffY + space / 2 + size / 2 + 4 }))
+                  }
                 >
                   +
                 </button>

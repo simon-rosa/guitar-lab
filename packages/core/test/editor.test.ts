@@ -243,3 +243,29 @@ describe('supprimer une mesure dans une seule piste', () => {
     expect(s.song.tracks[0].bars[1].voices[0].beats[0].notes[0].fret).toBe(4);
   });
 });
+
+describe('insérer une mesure avant la première', () => {
+  it('toutes les pistes : tout recule, la section et la reprise restent sur leur mesure', async () => {
+    const { createSong, createBeat, createNote, insertBarBefore } = await import('../src');
+    const song = createSong({ bars: 2 });
+    song.masterBars[0].section = { marker: 'I', text: 'Intro' };
+    song.masterBars[0].repeat = { start: true };
+    song.tracks[0].bars[0].voices[0].beats = [createBeat(1, [createNote(1, 5)])];
+    const s = insertBarBefore({ song, cursor: { track: 0, bar: 0, beat: 0, string: 1, voice: 0 } } as never, 0);
+    expect(s.song.masterBars).toHaveLength(3);
+    expect(s.song.masterBars[0].section).toBeUndefined();
+    expect(s.song.masterBars[1].section?.text).toBe('Intro');
+    expect(s.song.masterBars[1].repeat?.start).toBe(true);
+    expect(s.song.tracks[0].bars[1].voices[0].beats[0].notes[0].fret).toBe(5);
+  });
+  it('une seule piste, avant la mesure 1', async () => {
+    const { createSong, createBeat, createNote, createTrack, insertBarInTrack } = await import('../src');
+    const song = createSong({ bars: 2 });
+    song.tracks.push(createTrack(2, { presetId: 'bass-finger', index: 1 }));
+    song.tracks[0].bars[0].voices[0].beats = [createBeat(1, [createNote(1, 5)])];
+    song.tracks[1].bars[0].voices[0].beats = [createBeat(1, [createNote(1, 2)])];
+    const s = insertBarInTrack({ song, cursor: { track: 0, bar: 0, beat: 0, string: 1, voice: 0 } } as never, 0, -1);
+    expect(s.song.tracks[0].bars[1].voices[0].beats[0].notes[0].fret).toBe(5);
+    expect(s.song.tracks[1].bars[0].voices[0].beats[0].notes[0].fret).toBe(2);
+  });
+});

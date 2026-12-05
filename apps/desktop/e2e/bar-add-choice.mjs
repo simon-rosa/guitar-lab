@@ -65,6 +65,31 @@ check('− toutes les pistes : les deux pistes reculent', v.t0 === 0 && v.t1 ===
 await page.keyboard.press('Control+z'); await page.waitForTimeout(500);
 v = await state();
 check('Ctrl+Z', v.t0 === 1 && v.t1 === 1 && v.bars === before.bars, v);
+// « Avant la mesure 1 » : toutes les pistes, puis cette piste seulement (on part de l'état initial).
+v = await state();
+check('retour à l’état initial (avant)', v.t0 === 1 && v.t1 === 1, v);
+const menuText = async () => { await page.locator('.bar-tool.add').first().click(); await page.waitForSelector('.bar-add-menu'); return page.locator('.bar-add-menu').textContent(); };
+const txt = await menuText();
+check('le menu + propose « Après » et « Avant »', /Après la mesure 1/.test(txt) && /Avant la mesure 1/.test(txt), txt);
+await page.screenshot({ path: '/tmp/bar-add-before.png' });
+await page.locator('.bar-add-group').nth(1).locator('button:has-text("toutes les pistes")').click();
+await page.waitForTimeout(600);
+v = await state();
+const cur = await page.evaluate(() => window.__guitarLab.store.getState().history.present.cursor.bar);
+check('avant la mesure 1, toutes les pistes : tout recule d’une mesure, curseur sur la nouvelle', v.t0 === 2 && v.t1 === 2 && v.bars === before.bars + 1 && cur === 0, { ...v, cur });
+await page.keyboard.press('Control+z'); await page.waitForTimeout(500);
+await menuText();
+await page.locator('.bar-add-group').nth(1).locator('button:has-text("seulement")').click();
+await page.waitForTimeout(600);
+v = await state();
+check('avant la mesure 1, cette piste seulement', v.t0 === 2 && v.t1 === 1, v);
+await page.keyboard.press('Control+z'); await page.waitForTimeout(500);
+// Clic droit → « Insérer une mesure avant (toutes les pistes) ».
+await page.evaluate(() => window.__guitarLab.store.getState().nav((s) => ({ ...s, cursor: { ...s.cursor, bar: 0, beat: 0 }, anchor: null })));
+await page.evaluate(() => import('/src/app/actions.ts').then((m) => m.runAction('bar.insertBeforeAll')));
+await page.waitForTimeout(600);
+v = await state();
+check('action « insérer une mesure avant (toutes les pistes) »', v.t0 === 2 && v.t1 === 2, v);
 await browser.close();
 console.log('erreurs :', errors.length ? errors.join(' | ') : 'aucune');
 console.log(ok && !errors.length ? 'OK' : 'ÉCHEC');

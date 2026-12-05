@@ -8,6 +8,7 @@ import {
   moveBars,
   fillBarWithRests,
   insertBarAfter,
+  insertBarBefore,
   insertBarInTrack,
   insertBeatAfter,
   insertBeatBefore,
@@ -113,6 +114,9 @@ export function runAction(id: ActionId): void {
       return getEditor().song.tracks.length > 1 ? app.notify('Mesure insérée dans cette piste seulement (les autres pistes ne bougent pas). Ctrl+Z pour annuler.') : undefined;
     }
     case 'bar.insertAll': return edit((s) => moveBar(insertBarAfter(s, s.cursor.bar), 1));
+    // Avant la mesure du curseur : le curseur va sur la nouvelle mesure (même numéro).
+    case 'bar.insertBefore': return edit((s) => setCursor(insertBarInTrack(s, s.cursor.track, s.cursor.bar - 1), { bar: s.cursor.bar, beat: 0 }));
+    case 'bar.insertBeforeAll': return edit((s) => setCursor(insertBarBefore(s, s.cursor.bar), { bar: s.cursor.bar, beat: 0 }));
     case 'bar.delete': return edit((s) => deleteBars(s, s.cursor.bar));
     case 'bar.fill': return edit((s) => fillBarWithRests(s));
     case 'bar.duplicate': {
