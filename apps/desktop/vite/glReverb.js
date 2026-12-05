@@ -1,20 +1,141 @@
-// Réverbération de Guitar Lab, injectée dans le synthétiseur d'alphaTab (voir alphatabPatch.ts).
+// Effets par piste de Guitar Lab (ampli, réverbération), injectés dans le synthétiseur
+// d'alphaTab (voir alphatabPatch.ts).
 //
 // Le synthétiseur mélange toutes les notes dans un seul tampon : c'est le seul endroit où
-// le son de chaque piste est encore séparé. Chaque note est donc rendue à part, puis :
-// - ajoutée au son direct (un peu baissé quand sa piste a beaucoup de réverbération) ;
-// - envoyée vers la réverbération selon le réglage de sa piste (canal MIDI).
+// le son de chaque piste est encore séparé. Les notes d'une piste avec ampli sont rendues
+// ensemble dans le bus de leur canal, qui passe par l'ampli (GlAmp) ; les autres notes sont
+// rendues une à une. Puis chaque son est :
+// - ajouté au son direct (un peu baissé quand sa piste a beaucoup de réverbération) ;
+// - envoyé vers la réverbération selon le réglage de sa piste (canal MIDI).
 // La réverbération elle-même est un réseau de 8 lignes à retard (FDN) avec pré-délai,
 // diffusion, premières réflexions et aigus qui s'éteignent plus vite que les graves.
 //
 // Configuration (posée par l'application) :
-// { key, seconds, predelay, brightness, early, size, energy, wet, channels: { [canal]: quantité 0…1 } }
+// { key, seconds, predelay, brightness, early, size, energy, wet, channels: { [canal]: quantité 0…1 },
+//   amps: { [canal]: réglage d'ampli (voir GlAmp) } }
 // Ce fichier est du JavaScript sans dépendance : il est collé tel quel dans alphaTab.
 
 const GL_LINE_SECONDS = [0.0297, 0.0371, 0.0411, 0.0437, 0.053, 0.0599, 0.0677, 0.0731];
 const GL_DIFFUSE_SECONDS = [[0.0047, 0.0127], [0.0036, 0.0093]];
 const GL_EARLY_SECONDS = [0.0031, 0.0073, 0.0113, 0.0173, 0.0229, 0.0311];
 const glNormCache = new Map();
+
+/** Filtre biquadratique (formules RBJ), forme transposée II. */
+class GlBiquad {
+	constructor() {
+		this.b0 = 1; this.b1 = 0; this.b2 = 0; this.a1 = 0; this.a2 = 0; this.z1 = 0; this.z2 = 0;
+	}
+	set(type, f, q, db, sr) {
+		const w = 2 * Math.PI * Math.min(f, sr * 0.49) / sr;
+		const cw = Math.cos(w), sw = Math.sin(w);
+		const alpha = sw / (2 * (q || 0.7071));
+		const A = Math.pow(10, (db || 0) / 40);
+		let b0, b1, b2, a0, a1, a2;
+		if (type === 'lp') { b1 = 1 - cw; b0 = b2 = b1 / 2; a0 = 1 + alpha; a1 = -2 * cw; a2 = 1 - alpha; }
+		else if (type === 'hp') { b1 = -(1 + cw); b0 = b2 = (1 + cw) / 2; a0 = 1 + alpha; a1 = -2 * cw; a2 = 1 - alpha; }
+		else if (type === 'peak') { b0 = 1 + alpha * A; b1 = -2 * cw; b2 = 1 - alpha * A; a0 = 1 + alpha / A; a1 = -2 * cw; a2 = 1 - alpha / A; }
+		else {
+			const sq = 2 * Math.sqrt(A) * alpha;
+			if (type === 'low') {
+				b0 = A * ((A + 1) - (A - 1) * cw + sq); b1 = 2 * A * ((A - 1) - (A + 1) * cw); b2 = A * ((A + 1) - (A - 1) * cw - sq);
+				a0 = (A + 1) + (A - 1) * cw + sq; a1 = -2 * ((A - 1) + (A + 1) * cw); a2 = (A + 1) + (A - 1) * cw - sq;
+			} else {
+				b0 = A * ((A + 1) + (A - 1) * cw + sq); b1 = -2 * A * ((A - 1) + (A + 1) * cw); b2 = A * ((A + 1) + (A - 1) * cw - sq);
+				a0 = (A + 1) - (A - 1) * cw + sq; a1 = 2 * ((A - 1) - (A + 1) * cw); a2 = (A + 1) - (A - 1) * cw - sq;
+			}
+		}
+		this.b0 = b0 / a0; this.b1 = b1 / a0; this.b2 = b2 / a0; this.a1 = a1 / a0; this.a2 = a2 / a0;
+		return this;
+	}
+	run(x) {
+		const y = this.b0 * x + this.z1;
+		this.z1 = this.b1 * x - this.a1 * y + this.z2;
+		this.z2 = this.b2 * x - this.a2 * y;
+		return y;
+	}
+	reset() { this.z1 = this.z2 = 0; }
+}
+
+const GL_OS = 4; // suréchantillonnage de la saturation (évite les sifflements de repliement)
+
+/**
+ * Un côté (gauche ou droite) d'un ampli : préampli → saturation → tone stack → baffle.
+ * Réglage p : { hp, midF, midQ, midDb, drive, bias, bass, mid, midPostF, treble, presence, cabLp, level }
+ */
+class GlAmpSide {
+	constructor(p, sr) {
+		const os = sr * GL_OS;
+		this.pre = [new GlBiquad().set('hp', p.hp, 0.7, 0, sr), new GlBiquad().set('peak', p.midF, p.midQ, p.midDb, sr), new GlBiquad().set('lp', p.preLp || 9000, 0.7, 0, sr)];
+		this.up = [new GlBiquad().set('lp', sr * 0.45, 0.54, 0, os), new GlBiquad().set('lp', sr * 0.45, 1.31, 0, os)];
+		this.down = [new GlBiquad().set('lp', sr * 0.42, 0.54, 0, os), new GlBiquad().set('lp', sr * 0.42, 1.31, 0, os)];
+		this.post = [
+			// L'asymétrie de la saturation crée un grondement très grave : coupé avant le tone stack.
+			new GlBiquad().set('hp', 45, 0.7, 0, sr),
+			new GlBiquad().set('low', 120, 0.7, p.bass, sr),
+			new GlBiquad().set('peak', p.midPostF, 0.8, p.mid, sr),
+			new GlBiquad().set('high', 3000, 0.7, p.treble, sr),
+			// Baffle : coupure des graves profonds, bosse de résonance, creux, présence, chute des aigus.
+			new GlBiquad().set('hp', 75, 0.7, 0, sr),
+			new GlBiquad().set('peak', 110, 1.1, 3, sr),
+			new GlBiquad().set('peak', 420, 1, -3, sr),
+			new GlBiquad().set('peak', 2300, 1.3, p.presence, sr),
+			new GlBiquad().set('lp', p.cabLp, 0.75, 0, sr),
+			new GlBiquad().set('lp', p.cabLp * 1.15, 0.6, 0, sr),
+		];
+		this.drive = p.drive;
+		this.bias = p.bias;
+		this.biasOut = Math.tanh(p.bias);
+		this.level = p.level;
+		this.prev = 0;
+	}
+	run(x) {
+		for (const f of this.pre) x = f.run(x);
+		x *= this.drive;
+		const prev = this.prev;
+		this.prev = x;
+		let y = 0;
+		const u0 = this.up[0], u1 = this.up[1], d0 = this.down[0], d1 = this.down[1], bias = this.bias, bo = this.biasOut;
+		for (let k = 1; k <= GL_OS; k++) {
+			let v = prev + (x - prev) * (k / GL_OS);
+			v = u1.run(u0.run(v));
+			v = Math.tanh(v + bias) - bo;
+			y = d1.run(d0.run(v));
+		}
+		for (const f of this.post) y = f.run(y);
+		return y * this.level;
+	}
+}
+
+/** Ampli d'un canal (stéréo), avec noise gate pour les gains élevés. */
+class GlAmp {
+	constructor(p, sr) {
+		this.key = p.key;
+		this.l = new GlAmpSide(p, sr);
+		this.r = new GlAmpSide(p, sr);
+		this.gateThr = p.gate || 0;
+		this.env = 0;
+		this.gain = 1;
+		this.relEnv = Math.exp(-1 / (0.05 * sr));
+		this.att = 1 - Math.exp(-1 / (0.002 * sr));
+		this.rel = 1 - Math.exp(-1 / (0.06 * sr));
+	}
+	process(buf, pos, end) {
+		const thr = this.gateThr;
+		for (let i = pos; i < end; i += 2) {
+			let a = buf[i], b = buf[i + 1];
+			if (thr > 0) {
+				const m = Math.max(Math.abs(a), Math.abs(b));
+				this.env = m > this.env ? m : this.env * this.relEnv;
+				const target = this.env > thr ? 1 : 0;
+				this.gain += (target - this.gain) * (target > this.gain ? this.att : this.rel);
+				a *= this.gain;
+				b *= this.gain;
+			}
+			buf[i] = this.l.run(a);
+			buf[i + 1] = this.r.run(b);
+		}
+	}
+}
 
 class GlReverb {
 	constructor(sampleRate) {
@@ -168,9 +289,11 @@ class GlReverb {
 		if (!this.tmp || this.tmp.length < len) {
 			this.tmp = new Float32Array(len);
 			this.sendBuf = new Float32Array(len);
+			this.buses = new Map();
 		}
 		this.sendBuf.fill(0, pos, pos + frames * 2);
 		this.active = false;
+		this.touched = [];
 	}
 
 	/** Rend une note à part : son direct + envoi vers la réverbération selon sa piste. */
@@ -179,20 +302,51 @@ class GlReverb {
 		const end = pos + frames * 2;
 		tmp.fill(0, pos, end);
 		voice.render(synth, tmp, pos, frames, muted);
+		this._mix(tmp, buffer, pos, end, amount);
+	}
+
+	/** Note d'une piste avec ampli : rendue dans le bus de son canal (traité en fin de bloc). */
+	renderVoiceAmp(voice, synth, pos, frames, muted, channel) {
+		let bus = this.buses.get(channel);
+		if (!bus || bus.buf.length < this.tmp.length) {
+			bus = { buf: new Float32Array(this.tmp.length), amp: bus ? bus.amp : null, used: false };
+			this.buses.set(channel, bus);
+		}
+		if (!bus.used) {
+			bus.buf.fill(0, pos, pos + frames * 2);
+			bus.used = true;
+			this.touched.push(channel);
+		}
+		voice.render(synth, bus.buf, pos, frames, muted);
+	}
+
+	_mix(src, buffer, pos, end, amount) {
 		const dry = 1 - amount * 0.3;
 		const send = amount * this.cfg.wet;
 		const sb = this.sendBuf;
-		for (let i = pos; i < end; i++) {
-			const v = tmp[i];
-			buffer[i] += v * dry;
-			sb[i] += v * send;
-		}
-		this.active = true;
+		if (send > 0) {
+			for (let i = pos; i < end; i++) {
+				const v = src[i];
+				buffer[i] += v * dry;
+				sb[i] += v * send;
+			}
+			this.active = true;
+		} else for (let i = pos; i < end; i++) buffer[i] += src[i];
 	}
 
-	/** Fin du bloc : ajoute la réverbération ; protège la sortie contre les valeurs invalides. */
+	/** Fin du bloc : amplis des pistes, puis réverbération ; protège la sortie contre les valeurs invalides. */
 	finish(buffer, pos, frames) {
 		const end = pos + frames * 2;
+		const amps = this.cfg.amps || {};
+		for (const ch of this.touched) {
+			const bus = this.buses.get(ch);
+			const p = amps[ch];
+			bus.used = false;
+			if (!p) continue;
+			if (!bus.amp || bus.amp.key !== p.key) bus.amp = new GlAmp(p, this.sr);
+			bus.amp.process(bus.buf, pos, end);
+			this._mix(bus.buf, buffer, pos, end, (this.cfg.channels && this.cfg.channels[ch]) || 0);
+		}
 		if (this.active) this.quietFrames = 0;
 		else if (this.quietFrames > this.tailFrames) return this._sanitize(buffer, pos, end);
 		const sb = this.sendBuf;
@@ -215,6 +369,7 @@ class GlReverb {
 				// Une valeur invalide resterait piégée dans les échos : on remet tout à zéro.
 				buffer.fill(0, pos, end);
 				this.reset();
+				if (this.buses) for (const b of this.buses.values()) b.amp = null;
 				globalThis.__glReverbNaN = (globalThis.__glReverbNaN || 0) + 1;
 				return;
 			}
@@ -225,7 +380,7 @@ class GlReverb {
 /** Réverbération d'un synthétiseur (ou null si aucune piste n'en a). */
 function __glReverbFor(synth) {
 	const cfg = synth.__glReverbConfig !== undefined ? synth.__glReverbConfig : globalThis.__glReverbConfig;
-	if (!cfg || !cfg.channels || synth.outputMode !== 0) return null;
+	if (!cfg || synth.outputMode !== 0) return null;
 	let r = synth.__glReverb;
 	if (!r || r.sr !== synth.outSampleRate) r = synth.__glReverb = new GlReverb(synth.outSampleRate);
 	r.configure(cfg);

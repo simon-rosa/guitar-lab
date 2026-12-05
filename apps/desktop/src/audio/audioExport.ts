@@ -2,7 +2,7 @@
  * Export audio du morceau (WAV ou MP3), pour le faire écouter sans l'app.
  *
  * 1. alphaTab rejoue le morceau hors temps réel avec les mêmes sons que la lecture,
- *    le mixage des pistes (volume, muet, solo) et la réverbération de chaque piste,
+ *    le mixage des pistes (volume, muet, solo), l'ampli et la réverbération de chaque piste,
  *    puis laisse l'écho s'éteindre à la fin ;
  * 2. le même compresseur que la lecture est appliqué hors ligne ;
  * 3. le résultat est normalisé puis encodé (WAV 16 bits, ou MP3 192 kb/s).
@@ -21,6 +21,8 @@ export interface RenderOptions {
   song: Song;
   /** Avec la réverbération réglée pour le morceau. */
   reverb: boolean;
+  /** Ramener le niveau à -1 dBFS (oui par défaut ; non pour les mesures). */
+  normalize?: boolean;
   onProgress?: (ratio: number, label: string) => void;
   signal?: AbortSignal;
 }
@@ -51,7 +53,7 @@ export async function renderSong(opts: RenderOptions): Promise<RenderedAudio> {
     const silent = t.mute || (anySolo && !t.solo);
     options.trackVolume.set(i, silent ? 0 : t.volume / DEFAULT_TRACK_VOLUME);
   });
-  setExportReverb(opts.reverb ? reverbConfig(song.reverb ?? DEFAULT_REVERB, song.reverbType ?? 'hall', song, player.score) : null);
+  setExportReverb(reverbConfig(song.reverb ?? DEFAULT_REVERB, song.reverbType ?? 'hall', song, player.score, opts.reverb));
   let exporter: Awaited<ReturnType<typeof api.exportAudio>>;
   try {
     exporter = await api.exportAudio(options);
@@ -101,7 +103,7 @@ export async function renderSong(opts: RenderOptions): Promise<RenderedAudio> {
   let peak = 0;
   for (let i = 0; i < left.length; i++) peak = Math.max(peak, Math.abs(left[i]), Math.abs(right[i]));
   if (peak === 0) throw new Error('Le morceau ne contient aucune note à faire entendre.');
-  const gain = 0.891 / peak;
+  const gain = opts.normalize === false ? 1 : 0.891 / peak;
   for (let i = 0; i < left.length; i++) {
     left[i] *= gain;
     right[i] *= gain;

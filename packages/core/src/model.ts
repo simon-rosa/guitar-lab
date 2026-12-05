@@ -136,6 +136,20 @@ export const REVERB_TYPES: Array<{ id: ReverbType; label: string; hint: string }
   { id: 'cathedral', label: 'Cathédrale', hint: 'Immense (≈ 6,5 s), pour les nappes et ambiances' },
 ];
 
+/** Simulation d'ampli d'une piste ('off' : le son de l'instrument tel quel). */
+export type AmpType = 'off' | 'clean' | 'crunch' | 'lead' | 'metal';
+
+export const AMP_TYPES: Array<{ id: AmpType; label: string; hint: string }> = [
+  { id: 'off', label: 'Sans ampli', hint: 'Le son de l’instrument tel quel' },
+  { id: 'clean', label: 'Clean', hint: 'Son clair et rond, à peine chaud quand on attaque fort' },
+  { id: 'crunch', label: 'Crunch', hint: 'Rock classique : légèrement saturé, réagit à la force de jeu' },
+  { id: 'lead', label: 'Lead', hint: 'Solo : saturation chaude et chantante, médiums en avant, long sustain' },
+  { id: 'metal', label: 'Métal', hint: 'Très saturé et serré, médiums creusés, graves précis' },
+];
+
+/** Programmes déjà saturés : avec un ampli, on repart d'un son clair. */
+export const DISTORTED_PROGRAMS = [29, 30, 31];
+
 export type Direction =
   | 'segno' | 'coda' | 'fine'
   | 'da-capo' | 'da-capo-al-fine' | 'da-capo-al-coda'
@@ -200,6 +214,10 @@ export interface Track {
   pan: number; // -1..1
   /** Part de la réverbération du morceau envoyée par cette piste (0..1, 1 par défaut). */
   reverb?: number;
+  /** Simulation d'ampli ('off' par défaut). */
+  amp?: AmpType;
+  /** Gain (saturation) de l'ampli, 0..1 (0,5 par défaut). */
+  ampGain?: number;
   mute: boolean;
   solo: boolean;
   showTablature: boolean;

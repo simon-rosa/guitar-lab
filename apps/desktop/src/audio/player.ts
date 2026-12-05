@@ -75,7 +75,7 @@ export const BAR_START_ROOM = 15;
 
 // Réglages appliqués en direct, sans redessiner. Le panoramique n'en fait pas partie :
 // le lecteur ne sait pas le changer en direct, il est donc inscrit dans la partition.
-const MIXER_KEYS = new Set(['volume', 'mute', 'solo', 'reverb']);
+const MIXER_KEYS = new Set(['volume', 'mute', 'solo', 'reverb', 'amp', 'ampGain']);
 
 /** Volume par défaut d'une piste (curseur à 80 %) et volume de base fixe inscrit dans la partition (0-16). */
 export const DEFAULT_TRACK_VOLUME = 0.8;
@@ -499,7 +499,7 @@ class Player {
     });
   }
 
-  /** Réverbération du morceau (salle, quantité, part de chaque piste) envoyée au synthétiseur. */
+  /** Effets du morceau (amplis, salle, quantité de réverbération, part de chaque piste) envoyés au synthétiseur. */
   applyReverb(song: Song, force = false) {
     sendReverb(this.api, reverbConfig(song.reverb ?? DEFAULT_REVERB, song.reverbType ?? 'hall', song, this.score), force);
   }

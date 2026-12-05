@@ -1,6 +1,6 @@
-/** Pistes et mixeur : sélection, volume, panoramique, solo, muet, réverbération. */
+/** Pistes et mixeur : sélection, volume, panoramique, solo, muet, son, ampli, réverbération. */
 import { useState } from 'react';
-import { addTrack, GM_PROGRAMS, INSTRUMENT_PRESETS, moveTrack, removeTrack, selectTrack, tonesFor, tuningLabel, updateTrack } from '@guitar-lab/core';
+import { addTrack, AMP_TYPES, DISTORTED_PROGRAMS, GM_PROGRAMS, type AmpType, INSTRUMENT_PRESETS, moveTrack, removeTrack, selectTrack, tonesFor, tuningLabel, updateTrack } from '@guitar-lab/core';
 import { askConfirm, useApp, useEditor } from '../app/store';
 
 export function TrackPanel() {
@@ -108,6 +108,43 @@ export function TrackPanel() {
                       <option key={x.program} value={x.program} title={x.hint}>{x.name}</option>
                     ))}
                   </select>
+                </label>
+              )}
+              {t.kind !== 'drums' && (
+                <div className="tone-row amp-row">
+                  <span>Ampli</span>
+                  <select
+                    value={t.amp ?? 'off'}
+                    aria-label={`Ampli de ${t.name}`}
+                    title={AMP_TYPES.find((a) => a.id === (t.amp ?? 'off'))?.hint}
+                    onChange={(e) => {
+                      const amp = e.target.value as AmpType;
+                      // Un son déjà saturé dans un ampli saturé devient de la bouillie : on repart d'un son clair.
+                      const clean = amp !== 'off' && t.kind === 'guitar' && DISTORTED_PROGRAMS.includes(t.program);
+                      edit((st) => updateTrack(st, i, clean ? { amp, program: 27 } : { amp }));
+                      if (clean) useApp.getState().notify('Son passé en « Électrique clean » : c’est l’ampli qui fait la saturation.', 'info');
+                    }}
+                  >
+                    {AMP_TYPES.map((a) => (
+                      <option key={a.id} value={a.id} title={a.hint}>{a.label}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              {t.kind !== 'drums' && (t.amp ?? 'off') !== 'off' && (
+                <label className="tone-row reverb-row" title={`Gain (saturation) de l’ampli : ${Math.round((t.ampGain ?? 0.5) * 10)}/10`}>
+                  <span>Gain</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={t.ampGain ?? 0.5}
+                    aria-label={`Gain de l’ampli de ${t.name}`}
+                    aria-valuetext={`${Math.round((t.ampGain ?? 0.5) * 10)} sur 10`}
+                    onChange={(e) => edit((st) => updateTrack(st, i, { ampGain: Number(e.target.value) }))}
+                  />
+                  <output>{Math.round((t.ampGain ?? 0.5) * 10)}/10</output>
                 </label>
               )}
               {selected && (

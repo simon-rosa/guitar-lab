@@ -1,6 +1,6 @@
 /**
  * Modifications d'alphaTab au moment du build (et du serveur de dev) :
- * réverbération par piste dans le synthétiseur (voir glReverb.js).
+ * ampli et réverbération par piste dans le synthétiseur (voir glReverb.js).
  *
  * Chaque remplacement vérifie que le texte d'origine est bien présent : si une mise à jour
  * d'alphaTab change ce code, le build échoue au lieu de produire une version sans réverbération.
@@ -36,8 +36,9 @@ const REPLACEMENTS: Replacement[] = [
 			const isChannelMuted = this._mutedChannels.has(channel) || anySolo && channel !== this._metronomeChannel && !this._soloChannels.has(channel);
 			if (!buffer) voice.kill();
 			else {
-				const __gla = __glr ? __glr.cfg.channels[channel] || 0 : 0;
-				if (__gla > 0) __glr.renderVoice(voice, this, buffer, bufferPos, sampleCount, isChannelMuted, __gla);
+				const __gla = __glr && __glr.cfg.channels ? __glr.cfg.channels[channel] || 0 : 0;
+				if (__glr && __glr.cfg.amps && __glr.cfg.amps[channel]) __glr.renderVoiceAmp(voice, this, bufferPos, sampleCount, isChannelMuted, channel);
+				else if (__gla > 0) __glr.renderVoice(voice, this, buffer, bufferPos, sampleCount, isChannelMuted, __gla);
 				else voice.render(this, buffer, bufferPos, sampleCount, isChannelMuted);
 			}
 		}

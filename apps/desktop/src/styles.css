@@ -1794,6 +1794,12 @@ legend {
   min-width: 0;
 }
 
+.amp-row select {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+}
+
 .reverb-row output {
   min-width: 34px;
   text-align: right;
