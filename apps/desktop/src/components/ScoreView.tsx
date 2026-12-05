@@ -5,7 +5,7 @@
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { barFillInfo, commentsByBar, formatBeats, deleteBars, deleteBarInTrack, moveBars, insertBarAfter, insertBarInTrack, selectedBeats, setCursor } from '@guitar-lab/core';
-import { BAR_START_ROOM, player } from '../audio/player';
+import { BAR_START_ROOM, player, sidePlayer } from '../audio/player';
 import { useApp, useEditor } from '../app/store';
 import { FretPicker } from './FretPicker';
 import { ContextMenu } from './ContextMenu';
@@ -21,8 +21,15 @@ interface Rect {
 /** Largeur de la barre de saisie des cases (25 cases + nom de la corde). */
 const PICKER_WIDTH = 760;
 
+const tracksKeyOf = (t: number[]) => t.join(',');
 
-export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivElement | null> }) {
+
+/**
+ * `pane` : 0 = volet principal (lecture, curseur de lecture d'alphaTab), 1 = volet droit de
+ * l'écran partagé (dessin seul). Les deux éditent le même morceau.
+ */
+export function ScoreView({ scrollRef, pane = 0 }: { scrollRef: React.RefObject<HTMLDivElement | null>; pane?: 0 | 1 }) {
+  const engine = pane === 1 ? sidePlayer : player;
   const hostRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const editor = useEditor();
@@ -50,38 +57,61 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
   // Montage d'alphaTab.
   useEffect(() => {
     if (!hostRef.current || !scrollRef.current) return;
-    player.mount(hostRef.current, scrollRef.current);
+    engine.mount(hostRef.current, scrollRef.current);
     const onRendered = () => setRenderTick((t) => t + 1);
     window.addEventListener('guitarlab:rendered', onRendered);
     return () => {
       window.removeEventListener('guitarlab:rendered', onRendered);
-      player.destroy();
+      engine.destroy();
     };
-  }, [scrollRef]);
+  }, [scrollRef, engine]);
+
+  // Pistes affichées : celle du volet en écran partagé, sinon toutes (conducteur) ou celle du curseur.
+  const split = useApp((s) => s.split);
+  const nTracks = editor.song.tracks.length;
+  const tracks = split.on
+    ? [Math.max(0, Math.min(nTracks - 1, split.tracks[pane]))]
+    : showAll
+      ? editor.song.tracks.map((_, i) => i)
+      : [editor.cursor.track];
+  // Le curseur d'édition est dans ce volet (en écran partagé, seulement s'il y travaille).
+  const cursorHere = tracks.includes(editor.cursor.track) && (!split.on || split.focus === pane || split.tracks[0] !== split.tracks[1]);
+  const playingBeat = useApp((s) => (pane === 1 && s.player.playing ? s.player.playingBeat : null));
 
   // Rendu à chaque modification (regroupé par frame).
-  const tracks = showAll ? editor.song.tracks.map((_, i) => i) : [editor.cursor.track];
   const tracksKey = tracks.join(',');
   useEffect(() => {
     const id = requestAnimationFrame(() =>
-      player.render(editor.song, { tracks: tracksKey.split(',').map(Number), zoom, layout, dark: theme !== 'light', notation }),
+      engine.render(editor.song, { tracks: tracksKey.split(',').map(Number), zoom, layout, dark: theme !== 'light', notation }),
     );
     return () => cancelAnimationFrame(id);
-  }, [editor.song, tracksKey, zoom, layout, theme, notation]);
+  }, [editor.song, tracksKey, zoom, layout, theme, notation, engine]);
 
   // Position du curseur et de la sélection.
   useLayoutEffect(() => {
-    const b = player.cursorBounds(editor.cursor);
+    const b = cursorHere ? engine.cursorBounds(editor.cursor) : null;
     if (!b) return setCursorRect(null);
     const sel: Rect[] = [];
     if (editor.anchor) {
       for (const r of selectedBeats(editor)) {
-        const bb = player.cursorBounds({ ...editor.cursor, bar: r.bar, beat: r.beat });
+        const bb = engine.cursorBounds({ ...editor.cursor, bar: r.bar, beat: r.beat });
         if (bb) sel.push(bb.beat);
       }
     }
     setCursorRect({ beat: b.beat, note: b.note, stringY: b.stringY, sel });
-  }, [editor, renderTick]);
+  }, [editor, renderTick, cursorHere, engine]);
+
+  // Volet droit pendant la lecture : la mesure jouée est surlignée (le curseur animé d'alphaTab
+  // n'existe que dans le volet principal), et reste visible si les volets ne sont pas synchronisés.
+  const [playRect, setPlayRect] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!playingBeat) return setPlayRect(null);
+    const r = engine.barRect(tracks[0], playingBeat.bar);
+    setPlayRect(r ? { x: r.x, y: r.top, w: r.w, h: r.bottom - r.top } : null);
+    const el = scrollRef.current;
+    if (r && el && !split.sync && (r.top < el.scrollTop || r.bottom > el.scrollTop + el.clientHeight)) el.scrollTo({ top: Math.max(0, r.top - 40), behavior: 'smooth' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playingBeat?.bar, tracksKeyOf(tracks), renderTick]);
 
   // Mesures dont le total des durées ne correspond pas à la signature : en rouge, comme Guitar Pro.
   useLayoutEffect(() => {
@@ -92,7 +122,7 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
       editor.song.masterBars.forEach((mb, bi) => {
         const info = barFillInfo(t.bars[bi], mb);
         if (info.status !== 'incomplete' && info.status !== 'overfull') return;
-        const r = player.barRect(ti, bi);
+        const r = engine.barRect(ti, bi);
         // « 3½ / 4 temps » : ce que contiennent les notes, sur ce que demande la signature.
         // Mesure étroite : forme courte (« 1/4 »), pour ne pas passer sous la poignée ⠿.
         const label = r && r.w < 130 ? `${formatBeats(info.used)}/${info.total}` : info.text;
@@ -107,7 +137,7 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
     const ti = Number(tracksKey.split(',')[0]);
     const out: Array<Rect & { bar: number; top: number; bottom: number; staffY: number; staffH: number; lines: number }> = [];
     editor.song.masterBars.forEach((_, bi) => {
-      const r = player.barRect(ti, bi);
+      const r = engine.barRect(ti, bi);
       if (r) out.push({ ...r, bar: bi });
     });
     setBarRects(out);
@@ -277,7 +307,7 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
     e.preventDefault();
     const r = hostRef.current.getBoundingClientRect();
     const st = useApp.getState();
-    const hit = player.hitTest(e.clientX - r.left, e.clientY - r.top, st.history.present.song);
+    const hit = engine.hitTest(e.clientX - r.left, e.clientY - r.top, st.history.present.song);
     if (!hit) return setMenu(null);
     const s = st.history.present;
     const inSelection = !!s.anchor && hit.track === s.cursor.track && selectedBeats(s).some((b) => b.bar === hit.bar && b.beat === hit.beat);
@@ -292,7 +322,7 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
     const r = host.getBoundingClientRect();
     const st = useApp.getState();
     const song = st.history.present.song;
-    const hit = player.hitTest(e.clientX - r.left, e.clientY - r.top, song);
+    const hit = engine.hitTest(e.clientX - r.left, e.clientY - r.top, song);
     if (!hit) {
       st.setPicker(false);
       return;
@@ -327,7 +357,7 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
         useApp.getState().setPicker(false);
       }
       const rr = host.getBoundingClientRect();
-      const h2 = player.hitTest(ev.clientX - rr.left, ev.clientY - rr.top, useApp.getState().history.present.song);
+      const h2 = engine.hitTest(ev.clientX - rr.left, ev.clientY - rr.top, useApp.getState().history.present.song);
       if (!h2 || h2.track !== hit.track) return;
       const key = `${h2.bar}:${h2.beat}`;
       if (key === lastKey) return;
@@ -351,7 +381,7 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
     const st = useApp.getState();
     if (st.pickerMode !== 'double' || !hostRef.current) return;
     const r = hostRef.current.getBoundingClientRect();
-    const hit = player.hitTest(e.clientX - r.left, e.clientY - r.top, st.history.present.song);
+    const hit = engine.hitTest(e.clientX - r.left, e.clientY - r.top, st.history.present.song);
     if (hit && (hit.string !== undefined || st.history.present.song.tracks[hit.track]?.kind === 'drums')) st.setPicker(true);
   };
 
@@ -371,13 +401,13 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
 
   return (
     <div className="score-scroll" ref={scrollRef}>
-      {renderError && (
+      {renderError && pane === 0 && (
         <div className="render-error" role="alert">
           <strong>Le rendu a échoué.</strong> Le document est intact ; annulez la dernière action (Ctrl+Z) ou signalez ce message :
           <pre>{renderError}</pre>
         </div>
       )}
-      {isEmpty && !pickerOpen && (
+      {isEmpty && !pickerOpen && pane === 0 && (
         <div className="empty-hint" role="note">
           <strong>Pour commencer :</strong> cliquez sur une corde de la tablature, puis choisissez la frette. Vous pouvez aussi taper la frette au clavier (0 à 24).
         </div>
@@ -500,7 +530,8 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
             )}
           </div>
         )}
-        {pickerOpen && pickerPos && <FretPicker left={pickerPos.left} top={pickerPos.top} maxWidth={pickerPos.maxWidth} />}
+        {playRect && <div className="play-bar" aria-hidden style={{ left: playRect.x, top: playRect.y, width: playRect.w, height: playRect.h }} />}
+        {pickerOpen && pickerPos && cursorHere && (!split.on || split.focus === pane) && <FretPicker left={pickerPos.left} top={pickerPos.top} maxWidth={pickerPos.maxWidth} />}
         {menu && <ContextMenu x={menu.x} y={menu.y} onClose={() => setMenu(null)} />}
       </div>
     </div>

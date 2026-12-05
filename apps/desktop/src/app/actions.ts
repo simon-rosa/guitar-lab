@@ -157,6 +157,7 @@ export function runAction(id: ActionId): void {
     case 'file.print': return player.print();
     case 'file.library': return app.openDialog('library');
     case 'file.exportAudio': return app.openDialog('audio');
+    case 'view.split': return toggleSplit();
     case 'view.zoomIn': return app.setPrefs({ zoom: Math.min(2, Math.round((app.zoom + 0.1) * 10) / 10) });
     case 'view.zoomOut': return app.setPrefs({ zoom: Math.max(0.5, Math.round((app.zoom - 0.1) * 10) / 10) });
     case 'view.commandPalette': return app.openDialog('palette');
@@ -197,3 +198,22 @@ export function writeNote(fret: number, opts: { string?: number; advance?: boole
 }
 
 export { exportAs };
+
+/** Ouvre ou ferme l'écran partagé (piste du curseur à gauche, piste suivante à droite). */
+export function toggleSplit() {
+  const app = useApp.getState();
+  if (app.split.on) {
+    app.setSplit({ on: false });
+    return;
+  }
+  const s = getEditor();
+  const n = s.song.tracks.length;
+  const left = s.cursor.track;
+  const right = n > 1 ? (left + 1) % n : left;
+  app.setSplit({ on: true, tracks: [left, right], focus: 0 });
+  app.notify(
+    n > 1
+      ? 'Écran partagé : choisissez la piste de chaque volet dans son en-tête. Ctrl+\\ pour fermer.'
+      : 'Écran partagé : la même piste dans les deux volets (ajoutez une piste pour en comparer deux).',
+  );
+}

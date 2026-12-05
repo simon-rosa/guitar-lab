@@ -19,7 +19,7 @@ export type ActionId =
   | 'transpose.up' | 'transpose.down'
   | 'play.toggle' | 'play.fromCursor' | 'play.loop'
   | 'file.new' | 'file.open' | 'file.save' | 'file.print' | 'file.library' | 'file.exportAudio'
-  | 'view.zoomIn' | 'view.zoomOut' | 'view.commandPalette' | 'view.help';
+  | 'view.zoomIn' | 'view.zoomOut' | 'view.commandPalette' | 'view.help' | 'view.split';
 
 export interface ActionInfo {
   id: ActionId;
@@ -94,6 +94,7 @@ export const ACTIONS: ActionInfo[] = [
   { id: 'file.print', label: 'Imprimer / PDF', group: 'Fichier' },
   { id: 'file.library', label: 'Mes morceaux…', group: 'Fichier' },
   { id: 'file.exportAudio', label: 'Exporter en audio (MP3 / WAV)…', group: 'Fichier' },
+  { id: 'view.split', label: 'Écran partagé : deux pistes côte à côte', group: 'Affichage' },
   { id: 'view.zoomIn', label: 'Zoom avant', group: 'Affichage' },
   { id: 'view.zoomOut', label: 'Zoom arrière', group: 'Affichage' },
   { id: 'view.commandPalette', label: 'Palette de commandes', group: 'Affichage' },
@@ -169,6 +170,7 @@ export const DEFAULT_KEYMAP: Keymap = {
   'file.print': ['Ctrl+p'],
   'file.library': ['Ctrl+Shift+o'],
   'file.exportAudio': ['Ctrl+Shift+e'],
+  'view.split': ['Ctrl+\\', 'Ctrl+Shift+d'],
   'view.zoomIn': ['Ctrl+='],
   'view.zoomOut': ['Ctrl+-'],
   'view.commandPalette': ['Ctrl+k'],

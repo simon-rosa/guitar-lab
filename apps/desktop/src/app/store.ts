@@ -43,6 +43,16 @@ export interface PlayerUiState {
   playingBeat: { track: number; bar: number; voice: number; beat: number } | null;
 }
 
+export interface SplitState {
+  on: boolean;
+  /** Piste de chaque volet (gauche, droite). */
+  tracks: [number, number];
+  /** Volet où l'on travaille : il change de piste quand on choisit une autre piste. */
+  focus: 0 | 1;
+  /** Les deux volets défilent ensemble. */
+  sync: boolean;
+}
+
 interface Prefs {
   theme: Theme;
   zoom: number;
@@ -80,6 +90,9 @@ export interface AppState extends Prefs {
   player: PlayerUiState;
   /** Sélecteur de frette ouvert sous le curseur. */
   picker: boolean;
+  /** Écran partagé : deux pistes côte à côte (volet gauche = lecture, volet droit = dessin seul). */
+  split: SplitState;
+  setSplit: (p: Partial<SplitState>) => void;
   /** Demande de confirmation affichée dans l'app (remplace window.confirm, bloqué dans l'aperçu web). */
   confirmRequest: { message: string; confirmLabel: string; danger: boolean; resolve: (ok: boolean) => void } | null;
 
@@ -209,6 +222,8 @@ export const useApp = create<AppState>((set, get) => ({
   setClipboard: (clipboard) => set({ clipboard }),
   setRenderError: (renderError) => set({ renderError }),
   picker: false,
+  split: { on: false, tracks: [0, 1], focus: 0, sync: true },
+  setSplit: (p) => set((st) => ({ split: { ...st.split, ...p } })),
   confirmRequest: null,
   setPicker: (picker) => set({ picker }),
 }));

@@ -15,7 +15,7 @@ import { SoundDiagnosticDialog } from './components/SoundDiagnosticDialog';
 import { MenuBar } from './components/MenuBar';
 import { Modal } from './components/Modal';
 import { RoadmapDialog } from './components/RoadmapDialog';
-import { ScoreView } from './components/ScoreView';
+import { ScoreArea } from './components/SplitView';
 import { SectionsPanel } from './components/SectionsPanel';
 import { CommentsPanel } from './components/CommentsPanel';
 import { ShortcutsDialog } from './components/ShortcutsDialog';
@@ -111,7 +111,7 @@ export function App() {
           <CommentsPanel />
         </aside>
         <main className="center">
-          <ScoreView scrollRef={scrollRef} />
+          <ScoreArea scrollRef={scrollRef} />
           {showFretboard && <Fretboard />}
         </main>
       </div>

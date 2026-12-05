@@ -114,8 +114,15 @@ class Player {
   private loopLastTick = 0;
   private onRendered: Array<() => void> = [];
 
+  /**
+   * `audio` : ce moteur joue le morceau (un seul dans l'application). Sans son, il ne fait que
+   * dessiner (volet droit de l'écran partagé) ; le repérage des clics et des mesures est le même.
+   */
+  constructor(readonly audio = true) {}
+
   mount(element: HTMLElement, scrollElement: HTMLElement) {
     if (this.api) this.destroy();
+    if (!this.audio) return this.mountDisplayOnly(element);
     const settings = new alphaTab.Settings();
     // Chemins relatifs à la page : fonctionne à la racine (Tauri, dev) comme dans un sous-dossier (aperçu en ligne).
     settings.core.fontDirectory = new URL('font/', document.baseURI).href;
@@ -205,6 +212,26 @@ class Player {
       window.dispatchEvent(new CustomEvent('guitarlab:rendered'));
     });
     api.error.on((e) => useApp.getState().notify(`Rendu : ${e.message}`, 'error'));
+  }
+
+  /** Moteur d'affichage seul : pas de lecteur, pas de sons, mêmes réglages de dessin. */
+  private mountDisplayOnly(element: HTMLElement) {
+    const settings = new alphaTab.Settings();
+    settings.core.fontDirectory = new URL('font/', document.baseURI).href;
+    settings.core.includeNoteBounds = true;
+    settings.core.logLevel = alphaTab.LogLevel.Warning;
+    settings.player.playerMode = alphaTab.PlayerMode.Disabled;
+    settings.display.padding = [20, 20, 20, 20];
+    const api = new alphaTab.AlphaTabApi(element, settings);
+    this.api = api;
+    if (import.meta.env.DEV) (window as unknown as { __guitarLabSide: unknown }).__guitarLabSide = this;
+    api.postRenderFinished.on(() => {
+      const cbs = this.onRendered;
+      this.onRendered = [];
+      cbs.forEach((cb) => cb());
+      window.dispatchEvent(new CustomEvent('guitarlab:rendered'));
+    });
+    api.error.on((e) => useApp.getState().notify(`Rendu (volet droit) : ${e.message}`, 'error'));
   }
 
   private async loadPreviewSoundFont(api: Api) {
@@ -297,8 +324,10 @@ class Player {
     if (!songChanged && optsKey === this.lastOpts) {
       // Seul le mixeur a bougé : pas de re-rendu, mise à jour live.
       this.lastSong = song;
-      this.updateMixer(song);
-      this.applyReverb(song);
+      if (this.audio) {
+        this.updateMixer(song);
+        this.applyReverb(song);
+      }
       return;
     }
     this.lastSong = song;
@@ -308,13 +337,15 @@ class Player {
         this.score = toAlphaTabScore(song, api.settings);
         // Numéro au-dessus de chaque mesure (et pas seulement en début de ligne).
         this.score.stylesheet.barNumberDisplay = alphaTab.model.BarNumberDisplay.AllBars;
-        this.applyMixer(song, this.score);
+        if (this.audio) this.applyMixer(song, this.score);
       }
-      this.applyReverb(song);
-      useApp.getState().setRenderError(null);
+      if (this.audio) {
+        this.applyReverb(song);
+        useApp.getState().setRenderError(null);
+      }
     } catch (e) {
       const msg = e instanceof AlphaTexError ? `${e.message}\n${e.diagnostics.join('\n')}` : String(e);
-      useApp.getState().setRenderError(msg);
+      if (this.audio) useApp.getState().setRenderError(msg);
       console.error(msg, e instanceof AlphaTexError ? e.tex : '');
       return;
     }
@@ -501,6 +532,7 @@ class Player {
 
   /** Effets du morceau (amplis, salle, quantité de réverbération, part de chaque piste) envoyés au synthétiseur. */
   applyReverb(song: Song, force = false) {
+    if (!this.audio) return;
     sendReverb(this.api, reverbConfig(song.reverb ?? DEFAULT_REVERB, song.reverbType ?? 'hall', song, this.score), force);
   }
 
@@ -519,7 +551,7 @@ class Player {
 
   /** Mise à jour live du mixeur sans re-rendu. */
   updateMixer(song: Song) {
-    if (!this.api || !this.score) return;
+    if (!this.audio || !this.api || !this.score) return;
     const tracks = this.score.tracks;
     song.tracks.forEach((t, i) => {
       const at = tracks[i];
@@ -793,3 +825,5 @@ class Player {
 }
 
 export const player = new Player();
+/** Volet droit de l'écran partagé : dessin seulement, la lecture reste au moteur principal. */
+export const sidePlayer = new Player(false);

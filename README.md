@@ -45,12 +45,13 @@ Tout le MVP du cahier des charges est terminé (31 fonctionnalités faites sur 3
 - **Formats** : natif `.glab` (JSON ouvert). Import Guitar Pro 3 à 8, MusicXML, MIDI et tab texte ; export `.gp`, MIDI, tab texte et PDF.
 - **Interface** : thèmes clair, sombre et scène, raccourcis configurables (avec un préréglage Guitar Pro), palette de commandes `Ctrl+K`, accordeur au micro, saisie MIDI, sauvegarde automatique.
 
-### Depuis la v0.3 (version actuelle : 0.5.4)
+### Depuis la v0.3 (version actuelle : 0.5.5)
 
 **Écriture**
 - Sélecteur de cases compact (une barre sous la portée), ouvert au clic, au double-clic ou jamais.
 - Sélection à la souris en glissant, duplication d'une mesure (`Ctrl+D`), déplacement des mesures par glisser-déposer (poignée ⠿) ou `Alt+Maj+←/→`.
 - Clic droit → « Insérer une note après » (`Maj+I`) : un temps vide s'ouvre au milieu d'une mélodie sans tout réécrire.
+- Écran partagé (Affichage, Ctrl+\ ou Ctrl+Maj+D) : deux pistes côte à côte, comme le « Split Editor » de VS Code ; chaque volet est modifiable, ils défilent ensemble (ou séparément), la mesure jouée est surlignée dans le volet droit.
 - Le bouton + au début de chaque mesure propose deux choix : ajouter la mesure dans toutes les pistes (tout le morceau se décale), ou dans la piste affichée seulement (les autres pistes ne bougent pas et reçoivent une mesure vide à la fin). Ctrl+Z annule.
 - Le bouton − propose les mêmes choix pour supprimer une mesure : dans toutes les pistes (tout le morceau recule), ou dans la piste affichée seulement (seule cette piste recule ; une dernière mesure vide partout est retirée).
 - Bibliothèque d'accords (`C`) : 18 types, positions calculées pour l'accordage et le capo.

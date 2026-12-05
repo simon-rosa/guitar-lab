@@ -78,6 +78,8 @@ export function HelpDialog() {
       <p className="hint">
         Chaque mesure est complétée automatiquement par des silences (menu Outils pour désactiver) : on peut écouter un morceau inachevé, et une note écrite sur un silence prend sa place. Une mesure encadrée en rouge a une durée totale qui ne correspond pas à sa signature : l’étiquette indique le compte, par exemple « 3½ / 4 temps » (il manque ½ temps) ou « 5 / 4 temps » (1 temps en trop). Ajoutez, retirez ou changez la durée de notes jusqu’à ce que le rouge disparaisse.
         <br />
+        Écran partagé (Affichage → « Écran partagé », Ctrl+\ ou Ctrl+Maj+D) : deux pistes côte à côte, chacune modifiable ; le menu en haut de chaque volet choisit sa piste, 🔗 les fait défiler ensemble ou séparément, ✕ ferme. Le son vient du volet gauche ; à droite, la mesure jouée est surlignée.
+        <br />
         Ajouter une mesure : le + au début d’une mesure propose « Dans toutes les pistes » (tout le morceau se décale) ou « Dans cette piste seulement » (les autres pistes ne bougent pas). Le − propose les mêmes choix pour supprimer : « Dans toutes les pistes » (tout le morceau recule) ou « Dans cette piste seulement » (seule cette piste recule, une mesure vide la complète à la fin).
         <br />
         Déplacer des mesures : attrapez la poignée ⠿ en haut à droite d’une mesure et déposez-la ailleurs (avec une sélection, tout le bloc suit).

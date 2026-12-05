@@ -651,6 +651,96 @@ kbd {
 
 /* ------------------------------------------------------------ partition */
 
+/* Zone de partition : un volet, ou deux côte à côte (écran partagé). */
+.score-area {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: 0;
+  min-width: 0;
+}
+
+.score-area.split {
+  grid-template-columns: 1fr 1fr;
+}
+
+.score-pane {
+  display: grid;
+  grid-template-rows: 1fr;
+  min-height: 0;
+  min-width: 0;
+}
+
+.score-area.split .score-pane {
+  grid-template-rows: auto 1fr;
+  border-top: 2px solid transparent;
+}
+
+.score-area.split .score-pane + .score-pane {
+  border-left: 1px solid var(--line);
+}
+
+.score-area.split .score-pane.focused {
+  border-top-color: var(--accent);
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-2);
+  font-size: 12px;
+  min-width: 0;
+}
+
+.pane-head select {
+  min-width: 0;
+  max-width: 220px;
+}
+
+.pane-side {
+  opacity: 0.6;
+}
+
+.pane-note {
+  opacity: 0.5;
+  margin-left: auto;
+}
+
+.pane-sync,
+.pane-close {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pane-sync {
+  margin-left: auto;
+}
+
+.pane-sync.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.pane-sync:hover,
+.pane-close:hover {
+  border-color: var(--accent);
+}
+
+/* Mesure jouée, dans le volet droit (le curseur animé de lecture n'existe que dans le volet gauche). */
+.play-bar {
+  position: absolute;
+  pointer-events: none;
+  background: var(--cursor);
+  border-radius: 4px;
+}
+
 .score-scroll {
   overflow: auto;
   position: relative;
