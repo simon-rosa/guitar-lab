@@ -4,7 +4,7 @@
  * ouvre le sélecteur de frette ; on peut aussi taper la frette au clavier.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { barFillInfo, commentsByBar, formatBeats, deleteBars, moveBars, insertBarInTrack, selectedBeats, setCursor } from '@guitar-lab/core';
+import { barFillInfo, commentsByBar, formatBeats, deleteBars, moveBars, insertBarAfter, insertBarInTrack, selectedBeats, setCursor } from '@guitar-lab/core';
 import { BAR_START_ROOM, player } from '../audio/player';
 import { useApp, useEditor } from '../app/store';
 import { FretPicker } from './FretPicker';
@@ -113,13 +113,41 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
     setBarRects(out);
   }, [editor.song, tracksKey, renderTick]);
 
-  const addBarAfter = (bar: number) => {
+  // Menu du bouton + : ajouter la mesure dans toutes les pistes ou dans la piste affichée seulement.
+  const [addMenu, setAddMenu] = useState<{ bar: number; left: number; top: number } | null>(null);
+  const addMenuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!addMenu) return;
+    addMenuRef.current?.querySelector('button')?.focus();
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent && e.key !== 'Escape') return;
+      if (e.type === 'mousedown' && addMenuRef.current?.contains(e.target as Node)) return;
+      setAddMenu(null);
+    };
+    document.addEventListener('mousedown', close, true);
+    document.addEventListener('keydown', close, true);
+    return () => {
+      document.removeEventListener('mousedown', close, true);
+      document.removeEventListener('keydown', close, true);
+    };
+  }, [addMenu]);
+
+  const addBarAfter = (bar: number, where: 'all' | 'track') => {
     const app = useApp.getState();
     app.setPicker(false);
-    // Dans la piste affichée seulement : ses mesures suivantes se décalent, les autres pistes
-    // ne bougent pas (elles reçoivent une mesure vide à la fin).
+    setAddMenu(null);
     const track = Number(tracksKey.split(',')[0]);
-    app.edit((st) => setCursor(insertBarInTrack(st, track, bar), { track, bar: bar + 1, beat: 0 }));
+    if (where === 'all') {
+      // Toutes les pistes : une mesure vide s'insère partout, la suite se décale partout.
+      app.edit((st) => setCursor(insertBarAfter(st, bar), { track, bar: bar + 1, beat: 0 }));
+      app.notify(`Mesure ajoutée après la mesure ${bar + 1} dans toutes les pistes. Ctrl+Z pour annuler.`);
+    } else {
+      // Dans la piste affichée seulement : ses mesures suivantes se décalent, les autres pistes
+      // ne bougent pas (elles reçoivent une mesure vide à la fin).
+      app.edit((st) => setCursor(insertBarInTrack(st, track, bar), { track, bar: bar + 1, beat: 0 }));
+      const name = app.history.present.song.tracks[track]?.name ?? 'cette piste';
+      app.notify(`Mesure ajoutée après la mesure ${bar + 1} dans « ${name} » seulement. Ctrl+Z pour annuler.`);
+    }
   };
   const removeBar = (bar: number) => {
     const app = useApp.getState();
@@ -360,6 +388,19 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
         {/* Dans la tablature, au début de chaque mesure : + dans l'espace entre les deux premières
             lignes, − dans l'espace entre les deux dernières. Même place pour toutes les mesures. */}
         <div className="bar-tools-layer" onMouseDown={(e) => e.stopPropagation()}>
+          {addMenu && (
+            <div ref={addMenuRef} className="bar-add-menu" role="menu" style={{ left: addMenu.left, top: addMenu.top }}>
+              <div className="bar-add-title">Ajouter une mesure après la mesure {addMenu.bar + 1}</div>
+              <button type="button" role="menuitem" onClick={() => addBarAfter(addMenu.bar, 'all')}>
+                <strong>Dans toutes les pistes</strong>
+                <span>tout le morceau se décale</span>
+              </button>
+              <button type="button" role="menuitem" onClick={() => addBarAfter(addMenu.bar, 'track')}>
+                <strong>Dans « {editor.song.tracks[Number(tracksKey.split(',')[0])]?.name} » seulement</strong>
+                <span>les autres pistes ne bougent pas</span>
+              </button>
+            </div>
+          )}
           {barRects.map((r) => {
             const space = r.staffH / Math.max(1, r.lines - 1);
             // Entre la barre de mesure et le premier chiffre de la mesure.
@@ -371,9 +412,14 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
                   type="button"
                   className="bar-tool add"
                   style={{ left, top: r.staffY + space / 2 - size / 2, width: size, height: size, fontSize: Math.round(size * 1.25) }}
-                  title={`Ajouter une mesure vide après la mesure ${r.bar + 1} (dans cette piste seulement)`}
+                  title={`Ajouter une mesure vide après la mesure ${r.bar + 1}`}
                   aria-label={`Ajouter une mesure après la mesure ${r.bar + 1}`}
-                  onClick={() => addBarAfter(r.bar)}
+                  aria-haspopup={editor.song.tracks.length > 1 ? 'menu' : undefined}
+                  onClick={() => {
+                    // Une seule piste : pas de choix à faire.
+                    if (editor.song.tracks.length <= 1) addBarAfter(r.bar, 'all');
+                    else setAddMenu((m) => (m?.bar === r.bar ? null : { bar: r.bar, left, top: r.staffY + space / 2 + size / 2 + 4 }));
+                  }}
                 >
                   +
                 </button>

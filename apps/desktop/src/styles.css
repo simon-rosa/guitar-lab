@@ -1603,6 +1603,49 @@ legend {
   color: var(--accent);
 }
 
+.bar-add-menu {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  min-width: 250px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  pointer-events: auto;
+}
+
+.bar-add-title {
+  padding: 2px 8px 6px;
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+.bar-add-menu button {
+  display: grid;
+  gap: 1px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.bar-add-menu button span {
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+.bar-add-menu button:hover,
+.bar-add-menu button:focus-visible {
+  background: var(--accent-soft);
+  outline: none;
+}
+
 /* ---------- Menus de techniques (bend, slide) ---------- */
 .tech-menu {
   position: relative;
