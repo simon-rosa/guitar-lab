@@ -15,6 +15,7 @@ import {
   type NoteEffects,
   type ReverbType,
   type Song,
+  type SongComment,
   type Track,
   type Tuplet,
 } from './model';
@@ -423,6 +424,7 @@ export function duplicateBars(s: EditorState, from: number, to = from): EditorSt
     delete copy.section;
     delete copy.repeat;
     delete copy.directions;
+    delete copy.id; // les commentaires restent sur la mesure d'origine
     return copy;
   });
   const barsByTrack = s.song.tracks.map((t) =>
@@ -541,6 +543,24 @@ export function addTrack(s: EditorState, opts: TrackOptions = {}): EditorState {
     song.tracks.push(createTrack(song.masterBars.length, { index: song.tracks.length, ...opts }) as Draft<Track>);
   });
   return selectTrack(st, st.song.tracks.length - 1);
+}
+
+/**
+ * Écrit des mesures dans une piste à partir de `startBar` (leur contenu est remplacé) ;
+ * le morceau est rallongé si besoin (mesures vides dans les autres pistes).
+ */
+export function placeBars(s: EditorState, trackIndex: number, startBar: number, bars: Bar[]): EditorState {
+  const st = withSong(s, (song) => {
+    const need = startBar + bars.length;
+    while (song.masterBars.length < need) {
+      song.masterBars.push(createMasterBar(song.masterBars[song.masterBars.length - 1]) as Draft<MasterBar>);
+      for (const t of song.tracks) t.bars.push(createBar() as Draft<Bar>);
+    }
+    bars.forEach((b, i) => {
+      song.tracks[trackIndex].bars[startBar + i] = structuredClone(b) as Draft<Bar>;
+    });
+  });
+  return { ...st, cursor: { ...st.cursor, track: trackIndex, bar: startBar, voice: 0, beat: 0 }, anchor: null };
 }
 
 export function removeTrack(s: EditorState, index: number): EditorState {
@@ -769,6 +789,111 @@ export function setSongReverb(s: EditorState, reverb: number, type?: ReverbType)
 
 export function replaceSong(s: EditorState, song: Song): EditorState {
   return { ...createEditorState(song), inputDuration: s.inputDuration };
+}
+
+// ------------------------------------------------------------ commentaires
+
+/** Indice de la mesure commentée (-1 si elle a été supprimée). */
+export function commentBarIndex(song: Song, c: SongComment): number {
+  return song.masterBars.findIndex((mb) => mb.id === c.barId);
+}
+
+/** Commentaires par indice de mesure (non résolus et résolus). */
+export function commentsByBar(song: Song): Map<number, SongComment[]> {
+  const out = new Map<number, SongComment[]>();
+  for (const c of song.comments ?? []) {
+    const i = commentBarIndex(song, c);
+    if (i < 0) continue;
+    if (!out.has(i)) out.set(i, []);
+    out.get(i)!.push(c);
+  }
+  return out;
+}
+
+/** Ajoute un commentaire sur une mesure. */
+export function addComment(s: EditorState, barIndex: number, text: string, author: string, trackId?: string): EditorState {
+  const t = text.trim();
+  if (!t || !s.song.masterBars[barIndex]) return s;
+  return withSong(s, (song) => {
+    const mb = song.masterBars[barIndex];
+    if (!mb.id) mb.id = uid('mb');
+    (song.comments ??= []).push({ id: uid('c'), barId: mb.id, trackId, author: author.trim() || 'Moi', text: t, at: Date.now() });
+  });
+}
+
+export function replyToComment(s: EditorState, id: string, text: string, author: string): EditorState {
+  const t = text.trim();
+  if (!t) return s;
+  return withSong(s, (song) => {
+    const c = song.comments?.find((x) => x.id === id);
+    if (c) (c.replies ??= []).push({ author: author.trim() || 'Moi', text: t, at: Date.now() });
+  });
+}
+
+export function setCommentResolved(s: EditorState, id: string, resolved: boolean): EditorState {
+  return withSong(s, (song) => {
+    const c = song.comments?.find((x) => x.id === id);
+    if (c) c.resolved = resolved || undefined;
+  });
+}
+
+export function editComment(s: EditorState, id: string, text: string): EditorState {
+  const t = text.trim();
+  if (!t) return s;
+  return withSong(s, (song) => {
+    const c = song.comments?.find((x) => x.id === id);
+    if (c) c.text = t;
+  });
+}
+
+export function deleteComment(s: EditorState, id: string): EditorState {
+  return withSong(s, (song) => {
+    if (!song.comments) return;
+    song.comments = song.comments.filter((x) => x.id !== id);
+    if (!song.comments.length) delete song.comments;
+  });
+}
+
+/**
+ * Ajoute à ce morceau les commentaires et réponses d'une autre copie du même morceau
+ * (reçue d'un musicien du groupe), sans doublons. Les commentaires dont la mesure
+ * n'existe pas ici sont gardés et signalés comme « mesure introuvable ».
+ */
+export function mergeComments(s: EditorState, other: Song): { state: EditorState; added: number; replies: number } {
+  let added = 0;
+  let replies = 0;
+  const state = withSong(s, (song) => {
+    const mine = (song.comments ??= []);
+    // Les mesures de l'autre copie sont retrouvées par identifiant, sinon par position.
+    for (const c of other.comments ?? []) {
+      const existing = mine.find((x) => x.id === c.id);
+      if (existing) {
+        const have = new Set((existing.replies ?? []).map((r) => `${r.author}|${r.at}|${r.text}`));
+        for (const r of c.replies ?? []) {
+          if (!have.has(`${r.author}|${r.at}|${r.text}`)) {
+            (existing.replies ??= []).push({ ...r });
+            replies++;
+          }
+        }
+        existing.replies?.sort((a, b) => a.at - b.at);
+        if (c.resolved) existing.resolved = true;
+        continue;
+      }
+      let barId = c.barId;
+      if (!song.masterBars.some((mb) => mb.id === barId)) {
+        const idx = other.masterBars.findIndex((mb) => mb.id === c.barId);
+        const here = song.masterBars[idx];
+        if (here) {
+          if (!here.id) here.id = c.barId;
+          barId = here.id;
+        }
+      }
+      mine.push({ ...structuredClone(c), barId });
+      added++;
+    }
+    if (!mine.length) delete song.comments;
+  });
+  return { state, added, replies };
 }
 
 export { uid };

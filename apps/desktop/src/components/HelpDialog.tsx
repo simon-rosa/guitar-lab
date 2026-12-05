@@ -85,6 +85,10 @@ export function HelpDialog() {
         Sélection : glissez la souris sur la tablature (ou Maj+clic) pour sélectionner plusieurs temps ou mesures, puis copiez, dupliquez ou bouclez.
         Les menus « Bend ▾ » et « Slide ▾ » règlent la hauteur et la direction ; « Son » dans le panneau Pistes choisit clean, crunch ou distorsion ; en bas, le menu de réverbération choisit la salle (de « Pièce » à « Grande salle — ballade 80s » et « Cathédrale ») et le curseur « Réverb » sa quantité ; dans le panneau Pistes, le curseur « Réverb » de chaque piste règle sa part (0 % : son sec, 100 % : toute la réverbération) ; « Ampli » fait passer la piste dans un ampli simulé (Clean, Crunch, Lead, Métal) dont « Gain » règle la saturation — avec un ampli, partez du son « Électrique clean » ; « Plus… » ajoute D.C., D.S. et Coda.
         <br />
+        Transcrire : Outils → « Transcrire un enregistrement » écrit la tablature d’une mélodie jouée au micro (avec décompte) ou d’un fichier audio, une note à la fois.
+        Travailler à plusieurs : clic droit → « Commenter la mesure » (panneau Commentaires, avec réponses) ; Fichier → « Partager » envoie le fichier avec ses commentaires
+        et récupère ceux d’une copie reçue ; Fichier → « Historique des versions » permet de revenir à un état précédent.
+        <br />
         Astuce : le manche en bas de l’écran sert aussi à saisir, un clic sur une case écrit la note. Le bouton « Tablature / Tab + partition / Partition » change les portées affichées.
       </p>
     </Modal>

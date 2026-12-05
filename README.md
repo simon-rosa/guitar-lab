@@ -33,7 +33,7 @@ Les scripts de `apps/desktop/e2e` se lancent avec Node et Playwright contre `npm
 
 ## Ce qui marche aujourd'hui
 
-Tout le MVP du cahier des charges est implémenté et utilisable (29 features faites, 1 partielle sur 30) :
+Tout le MVP du cahier des charges est implémenté et utilisable (30 fonctionnalités faites, 1 partielle sur 31 ; sur les 108 prévues : 42 faites, 30 partielles — voir docs/FEATURES.md) :
 
 - **Saisie à la souris.** Cliquez sur une corde de la grande tablature : un sélecteur propose les frettes 0 à 24 (avec le nom de la note), les durées, silence et note étouffée. Le curseur avance tout seul pour enchaîner une mélodie.
 - **Saisie au clavier sans souris.** Chiffres = frette (deux chiffres rapides = 10 à 36), flèches = temps et cordes, `=`/`-` = durée. Les techniques ont des lettres (`h` hammer, `s` slide, `b` bend, `v` vibrato, `p` palm mute, `x` étouffée…).
@@ -45,7 +45,7 @@ Tout le MVP du cahier des charges est implémenté et utilisable (29 features fa
 - **Formats** : natif `.glab` (JSON ouvert). Import Guitar Pro 3 à 8, MusicXML et tab texte ; export `.gp`, MIDI, tab texte et PDF.
 - **Interface** : thèmes clair, sombre et scène, raccourcis configurables (avec un préréglage Guitar Pro), palette de commandes `Ctrl+K`, accordeur au micro, saisie MIDI, sauvegarde automatique.
 
-### Depuis la v0.3 (version actuelle : 0.4.13)
+### Depuis la v0.3 (version actuelle : 0.5.0)
 
 **Écriture**
 - Sélection à la souris en glissant, duplication d'une mesure (`Ctrl+D`), déplacement des mesures par glisser-déposer (poignée ⠿) ou `Alt+Maj+←/→`.
@@ -65,6 +65,15 @@ Tout le MVP du cahier des charges est implémenté et utilisable (29 features fa
 **Fichiers**
 - « Mes morceaux » (`Ctrl+Maj+O`) : bibliothèque personnelle, favoris, récents, sauvegarde automatique.
 - Export audio WAV ou MP3 (`Ctrl+Maj+E`) avec le mixage, les amplis et la réverbération de chaque piste.
+
+**Transcription**
+- Outils → Transcrire un enregistrement : une mélodie jouée au micro (décompte et métronome au tempo du morceau) ou un fichier audio (WAV, MP3…) devient une tablature. Une note à la fois : hauteur (YIN), attaques (y compris hammer-on et slides), tempo estimé, calage en croches ou doubles croches, liaisons, et choix des cordes selon la position de la main. Les accords ne sont pas encore reconnus.
+
+**Travailler à plusieurs (sans serveur)**
+- Commentaires sur les mesures (clic droit → Commenter la mesure) avec réponses et résolution ; bulle 💬 au-dessus de la mesure ; ils suivent la mesure quand on la déplace et voyagent dans le fichier .glab.
+- Fichier → Partager : envoyer le fichier, récupérer les commentaires d'une copie reçue (fusion sans doublons), MP3, tablature texte à coller.
+- Fichier → Historique des versions : une version à chaque enregistrement et toutes les 5 minutes de travail, versions nommées, restauration (l'état actuel est gardé avant), ouverture d'une copie.
+- Pas encore : lien d'écoute en ligne et co-édition en direct (il faut un serveur).
 
 **Aide**
 - Aide → Diagnostic du son : rapport à copier quand le son ne sort pas.

@@ -24,7 +24,7 @@ export type Theme = 'light' | 'dark' | 'stage';
 export type LayoutMode = 'page' | 'horizontal';
 /** Portées affichées : tablature seule (par défaut), partition seule, ou les deux. */
 export type NotationMode = 'tab' | 'both' | 'score';
-export type DialogId = 'bar' | 'track' | 'song' | 'shortcuts' | 'palette' | 'tuner' | 'roadmap' | 'about' | 'help' | 'chord' | 'library' | 'audio' | 'soundDiag' | null;
+export type DialogId = 'bar' | 'track' | 'song' | 'shortcuts' | 'palette' | 'tuner' | 'roadmap' | 'about' | 'help' | 'chord' | 'library' | 'audio' | 'soundDiag' | 'transcribe' | 'versions' | 'share' | null;
 
 export interface PlayerUiState {
   ready: boolean;
@@ -59,6 +59,8 @@ interface Prefs {
   auditionNotes: boolean;
   /** Compléter automatiquement chaque mesure par des silences. */
   autoRests: boolean;
+  /** Nom affiché sur ses commentaires. */
+  authorName: string;
 }
 
 
@@ -113,6 +115,7 @@ function loadPrefs(): Prefs {
     welcomeDone: false,
     auditionNotes: true,
     autoRests: true,
+    authorName: '',
   };
   try {
     const raw = localStorage.getItem(PREFS_KEY);
@@ -193,6 +196,7 @@ export const useApp = create<AppState>((set, get) => ({
       welcomeDone: s.welcomeDone,
       auditionNotes: s.auditionNotes,
       autoRests: s.autoRests,
+      authorName: s.authorName,
     });
   },
   setPlayer: (p) => set((st) => ({ player: { ...st.player, ...p } })),

@@ -5,9 +5,9 @@
 | Priorité | Faites | Partielles | Squelettes | Total |
 | --- | --- | --- | --- | --- |
 | MVP | 30 | 1 | 0 | 31 |
-| V1 | 12 | 23 | 19 | 54 |
-| V2 | 0 | 1 | 22 | 23 |
-| **Tout** | 42 | 25 | 41 | 108 |
+| V1 | 12 | 25 | 17 | 54 |
+| V2 | 0 | 4 | 19 | 23 |
+| **Tout** | 42 | 30 | 36 | 108 |
 
 ## Édition
 
@@ -37,7 +37,7 @@
 | V1 | Gravure pro (SMuFL, espacement) | 🟡 Partiel | `apps/desktop/src/components/ScoreView.tsx` | Police Bravura via alphaTab ; réglages fins à faire |
 | V1 | Guitares 7-9 cordes, basses 5-6 cordes | ✅ Fait | `packages/core/src/pitch.ts` | Multiscale : affichage seulement à faire |
 | V2 | Recherche et remplacement de motifs | ⬜ Squelette | `packages/features/src/editing/find-replace.ts` |  |
-| V2 | Saisie au micro | ⬜ Squelette | `packages/features/src/input/mic-input.ts` |  |
+| V2 | Saisie au micro | 🟡 Partiel | `packages/features/src/input/transcribe.ts` | Une note à la fois, au micro ou depuis un fichier audio (Outils → Transcrire) ; accords et techniques à faire |
 | V2 | Doigté automatique | ⬜ Squelette | `packages/features/src/editing/auto-fingering.ts` |  |
 | V2 | Arrangement assisté | ⬜ Squelette | `packages/features/src/editing/arranging.ts` |  |
 
@@ -71,14 +71,14 @@
 | MVP | Métronome et décompte | ✅ Fait | `apps/desktop/src/components/Transport.tsx` |  |
 | V1 | Rendu audio des techniques | 🟡 Partiel | `apps/desktop/src/audio/player.ts` | Assuré par le synthé alphaTab |
 | V1 | Banque de sons échantillonnés | 🟡 Partiel | `apps/desktop/src/audio/player.ts` | GeneralUser GS pour guitares, basses, piano et batterie ; banques haut de gamme à faire |
-| V1 | Amplis et effets | 🟡 Partiel | `apps/desktop/src/audio/fx.ts` | Sons clean / crunch / distorsion par piste, réverbération générale ; simulation d’ampli par piste à faire |
+| V1 | Amplis et effets | 🟡 Partiel | `apps/desktop/vite/glReverb.js` | Ampli par piste (Clean, Crunch, Lead, Métal + gain), réverbération par piste (5 salles) ; pédales et égaliseur réglable à faire |
 | V1 | Humanisation | ⬜ Squelette | `packages/features/src/audio/humanize.ts` |  |
 | V1 | Audio basse latence ASIO / CoreAudio | ⬜ Squelette | `apps/desktop/src-tauri/src/audio/mod.rs` |  |
 | V1 | Plugins VST3 / AU | ⬜ Squelette | `apps/desktop/src-tauri/src/plugins.rs` |  |
 | V1 | Sortie MIDI externe | ⬜ Squelette | `packages/features/src/daw/midi-out.ts` |  |
 | V1 | Synchro DAW (MIDI Clock, MTC, Link) | ⬜ Squelette | `packages/features/src/daw/sync.ts` |  |
 | V1 | Piste audio de référence | ⬜ Squelette | `packages/features/src/audio/backing-track.ts` |  |
-| V1 | Export WAV / MP3 / FLAC et stems | 🟡 Partiel | `apps/desktop/src/audio/audioExport.ts` | WAV et MP3 du mixage complet, réverbération comprise ; FLAC et pistes séparées à faire |
+| V1 | Export WAV / MP3 / FLAC et stems | 🟡 Partiel | `apps/desktop/src/audio/audioExport.ts` | WAV et MP3 du mixage (volumes, amplis, réverbération par piste) ; FLAC et pistes séparées à faire |
 | V1 | Export MIDI multipiste | ✅ Fait | `packages/core/src/formats/midi.ts` | Keyswitches pour banques pro à faire |
 | V2 | Guitar Lab comme plugin dans le DAW | ⬜ Squelette | `packages/features/src/daw/plugin.ts` |  |
 | V2 | Enregistrement audio | ⬜ Squelette | `packages/features/src/audio/recording.ts` |  |
@@ -98,7 +98,7 @@
 | V2 | Détection de jeu au micro | ⬜ Squelette | `packages/features/src/practice/play-detection.ts` |  |
 | V2 | Statistiques de pratique | ⬜ Squelette | `packages/features/src/practice/stats.ts` |  |
 | V2 | Générateur d’exercices | ⬜ Squelette | `packages/features/src/practice/exercises.ts` |  |
-| V2 | Transcription audio par IA | ⬜ Squelette | `packages/features/src/ai/transcription.ts` |  |
+| V2 | Transcription audio par IA | 🟡 Partiel | `packages/features/src/input/transcribe.ts` | Mélodies et solos joués note par note (sans IA) ; accords, morceaux complets et séparation à faire |
 | V2 | Séparation de pistes par IA | ⬜ Squelette | `packages/features/src/ai/separation.ts` |  |
 
 ## Import / export
@@ -148,10 +148,10 @@
 | --- | --- | --- | --- | --- |
 | MVP | Sauvegarde automatique | ✅ Fait | `apps/desktop/src/app/autosave.ts` |  |
 | V1 | Synchronisation cloud | ⬜ Squelette | `packages/features/src/cloud/sync.ts` |  |
-| V1 | Historique de versions | ⬜ Squelette | `packages/features/src/cloud/versions.ts` |  |
-| V1 | Partage par lien | ⬜ Squelette | `packages/features/src/cloud/share.ts` |  |
+| V1 | Historique de versions | 🟡 Partiel | `apps/desktop/src/app/library.ts` | Sur l’appareil : à chaque enregistrement et toutes les 5 min, versions nommées, restauration ; synchronisation cloud à faire |
+| V1 | Partage par lien | 🟡 Partiel | `apps/desktop/src/components/ShareDialog.tsx` | Partager : fichier avec commentaires, MP3, tablature texte ; lien en ligne à faire (serveur) |
 | V2 | Co-édition temps réel | ⬜ Squelette | `packages/features/src/collab/realtime.ts` |  |
-| V2 | Commentaires ancrés | ⬜ Squelette | `packages/features/src/collab/comments.ts` |  |
+| V2 | Commentaires ancrés | 🟡 Partiel | `apps/desktop/src/components/CommentsPanel.tsx` | Sur les mesures, avec réponses ; dans le fichier, fusion d’une copie reçue ; en direct à faire |
 | V1 | Bibliothèque personnelle | 🟡 Partiel | `apps/desktop/src/app/library.ts` | Mes morceaux sur l’appareil : récents, recherche, favoris ; synchronisation cloud à faire |
 | V2 | Communauté | ⬜ Squelette | `packages/features/src/cloud/community.ts` |  |
 | V2 | Widget intégrable | ⬜ Squelette | `packages/features/src/cloud/embed.ts` |  |

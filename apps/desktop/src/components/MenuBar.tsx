@@ -134,6 +134,8 @@ export function MenuBar({ right }: { right?: ReactNode }) {
           sep,
           { label: 'Enregistrer (dans Mes morceaux)', action: 'file.save' },
           { label: isPreview() ? 'Télécharger une copie (.glab)' : 'Enregistrer sous… (fichier .glab)', run: () => void saveFileCopy(true) },
+          { label: 'Historique des versions…', run: open('versions') },
+          { label: 'Partager…', run: open('share') },
           sep,
           { label: 'Exporter en audio (MP3 / WAV)…', action: 'file.exportAudio' },
           { label: 'Exporter en Guitar Pro (.gp)', run: () => void exportAs('gp') },
@@ -212,6 +214,7 @@ export function MenuBar({ right }: { right?: ReactNode }) {
             },
           },
           { label: 'Accordeur', run: open('tuner') },
+          { label: 'Transcrire un enregistrement (micro ou fichier)…', run: open('transcribe') },
           { label: 'Saisie MIDI (clavier / guitare MIDI)', checked: midiOn, run: () => void toggleMidi() },
           { label: 'Raccourcis clavier…', run: open('shortcuts') },
         ]}

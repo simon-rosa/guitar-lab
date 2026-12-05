@@ -2179,3 +2179,282 @@ legend {
   font-size: 12px;
   height: 26px;
 }
+
+/* Transcription audio → tablature */
+.transcribe-sources {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.transcribe-sources section {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.transcribe-sources h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.rec-live {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rec-state {
+  font-variant-numeric: tabular-nums;
+  color: var(--danger, #e05a4f);
+  min-width: 90px;
+}
+
+.rec-meter {
+  width: 90px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.rec-meter span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.rec-note {
+  font-weight: 600;
+  min-width: 48px;
+}
+
+.piano-roll {
+  width: 100%;
+  height: auto;
+  background: var(--surface-2, rgba(127, 127, 127, 0.08));
+  border-radius: 6px;
+  margin: 6px 0 10px;
+}
+
+.piano-roll line.beat {
+  stroke: var(--line);
+  stroke-width: 0.5;
+}
+
+.piano-roll line.bar {
+  stroke: var(--ink-2);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+.piano-roll text {
+  font-size: 9px;
+  fill: var(--ink-2);
+}
+
+.piano-roll rect {
+  fill: var(--accent);
+}
+
+.transcribe-options {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.transcribe-target {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-top: 10px;
+  padding: 6px 12px 10px;
+}
+
+/* Historique des versions */
+.versions-new {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+.versions-new input {
+  flex: 1;
+}
+
+.versions-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 52vh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.versions-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.versions-list li:last-child {
+  border-bottom: 0;
+}
+
+.versions-list li.named strong {
+  color: var(--accent);
+}
+
+.v-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.v-meta {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.v-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Commentaires */
+.bar-comment {
+  position: absolute;
+  height: 18px;
+  min-width: 22px;
+  padding: 0 3px;
+  font-size: 11px;
+  line-height: 16px;
+  border-radius: 9px;
+  border: 1px solid var(--accent);
+  background: var(--bg, #1b1e24);
+  color: var(--ink);
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 3;
+}
+
+.comment-new {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.comment-new textarea,
+.comment-body textarea {
+  width: 100%;
+  resize: vertical;
+  font: inherit;
+  font-size: 13px;
+}
+
+.comment-author {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.comment-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.comment {
+  display: flex;
+  gap: 8px;
+  padding: 6px 4px;
+  border-radius: 6px;
+}
+
+.comment.focus {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.comment.resolved {
+  opacity: 0.6;
+}
+
+.comment-bar {
+  flex-shrink: 0;
+  font-size: 11px;
+  padding: 1px 6px;
+  height: 20px;
+  border-radius: 10px;
+}
+
+.comment-body {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.comment-head {
+  font-size: 12px;
+}
+
+.comment-text {
+  margin: 2px 0 4px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comment-reply {
+  border-left: 2px solid var(--line);
+  padding-left: 8px;
+  margin: 4px 0;
+  font-size: 12.5px;
+}
+
+.comment-actions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Partager */
+.share {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.share section {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.share h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.share-note {
+  grid-column: 1 / -1;
+}

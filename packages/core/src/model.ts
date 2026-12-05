@@ -182,6 +182,30 @@ export interface MasterBar {
   tripletFeel?: 'none' | 'eighth' | 'sixteenth';
   /** Anacrouse : la mesure peut être incomplète sans avertissement. */
   anacrusis?: boolean;
+  /** Identifiant stable (donné quand un commentaire s'y accroche) : suit la mesure si on la déplace. */
+  id?: string;
+}
+
+/** Réponse dans la discussion d'un commentaire. */
+export interface CommentReply {
+  author: string;
+  text: string;
+  /** Date (ms depuis 1970). */
+  at: number;
+}
+
+/** Commentaire accroché à une mesure (« ici on ralentit ? »), enregistré dans le fichier. */
+export interface SongComment {
+  id: string;
+  /** `MasterBar.id` de la mesure commentée. */
+  barId: string;
+  /** Piste concernée (facultatif : le commentaire vaut pour toute la mesure sinon). */
+  trackId?: string;
+  author: string;
+  text: string;
+  at: number;
+  resolved?: boolean;
+  replies?: CommentReply[];
 }
 
 export type InstrumentKind = 'guitar' | 'bass' | 'drums' | 'keys' | 'voice' | 'strings' | 'brass' | 'other';
@@ -250,4 +274,6 @@ export interface Song {
   reverbType?: ReverbType;
   masterBars: MasterBar[];
   tracks: Track[];
+  /** Commentaires sur les mesures (voyagent avec le fichier .glab). */
+  comments?: SongComment[];
 }

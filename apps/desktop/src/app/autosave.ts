@@ -3,7 +3,7 @@
  * et récupération au démarrage après une fermeture inattendue.
  */
 import { createEditorState, deserializeSong, serializeSong } from '@guitar-lab/core';
-import { saveToLibrary } from './library';
+import { maybeAutoVersion, saveToLibrary } from './library';
 import { isTauri } from './platform';
 import { useApp } from './store';
 
@@ -36,6 +36,7 @@ export function startAutosave(): () => void {
     if (song === lastLibrary || !dirty || (!libraryId && !hasNotes(song))) return;
     lastLibrary = song;
     const id = await saveToLibrary(song, libraryId);
+    void maybeAutoVersion(id, song);
     const st = useApp.getState();
     if (st.history.present.song !== song) return;
     if (!libraryId) st.setLibraryId(id);

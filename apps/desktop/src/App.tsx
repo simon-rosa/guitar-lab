@@ -17,11 +17,15 @@ import { Modal } from './components/Modal';
 import { RoadmapDialog } from './components/RoadmapDialog';
 import { ScoreView } from './components/ScoreView';
 import { SectionsPanel } from './components/SectionsPanel';
+import { CommentsPanel } from './components/CommentsPanel';
 import { ShortcutsDialog } from './components/ShortcutsDialog';
 import { SongDialog } from './components/SongDialog';
 import { Toolbar } from './components/Toolbar';
 import { TrackDialog } from './components/TrackDialog';
 import { TrackPanel } from './components/TrackPanel';
+import { TranscribeDialog } from './components/TranscribeDialog';
+import { VersionsDialog } from './components/VersionsDialog';
+import { ShareDialog } from './components/ShareDialog';
 import { Transport } from './components/Transport';
 import { TunerDialog } from './components/TunerDialog';
 
@@ -103,6 +107,7 @@ export function App() {
         <aside className="sidebar">
           <TrackPanel />
           <SectionsPanel />
+          <CommentsPanel />
         </aside>
         <main className="center">
           <ScoreView scrollRef={scrollRef} />
@@ -116,6 +121,9 @@ export function App() {
       {dialog === 'shortcuts' && <ShortcutsDialog />}
       {dialog === 'palette' && <CommandPalette />}
       {dialog === 'tuner' && <TunerDialog />}
+      {dialog === 'transcribe' && <TranscribeDialog />}
+      {dialog === 'versions' && <VersionsDialog />}
+      {dialog === 'share' && <ShareDialog />}
       {dialog === 'roadmap' && <RoadmapDialog />}
       {dialog === 'about' && <About />}
       {dialog === 'help' && <HelpDialog />}

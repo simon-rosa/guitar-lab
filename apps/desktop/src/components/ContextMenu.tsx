@@ -6,6 +6,7 @@ import { useEffect, useRef } from 'react';
 import { currentBeat, currentNote, DEFAULT_KEYMAP, type ActionId } from '@guitar-lab/core';
 import { runAction } from '../app/actions';
 import { useApp, useEditor } from '../app/store';
+import { NEW_COMMENT_EVENT } from './CommentsPanel';
 
 interface Item {
   label: string;
@@ -76,6 +77,7 @@ export function ContextMenu({ x, y, onClose }: { x: number; y: number; onClose: 
       { label: 'Déplacer la mesure vers la droite', action: 'bar.moveRight', disabled: s.cursor.bar === s.song.masterBars.length - 1 && !s.anchor },
       { label: 'Propriétés de la mesure…', run: () => useApp.getState().openDialog('bar') },
     ],
+    [{ label: `Commenter la mesure ${s.cursor.bar + 1}…`, run: () => window.dispatchEvent(new CustomEvent(NEW_COMMENT_EVENT, { detail: { bar: s.cursor.bar } })) }],
   ];
 
   return (

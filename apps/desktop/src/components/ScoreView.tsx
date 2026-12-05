@@ -3,12 +3,13 @@
  * Un clic sur une corde de la tablature place le curseur sur cette corde et
  * ouvre le sélecteur de frette ; on peut aussi taper la frette au clavier.
  */
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { barFillInfo, formatBeats, deleteBars, moveBars, insertBarInTrack, selectedBeats, setCursor } from '@guitar-lab/core';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { barFillInfo, commentsByBar, formatBeats, deleteBars, moveBars, insertBarInTrack, selectedBeats, setCursor } from '@guitar-lab/core';
 import { BAR_START_ROOM, player } from '../audio/player';
 import { useApp, useEditor } from '../app/store';
 import { FretPicker } from './FretPicker';
 import { ContextMenu } from './ContextMenu';
+import { FOCUS_COMMENT_EVENT } from './CommentsPanel';
 
 interface Rect {
   x: number;
@@ -24,6 +25,15 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
   const hostRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const editor = useEditor();
+  // Mesures avec des commentaires non résolus (bulle 💬 au-dessus de la mesure).
+  const commented = useMemo(() => {
+    const m = new Map<number, NonNullable<typeof editor.song.comments>>();
+    commentsByBar(editor.song).forEach((list, bar) => {
+      const open = list.filter((c) => !c.resolved);
+      if (open.length) m.set(bar, open);
+    });
+    return m;
+  }, [editor.song]);
   const zoom = useApp((s) => s.zoom);
   const layout = useApp((s) => s.layout);
   const theme = useApp((s) => s.theme);
@@ -352,6 +362,18 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
                 >
                   −
                 </button>
+                {commented.get(r.bar) && (
+                  <button
+                    type="button"
+                    className="bar-comment"
+                    style={{ left: r.x + r.w - 50, top: r.top - 21 }}
+                    title={commented.get(r.bar)!.map((c) => `${c.author} : ${c.text}`).join('\n')}
+                    aria-label={`${commented.get(r.bar)!.length} commentaire(s) sur la mesure ${r.bar + 1}`}
+                    onClick={() => window.dispatchEvent(new CustomEvent(FOCUS_COMMENT_EVENT, { detail: { bar: r.bar } }))}
+                  >
+                    💬{commented.get(r.bar)!.length > 1 ? commented.get(r.bar)!.length : ''}
+                  </button>
+                )}
                 <button
                   type="button"
                   className={`bar-grip${barDrag && r.bar >= barDrag.from && r.bar <= barDrag.to ? ' dragging' : ''}`}

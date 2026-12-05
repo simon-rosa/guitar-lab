@@ -27,7 +27,7 @@ await page.waitForTimeout(1500);
 const state = () => page.evaluate(() => { const s = window.__guitarLab.store.getState(); const h = s.history.present; return { order: h.song.tracks[0].bars.map((b) => b.voices[0].beats[0].notes[0].fret).join(''), cursor: h.cursor, anchor: h.anchor, playing: s.player.playing, pbar: s.player.playingBeat?.bar, pbeat: s.player.playingBeat?.beat }; });
 const clickBeat = async (bar, beat) => {
   const b = await page.evaluate(([bar, beat]) => window.__guitarLab.player.cursorBounds({ track: 0, voice: 0, bar, beat, string: 2 }), [bar, beat]);
-  const box = await page.locator('.score-host').boundingBox();
+  let box = await page.locator('.score-host').boundingBox();
   await page.mouse.click(box.x + b.beat.x + b.beat.w / 2, box.y + b.stringY);
   await page.keyboard.press('Escape');
 };
@@ -67,7 +67,7 @@ await page.waitForTimeout(300);
 ok(s.order === '123456', `ordre de départ ${s.order}`);
 const grip = page.locator('.bar-grip').nth(1);
 const gb = await grip.boundingBox();
-const box = await page.locator('.score-host').boundingBox();
+let box = await page.locator('.score-host').boundingBox();
 const r4 = await page.evaluate(() => window.__guitarLab.player.barRect(0, 3));
 await page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2);
 await page.mouse.down();
@@ -85,7 +85,11 @@ ok(s.order === '132456', `Alt+Maj+← : ${s.order}`);
 // Bloc sélectionné (mesures 1-2) glissé à la fin.
 await clickBeat(0, 0);
 await page.keyboard.down('Shift'); await clickBeat(1, 3); await page.keyboard.up('Shift');
+// La sélection au clic peut faire défiler la partition : on remonte en haut pour voir les poignées.
+await page.evaluate(() => document.querySelector('.score-scroll')?.scrollTo({ top: 0 }));
+await page.waitForTimeout(300);
 const g0 = await page.locator('.bar-grip').nth(0).boundingBox();
+box = await page.locator('.score-host').boundingBox();
 const r6 = await page.evaluate(() => window.__guitarLab.player.barRect(0, 5));
 await page.mouse.move(g0.x + 10, g0.y + 9);
 await page.mouse.down();

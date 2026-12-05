@@ -4,6 +4,7 @@ import {
   createEditorState,
   deserializeSong,
   exportAsciiTab,
+  mergeComments,
   exportMidi,
   importAsciiTab,
   NATIVE_EXTENSION,
@@ -13,7 +14,7 @@ import { player } from '../audio/player';
 import { zipSingle } from '../audio/audioExport';
 import { askConfirm, demoState, getEditor, useApp } from './store';
 import { isPreview, isTauri, openFile, safeFileName, saveFile } from './platform';
-import { loadFromLibrary, saveToLibrary } from './library';
+import { addVersion, loadFromLibrary, saveToLibrary } from './library';
 
 const ALL_OPENABLE = [NATIVE_EXTENSION, 'json', ...SUPPORTED_IMPORT_EXTENSIONS, 'txt'];
 
@@ -49,6 +50,7 @@ export async function openAny() {
     player.stop();
     // Tout morceau ouvert rejoint « Mes morceaux » : on le retrouve ensuite sans chercher le fichier.
     const libraryId = await saveToLibrary(song, null, file.path ?? file.name);
+    void addVersion(libraryId, song, 'import');
     app.loadDocument(createEditorState(song), ext === NATIVE_EXTENSION || ext === 'json' ? file.name : null, libraryId);
     app.notify(`« ${song.meta.title} » ouvert (${song.tracks.length} piste${song.tracks.length > 1 ? 's' : ''}, ${song.masterBars.length} mesures).`);
   } catch (e) {
@@ -82,6 +84,7 @@ export async function saveSong(saveAs = false) {
     const id = await saveToLibrary(song, app.libraryId);
     app.setLibraryId(id);
     app.markSaved();
+    void addVersion(id, song, 'save');
     app.notify(`« ${song.meta.title || 'Sans titre'} » enregistré dans Mes morceaux.`);
     return;
   }
@@ -111,8 +114,10 @@ export async function saveFileCopy(saveAs = true) {
   const name = !saveAs && app.fileName?.endsWith(ext) ? app.fileName : `${safeFileName(song.meta.title)}.${ext}`;
   const saved = await saveFile(name, serializeSong(song, true), [{ name: 'Guitar Lab', extensions: [NATIVE_EXTENSION] }], 'application/json');
   if (saved) {
-    app.setLibraryId(await saveToLibrary(song, app.libraryId, saved));
+    const id = await saveToLibrary(song, app.libraryId, saved);
+    app.setLibraryId(id);
     app.markSaved(saved);
+    void addVersion(id, song, 'save');
     app.notify(isPreview() ? 'Copie téléchargée et morceau gardé dans Mes morceaux.' : 'Morceau enregistré.');
   }
 }
@@ -132,4 +137,40 @@ export async function exportAs(kind: 'gp' | 'midi' | 'ascii') {
   } catch (e) {
     app.notify(`Export impossible : ${(e as Error).message}`, 'error');
   }
+}
+
+/**
+ * Fusionne les commentaires (et réponses) d'une copie du morceau reçue d'un autre musicien.
+ * Les notes de ce morceau ne changent pas.
+ */
+export async function mergeCommentsFromFile() {
+  const app = useApp.getState();
+  const file = await openFile([{ name: 'Guitar Lab', extensions: [NATIVE_EXTENSION, 'json'] }]);
+  if (!file) return;
+  let other;
+  try {
+    other = deserializeSong(new TextDecoder().decode(file.bytes));
+  } catch (e) {
+    app.notify(`Fichier illisible : ${(e as Error).message}`, 'error');
+    return;
+  }
+  const mine = getEditor().song;
+  const shared = (other.comments ?? []).some((c) => (mine.comments ?? []).some((x) => x.id === c.id));
+  if (!other.comments?.length) {
+    app.notify('Ce fichier ne contient aucun commentaire.');
+    return;
+  }
+  if (!shared && other.meta.title !== mine.meta.title) {
+    const ok = await askConfirm(`« ${file.name} » semble être un autre morceau (« ${other.meta.title || 'Sans titre'} »). Ajouter quand même ses commentaires, mesure par mesure ?`, 'Ajouter');
+    if (!ok) return;
+  }
+  let added = 0;
+  let replies = 0;
+  app.edit((st) => {
+    const r = mergeComments(st, other);
+    added = r.added;
+    replies = r.replies;
+    return r.state;
+  });
+  app.notify(added + replies ? `${added} commentaire(s) et ${replies} réponse(s) ajoutés depuis « ${file.name} ».` : 'Rien de nouveau : tous ces commentaires sont déjà là.');
 }
