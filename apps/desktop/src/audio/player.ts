@@ -676,7 +676,7 @@ class Player {
     const api = this.api;
     if (!api || !this.score) return;
     const beat = findAlphaTabBeat(this.score, { ...c, beat: Math.min(c.beat, Math.max(0, this.beatCount(c) - 1)) });
-    if (beat) api.tickPosition = beat.absolutePlaybackStart;
+    if (beat) api.tickPosition = this.playTick(beat);
     this.intent = true;
     api.play();
   }
@@ -687,7 +687,20 @@ class Player {
     if (!api || !this.score) return;
     const beat = findAlphaTabBeat(this.score, { ...c, beat: Math.min(c.beat, Math.max(0, this.beatCount(c) - 1)) });
     if (!beat) return;
-    api.tickPosition = beat.absolutePlaybackStart;
+    api.tickPosition = this.playTick(beat);
+  }
+
+  /**
+   * Position de lecture réelle d'un temps, en ticks MIDI. Avec des reprises, la musique jouée
+   * est plus longue que la partition écrite : la position « écrite » (absolutePlaybackStart)
+   * tomberait dans un passage de reprise. alphaTab donne la position du premier passage.
+   */
+  private playTick(beat: alphaTab.model.Beat): number {
+    try {
+      return this.api?.tickCache?.getBeatStart(beat) ?? beat.absolutePlaybackStart;
+    } catch {
+      return beat.absolutePlaybackStart;
+    }
   }
 
   private beatCount(c: Cursor): number {
@@ -724,8 +737,10 @@ class Player {
     const b = findAlphaTabBeat(this.score, to);
     if (!a || !b) return;
     const range = new alphaTab.synth.PlaybackRange();
-    range.startTick = Math.min(a.absolutePlaybackStart, b.absolutePlaybackStart);
-    range.endTick = Math.max(a.absolutePlaybackStart + a.playbackDuration, b.absolutePlaybackStart + b.playbackDuration);
+    const ta = this.playTick(a);
+    const tb = this.playTick(b);
+    range.startTick = Math.min(ta, tb);
+    range.endTick = Math.max(ta + a.playbackDuration, tb + b.playbackDuration);
     api.playbackRange = range;
     api.isLooping = true;
     api.tickPosition = range.startTick;

@@ -45,7 +45,7 @@ Tout le MVP du cahier des charges est terminé (31 fonctionnalités faites sur 3
 - **Formats** : natif `.glab` (JSON ouvert). Import Guitar Pro 3 à 8, MusicXML, MIDI et tab texte ; export `.gp`, MIDI, tab texte et PDF.
 - **Interface** : thèmes clair, sombre et scène, raccourcis configurables (avec un préréglage Guitar Pro), palette de commandes `Ctrl+K`, accordeur au micro, saisie MIDI, sauvegarde automatique.
 
-### Depuis la v0.3 (version actuelle : 0.5.6)
+### Depuis la v0.3 (version actuelle : 0.5.7)
 
 **Écriture**
 - Sélecteur de cases compact (une barre sous la portée), ouvert au clic, au double-clic ou jamais.
