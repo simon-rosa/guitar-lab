@@ -144,8 +144,14 @@ export function ScoreArea({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
     const onRight = () => follow(right, sidePlayer, rt, left, player, lt);
     left.addEventListener('scroll', onLeft, { passive: true });
     right.addEventListener('scroll', onRight, { passive: true });
-    // À l'ouverture (et après un redessin), le volet droit se cale sur le gauche.
-    const onRendered = () => onLeft();
+    // À l'ouverture, le volet droit se cale sur le gauche dès qu'il est dessiné. Ensuite, pas de
+    // recalage à chaque modification : le volet où l'on écrit ne doit pas bouger tout seul.
+    let aligned = false;
+    const onRendered = () => {
+      if (aligned) return;
+      aligned = !!anchorOf(right, sidePlayer, rt, useApp.getState().history.present.song.masterBars.length, horizontal);
+      onLeft();
+    };
     window.addEventListener('guitarlab:rendered', onRendered);
     onLeft();
     return () => {

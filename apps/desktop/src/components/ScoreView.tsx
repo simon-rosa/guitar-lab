@@ -20,6 +20,8 @@ interface Rect {
 
 /** Largeur de la barre de saisie des cases (25 cases + nom de la corde). */
 const PICKER_WIDTH = 760;
+/** Hauteur de la barre de cases (une ligne de boutons). */
+const PICKER_HEIGHT = 64;
 
 const tracksKeyOf = (t: number[]) => t.join(',');
 
@@ -282,6 +284,7 @@ export function ScoreView({ scrollRef, pane = 0 }: { scrollRef: React.RefObject<
   // Bouton de la souris enfoncé sur la partition : pas de défilement automatique (il ferait
   // glisser la partition sous la souris pendant une sélection au glisser).
   const pressRef = useRef(false);
+  const pickerAboveRef = useRef(false);
   const [pressTick, setPressTick] = useState(0);
   useEffect(() => {
     const el = scrollRef.current;
@@ -295,7 +298,8 @@ export function ScoreView({ scrollRef, pane = 0 }: { scrollRef: React.RefObject<
     else {
       // Bas de ce qui doit être visible : la portée, ou le bas du sélecteur s'il est ouvert.
       const pickerH = wrapRef.current?.querySelector('.fret-picker')?.getBoundingClientRect().height ?? 70;
-      const bottom = pickerOpen ? y + h + 24 + pickerH + 12 : y + h + 20;
+      // Barre de cases au-dessus de la portée (pas de place dessous) : seule la portée compte.
+      const bottom = pickerOpen && !pickerAboveRef.current ? y + h + 24 + pickerH + 12 : y + h + 20;
       if (bottom > top + view) target = Math.min(y - 20, bottom - view);
     }
     if (Math.abs(target - top) > 2) el.scrollTo({ top: target, behavior: 'smooth' });
@@ -393,13 +397,21 @@ export function ScoreView({ scrollRef, pane = 0 }: { scrollRef: React.RefObject<
     if (!cursorRect) return null;
     const wrapW = wrapRef.current?.clientWidth ?? 1000;
     const width = Math.min(PICKER_WIDTH, wrapW - 16);
-    // Sous toute la portée : la barre ne cache jamais les cordes de la mesure.
+    // Sous toute la portée : la barre ne cache jamais les cordes de la mesure. S'il n'y a pas la
+    // place sous la portée dans la zone visible, au-dessus : la partition ne défile pas pour elle.
+    const el = scrollRef.current;
+    const below = cursorRect.beat.y + cursorRect.beat.h + 14;
+    const above = cursorRect.beat.y - PICKER_HEIGHT - 10;
+    const flip = !!el && below + PICKER_HEIGHT > el.scrollTop + el.clientHeight && above >= el.scrollTop;
     return {
       left: Math.max(8, Math.min(wrapW - width - 8, cursorRect.beat.x - 60)),
-      top: cursorRect.beat.y + cursorRect.beat.h + 14,
+      top: flip ? above : below,
+      above: flip,
       maxWidth: wrapW - 16,
     };
   })();
+
+  pickerAboveRef.current = !!pickerPos?.above;
 
   const isEmpty = editor.song.tracks.every((t) => t.bars.every((b) => b.voices.every((v) => v.beats.every((x) => x.notes.length === 0))));
 
