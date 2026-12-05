@@ -20,6 +20,8 @@ await page.waitForTimeout(1500);
 const frets = (t) => page.evaluate((t) => window.__guitarLab.store.getState().history.present.song.tracks[t].bars.map((b) => b.voices[0].beats.find((x) => x.notes.length)?.notes[0].fret ?? '-').join(' '), t);
 // Clic sur le + de la mesure 1 (piste Guitare affichée).
 await page.locator('.bar-tool.add').first().click();
+// Le + propose « toutes les pistes » ou « cette piste seulement » (depuis la 0.5.3).
+await page.click('.bar-add-menu button:has-text("seulement")');
 await page.waitForTimeout(600);
 const g = await frets(0), b = await frets(1);
 ok(g === '1 - 2 3 4', `guitare : mesure vide insérée après la mesure 1, suite décalée → ${g}`);
