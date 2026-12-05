@@ -1,0 +1,54 @@
+// Sélecteur de cases compact : taille, position sous la portée, écriture, réglage au double-clic / jamais.
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 1366, height: 860 } });
+const errors = [];
+page.on('pageerror', (e) => errors.push(String(e)));
+page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+const ok = (c, l) => { console.log(c ? '✓' : '✗', l); if (!c) process.exitCode = 1; };
+await page.addInitScript(() => localStorage.setItem('guitar-lab:prefs', JSON.stringify({ welcomeDone: true })));
+await page.goto('http://localhost:1420/');
+await page.waitForFunction(() => window.__guitarLab?.store, null, { timeout: 30000 });
+await page.waitForTimeout(2500);
+const clickString = async (bar, string, opts = {}) => {
+  const r = await page.evaluate(([b]) => window.__guitarLab.player.barRect(0, b), [bar]);
+  const box = await page.locator('.score-host').boundingBox();
+  const space = r.staffH / 5;
+  const x = box.x + r.x + 40, y = box.y + r.staffY + (string - 1) * space;
+  if (opts.dbl) await page.mouse.dblclick(x, y); else await page.mouse.click(x, y);
+  return { r, box };
+};
+const { r, box } = await clickString(0, 1);
+await page.waitForSelector('.fret-picker');
+await page.waitForTimeout(700); // fin du défilement doux
+const pb = await page.locator('.fret-picker').boundingBox();
+const box2 = await page.locator('.score-host').boundingBox();
+const rr = await page.evaluate(() => window.__guitarLab.player.barRect(0, 0));
+console.log(`  barre : ${Math.round(pb.width)} × ${Math.round(pb.height)} px`);
+ok(pb.height < 90, `barre compacte (${Math.round(pb.height)} px de haut, contre ~360 avant)`);
+console.log('  haut barre', Math.round(pb.y), 'bas portée', Math.round(box.y + r.staffY + r.staffH), 'staffY', r.staffY, 'staffH', r.staffH, 'top', r.top, 'bottom', r.bottom);
+ok(pb.y >= box2.y + rr.staffY + rr.staffH - 25, 'sous la portée : les cordes de la mesure restent visibles');
+await page.screenshot({ path: '/tmp/picker.png', clip: { x: 260, y: 120, width: 1100, height: 330 } });
+await page.locator('.fret-grid button', { hasText: /^7/ }).first().click();
+const n = await page.evaluate(() => window.__guitarLab.store.getState().history.present.song.tracks[0].bars[0].voices[0].beats[0].notes[0]);
+ok(n?.fret === 7 && n?.string === 1, `case 7 écrite sur la corde 1 (${JSON.stringify(n)})`);
+await page.keyboard.press('Escape');
+ok(await page.locator('.fret-picker').count() === 0, 'Échap ferme la barre');
+// Au double-clic seulement.
+await page.evaluate(() => window.__guitarLab.store.getState().setPrefs({ pickerMode: 'double' }));
+await clickString(1, 2);
+await page.waitForTimeout(200);
+ok(await page.locator('.fret-picker').count() === 0, 'réglage « au double-clic » : un simple clic ne l’ouvre pas');
+await clickString(1, 2, { dbl: true });
+await page.waitForTimeout(200);
+ok(await page.locator('.fret-picker').count() === 1, '… un double-clic l’ouvre');
+await page.locator('.picker-mode select').selectOption('never');
+await page.keyboard.press('Escape');
+await clickString(2, 3, { dbl: true });
+await page.waitForTimeout(200);
+ok(await page.locator('.fret-picker').count() === 0, 'réglage « jamais » (choisi dans la barre) : ne s’ouvre plus');
+await page.keyboard.press('5');
+const n2 = await page.evaluate(() => { const p = window.__guitarLab.store.getState().history.present; return p.song.tracks[0].bars[p.cursor.bar].voices[0].beats[0]?.notes[0]; });
+ok(n2?.fret === 5, 'saisie au clavier toujours possible');
+ok(errors.length === 0, `aucune erreur ${errors.join(' | ')}`);
+await browser.close();

@@ -40,10 +40,23 @@ const DRUM_KIT: Array<{ key: number; name: string }> = [
   { key: 56, name: 'Cloche' },
 ];
 
-export function FretPicker({ left, top }: { left: number; top: number }) {
+export type PickerMode = 'click' | 'double' | 'never';
+
+export const PICKER_MODE_LABELS: Record<PickerMode, string> = {
+  click: 'au clic',
+  double: 'au double-clic',
+  never: 'jamais (clavier et manche)',
+};
+
+/**
+ * Barre compacte sous la portée : les 25 cases sur une ligne, puis les actions et les durées.
+ * Elle ne recouvre pas la mesure en cours et laisse voir les lignes suivantes.
+ */
+export function FretPicker({ left, top, maxWidth }: { left: number; top: number; maxWidth: number }) {
   const s = useEditor();
   const autoAdvance = useApp((st) => st.autoAdvance);
   const audition = useApp((st) => st.auditionNotes);
+  const mode = useApp((st) => st.pickerMode);
   const track = s.song.tracks[s.cursor.track];
   const beat = currentBeat(s);
   const note = currentNote(s);
@@ -58,51 +71,45 @@ export function FretPicker({ left, top }: { left: number; top: number }) {
   return (
     <div
       className="fret-picker"
-      style={{ left, top }}
+      style={{ left, top, maxWidth }}
       role="dialog"
       aria-label="Choisir une frette"
       onMouseDown={(e) => {
         // Le clic dans le sélecteur ne doit ni déplacer le curseur ni voler le clavier.
         e.stopPropagation();
-        if ((e.target as HTMLElement).tagName !== 'INPUT') e.preventDefault();
+        if (!['INPUT', 'SELECT', 'OPTION'].includes((e.target as HTMLElement).tagName)) e.preventDefault();
       }}
     >
-      <header>
-        <strong>
-          {drums ? 'Batterie' : `Corde ${s.cursor.string} (${pitchName(track.tuning[s.cursor.string - 1], { octave: false })})`}
-        </strong>
-        <span className="where">
-          mesure {s.cursor.bar + 1} · temps {s.cursor.beat + 1}
+      <div className="picker-frets">
+        <span className="picker-where" title={`Mesure ${s.cursor.bar + 1}, temps ${s.cursor.beat + 1}`}>
+          {drums ? 'Batterie' : `Corde ${s.cursor.string} · ${pitchName(track.tuning[s.cursor.string - 1], { octave: false })}`}
         </span>
-        <button type="button" className="ghost small" aria-label="Fermer le sélecteur" onClick={close}>
-          ✕
-        </button>
-      </header>
-
-      {drums ? (
-        <div className="drum-grid">
-          {DRUM_KIT.map((d) => (
-            <button key={d.key} type="button" className={beat?.notes.some((n) => n.fret === d.key) ? 'on' : ''} onClick={() => write(d.key)}>
-              {d.name}
-            </button>
-          ))}
-        </div>
-      ) : (
-        <div className="fret-grid">
-          {Array.from({ length: 25 }, (_, f) => (
-            <button
-              key={f}
-              type="button"
-              className={note && !note.effects.dead && note.fret === f ? 'on' : ''}
-              title={`Frette ${f} — ${pitchName(open + f)}`}
-              onClick={() => write(f)}
-            >
-              <span className="fret">{f}</span>
-              <span className="pitch">{pitchName(open + f, { octave: false })}</span>
-            </button>
-          ))}
-        </div>
-      )}
+        {drums ? (
+          <div className="drum-grid">
+            {DRUM_KIT.map((d) => (
+              <button key={d.key} type="button" className={beat?.notes.some((n) => n.fret === d.key) ? 'on' : ''} onClick={() => write(d.key)}>
+                {d.name}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="fret-grid">
+            {Array.from({ length: 25 }, (_, f) => (
+              <button
+                key={f}
+                type="button"
+                className={`${note && !note.effects.dead && note.fret === f ? 'on' : ''}${[3, 5, 7, 9, 12, 15, 17, 19, 21, 24].includes(f) ? ' dot' : ''}`}
+                title={`Case ${f} — ${pitchName(open + f)}`}
+                aria-label={`Case ${f}, ${pitchName(open + f)}`}
+                onClick={() => write(f)}
+              >
+                <span className="fret">{f}</span>
+                <span className="pitch">{pitchName(open + f, { octave: false })}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
 
       <div className="picker-row">
         {!drums && (
@@ -116,14 +123,12 @@ export function FretPicker({ left, top }: { left: number; top: number }) {
         <button type="button" onClick={() => edit(deleteAtCursor)} title="Effacer la note, puis le temps (Suppr)">
           ⌫ Effacer
         </button>
-      </div>
-
-      <div className="picker-row durations" aria-label="Durée">
+        <span className="picker-sep" />
         {DURATION_INFO.filter((d) => d.d <= 32).map((d) => (
           <button
             key={d.d}
             type="button"
-            className={duration === d.d ? 'on' : ''}
+            className={`dur${duration === d.d ? ' on' : ''}`}
             title={d.label}
             aria-label={d.label}
             onClick={() => edit((st) => setDuration(st, d.d as Duration))}
@@ -131,22 +136,45 @@ export function FretPicker({ left, top }: { left: number; top: number }) {
             <span className="glyph">{d.glyph}</span>
           </button>
         ))}
-        <button type="button" className={beat?.dots ? 'on' : ''} title="Pointée" onClick={() => edit(toggleDot)}>
+        <button type="button" className={`dur${beat?.dots ? ' on' : ''}`} title="Pointée" aria-label="Pointée" onClick={() => edit(toggleDot)}>
           ·
         </button>
-        <button type="button" className={beat?.tuplet === 3 ? 'on' : ''} title="Triolet" onClick={() => edit((st) => toggleTuplet(st, 3))}>
+        <button type="button" className={`dur${beat?.tuplet === 3 ? ' on' : ''}`} title="Triolet" aria-label="Triolet" onClick={() => edit((st) => toggleTuplet(st, 3))}>
           3
         </button>
+        <span className="picker-sep" />
+        <button
+          type="button"
+          className={`dur${autoAdvance ? ' on' : ''}`}
+          title="Passer au temps suivant après chaque note"
+          aria-label="Passer au temps suivant après chaque note"
+          aria-pressed={autoAdvance}
+          onClick={() => useApp.getState().setPrefs({ autoAdvance: !autoAdvance })}
+        >
+          ⇥
+        </button>
+        <button
+          type="button"
+          className={`dur${audition ? ' on' : ''}`}
+          title="Entendre la note en l’écrivant"
+          aria-label="Entendre la note en l’écrivant"
+          aria-pressed={audition}
+          onClick={() => useApp.getState().setPrefs({ auditionNotes: !audition })}
+        >
+          🔊
+        </button>
+        <label className="picker-mode" title="Quand ouvrir ce sélecteur (aussi dans le menu Outils)">
+          Ouvrir
+          <select value={mode} onChange={(e) => useApp.getState().setPrefs({ pickerMode: e.target.value as PickerMode })}>
+            {(Object.keys(PICKER_MODE_LABELS) as PickerMode[]).map((m) => (
+              <option key={m} value={m}>{PICKER_MODE_LABELS[m]}</option>
+            ))}
+          </select>
+        </label>
+        <button type="button" className="ghost dur" aria-label="Fermer le sélecteur (Échap)" title="Fermer (Échap)" onClick={close}>
+          ✕
+        </button>
       </div>
-
-      <label className="check compact advance">
-        <input type="checkbox" checked={autoAdvance} onChange={(e) => useApp.getState().setPrefs({ autoAdvance: e.target.checked })} />
-        Passer au temps suivant après chaque note
-      </label>
-      <label className="check compact advance">
-        <input type="checkbox" checked={audition} onChange={(e) => useApp.getState().setPrefs({ auditionNotes: e.target.checked })} />
-        Entendre la note en l’écrivant
-      </label>
     </div>
   );
 }

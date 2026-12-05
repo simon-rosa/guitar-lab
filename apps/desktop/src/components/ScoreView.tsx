@@ -18,7 +18,8 @@ interface Rect {
   h: number;
 }
 
-const PICKER_WIDTH = 318;
+/** Largeur de la barre de saisie des cases (25 cases + nom de la corde). */
+const PICKER_WIDTH = 760;
 
 
 export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivElement | null> }) {
@@ -207,9 +208,13 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
   })();
 
   // Garder le curseur (et le sélecteur) visibles.
+  // Bouton de la souris enfoncé sur la partition : pas de défilement automatique (il ferait
+  // glisser la partition sous la souris pendant une sélection au glisser).
+  const pressRef = useRef(false);
+  const [pressTick, setPressTick] = useState(0);
   useEffect(() => {
     const el = scrollRef.current;
-    if (!el || !cursorRect) return;
+    if (!el || !cursorRect || pressRef.current) return;
     const { y, h, x, w } = cursorRect.beat;
     const top = el.scrollTop;
     const view = el.clientHeight;
@@ -218,13 +223,13 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
     if (y - 48 < top) target = Math.max(0, y - 90);
     else {
       // Bas de ce qui doit être visible : la portée, ou le bas du sélecteur s'il est ouvert.
-      const pickerH = wrapRef.current?.querySelector('.fret-picker')?.getBoundingClientRect().height ?? 360;
+      const pickerH = wrapRef.current?.querySelector('.fret-picker')?.getBoundingClientRect().height ?? 70;
       const bottom = pickerOpen ? y + h + 24 + pickerH + 12 : y + h + 20;
       if (bottom > top + view) target = Math.min(y - 20, bottom - view);
     }
     if (Math.abs(target - top) > 2) el.scrollTo({ top: target, behavior: 'smooth' });
     if (x < el.scrollLeft || x + w > el.scrollLeft + el.clientWidth) el.scrollTo({ left: Math.max(0, x - 120), behavior: 'smooth' });
-  }, [cursorRect, scrollRef, pickerOpen]);
+  }, [cursorRect, scrollRef, pickerOpen, pressTick]);
 
   const [dragging, setDragging] = useState(false);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
@@ -255,16 +260,22 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
       st.setPicker(false);
       return;
     }
+    pressRef.current = true;
     st.nav((s) => setCursor(s, { ...hit, string: hit.string ?? s.cursor.string }, e.shiftKey));
     // Pendant la lecture, un clic sur une note y fait sauter la lecture, sans l'arrêter.
     if (player.isPlayingNow() && !e.shiftKey) {
       st.setPicker(false);
       player.seekTo({ ...st.history.present.cursor, ...hit });
+      pressRef.current = false;
       return;
     }
     const drums = song.tracks[hit.track]?.kind === 'drums';
-    // Le sélecteur s'ouvre quand on vise une corde de la tablature (ou la batterie).
-    st.setPicker(!e.shiftKey && (hit.string !== undefined || drums));
+    // Le sélecteur s'ouvre quand on vise une corde de la tablature (ou la batterie), selon le réglage :
+    // au clic, au double-clic (voir onDoubleClick), ou jamais (saisie au clavier et au manche).
+    // Il s'ouvre au relâchement d'un vrai clic : ouvert dès l'appui, il faisait défiler la partition
+    // et la sélection au glisser partait dans le vide.
+    const wantPicker = st.pickerMode === 'click' && !e.shiftKey && (hit.string !== undefined || drums);
+    st.setPicker(false);
 
     // Glisser la souris : sélectionne les temps (et mesures) parcourus, dans la même piste.
     const startX = e.clientX;
@@ -290,18 +301,32 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('mouseup', onUp);
       if (moved) setDragging(false);
+      else if (wantPicker) useApp.getState().setPicker(true);
+      // Relâché : on peut de nouveau suivre le curseur à l'écran.
+      pressRef.current = false;
+      setPressTick((t) => t + 1);
     };
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
   };
 
+  const onDoubleClick = (e: React.MouseEvent) => {
+    const st = useApp.getState();
+    if (st.pickerMode !== 'double' || !hostRef.current) return;
+    const r = hostRef.current.getBoundingClientRect();
+    const hit = player.hitTest(e.clientX - r.left, e.clientY - r.top, st.history.present.song);
+    if (hit && (hit.string !== undefined || st.history.present.song.tracks[hit.track]?.kind === 'drums')) st.setPicker(true);
+  };
+
   const pickerPos = (() => {
     if (!cursorRect) return null;
     const wrapW = wrapRef.current?.clientWidth ?? 1000;
-    // Sous toute la portée : le sélecteur ne doit jamais cacher les cordes de la mesure.
+    const width = Math.min(PICKER_WIDTH, wrapW - 16);
+    // Sous toute la portée : la barre ne cache jamais les cordes de la mesure.
     return {
-      left: Math.max(8, Math.min(wrapW - PICKER_WIDTH - 8, cursorRect.beat.x - 20)),
-      top: cursorRect.beat.y + cursorRect.beat.h + 24,
+      left: Math.max(8, Math.min(wrapW - width - 8, cursorRect.beat.x - 60)),
+      top: cursorRect.beat.y + cursorRect.beat.h + 14,
+      maxWidth: wrapW - 16,
     };
   })();
 
@@ -320,7 +345,7 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
           <strong>Pour commencer :</strong> cliquez sur une corde de la tablature, puis choisissez la frette. Vous pouvez aussi taper la frette au clavier (0 à 24).
         </div>
       )}
-      <div className={`score-wrap${dragging ? ' dragging' : ''}`} ref={wrapRef} onMouseDown={onMouseDown} onContextMenu={onContextMenu}>
+      <div className={`score-wrap${dragging ? ' dragging' : ''}`} ref={wrapRef} onMouseDown={onMouseDown} onDoubleClick={onDoubleClick} onContextMenu={onContextMenu}>
         <div ref={hostRef} className="score-host" />
         <div className="bar-status-layer" aria-hidden>
           {badBars.map((b) => (
@@ -404,7 +429,7 @@ export function ScoreView({ scrollRef }: { scrollRef: React.RefObject<HTMLDivEle
             )}
           </div>
         )}
-        {pickerOpen && pickerPos && <FretPicker left={pickerPos.left} top={pickerPos.top} />}
+        {pickerOpen && pickerPos && <FretPicker left={pickerPos.left} top={pickerPos.top} maxWidth={pickerPos.maxWidth} />}
         {menu && <ContextMenu x={menu.x} y={menu.y} onClose={() => setMenu(null)} />}
       </div>
     </div>

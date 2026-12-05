@@ -45,9 +45,10 @@ Tout le MVP du cahier des charges est implémenté et utilisable (30 fonctionnal
 - **Formats** : natif `.glab` (JSON ouvert). Import Guitar Pro 3 à 8, MusicXML et tab texte ; export `.gp`, MIDI, tab texte et PDF.
 - **Interface** : thèmes clair, sombre et scène, raccourcis configurables (avec un préréglage Guitar Pro), palette de commandes `Ctrl+K`, accordeur au micro, saisie MIDI, sauvegarde automatique.
 
-### Depuis la v0.3 (version actuelle : 0.5.0)
+### Depuis la v0.3 (version actuelle : 0.5.1)
 
 **Écriture**
+- Sélecteur de cases compact (une barre sous la portée), ouvert au clic, au double-clic ou jamais.
 - Sélection à la souris en glissant, duplication d'une mesure (`Ctrl+D`), déplacement des mesures par glisser-déposer (poignée ⠿) ou `Alt+Maj+←/→`.
 - Clic droit → « Insérer une note après » (`Maj+I`) : un temps vide s'ouvre au milieu d'une mélodie sans tout réécrire.
 - Ajouter une mesure dans une piste ne décale que cette piste ; les autres reçoivent une mesure vide à la fin.
@@ -65,6 +66,11 @@ Tout le MVP du cahier des charges est implémenté et utilisable (30 fonctionnal
 **Fichiers**
 - « Mes morceaux » (`Ctrl+Maj+O`) : bibliothèque personnelle, favoris, récents, sauvegarde automatique.
 - Export audio WAV ou MP3 (`Ctrl+Maj+E`) avec le mixage, les amplis et la réverbération de chaque piste.
+
+**Assembler deux morceaux**
+- Fichier → Assembler avec un autre morceau (depuis Mes morceaux ou un fichier Guitar Pro, .glab…) : l'un puis l'autre, l'autre puis l'un, les deux en même temps (à partir d'une mesure), ou bloc par bloc comme un rebase interactif (blocs par sections ou par 4 / 8 mesures : garder, retirer, réordonner, dupliquer, jouer en même temps que le bloc d'avant).
+- Pistes : à part (par défaut), tout dans les pistes du morceau ouvert ou de l'autre, ou piste par piste (garder, verser dans une autre, ne pas reprendre).
+- Différences gérées : accordages (les notes changent de corde pour garder leur hauteur), tempos (changement de tempo au début de chaque partie), sections au début de chaque partie, renvois D.C./D.S. retirés, collisions (autre voix, garder ou remplacer) ; résumé avant d'assembler, Ctrl+Z, ou résultat dans un nouveau morceau.
 
 **Transcription**
 - Outils → Transcrire un enregistrement : une mélodie jouée au micro (décompte et métronome au tempo du morceau) ou un fichier audio (WAV, MP3…) devient une tablature. Une note à la fois : hauteur (YIN), attaques (y compris hammer-on et slides), tempo estimé, calage en croches ou doubles croches, liaisons, et choix des cordes selon la position de la main. Les accords ne sont pas encore reconnus.

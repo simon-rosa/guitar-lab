@@ -89,6 +89,10 @@ export function HelpDialog() {
         Travailler à plusieurs : clic droit → « Commenter la mesure » (panneau Commentaires, avec réponses) ; Fichier → « Partager » envoie le fichier avec ses commentaires
         et récupère ceux d’une copie reçue ; Fichier → « Historique des versions » permet de revenir à un état précédent.
         <br />
+        Assembler : Fichier → « Assembler avec un autre morceau » met un morceau à la suite (avant ou après) ou en même temps que celui-ci,
+        ou bloc par bloc (garder, retirer, réordonner, superposer) ; ses pistes vont à part ou dans les vôtres.
+        Le sélecteur de cases s’ouvre au clic, au double-clic ou jamais (réglage dans la barre ou le menu Outils).
+        <br />
         Astuce : le manche en bas de l’écran sert aussi à saisir, un clic sur une case écrit la note. Le bouton « Tablature / Tab + partition / Partition » change les portées affichées.
       </p>
     </Modal>

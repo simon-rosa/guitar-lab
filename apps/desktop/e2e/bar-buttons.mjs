@@ -2,7 +2,7 @@
 // partout, entre les lignes, sans toucher aucun élément dessiné (2 modes d'affichage, 3 zooms).
 // Prérequis : npm run dev (port 1420), Chrome, et « npm i -D playwright ».
 import { chromium } from 'playwright';
-const browser = await chromium.launch({ args: ['--no-sandbox'] });
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const logs = []; page.on('pageerror', (e) => logs.push(e.message));
 await page.goto('http://localhost:1420/');

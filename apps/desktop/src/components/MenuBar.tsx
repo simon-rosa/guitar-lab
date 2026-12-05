@@ -80,7 +80,7 @@ const sep: Item = { label: '', separator: true };
 export function MenuBar({ right }: { right?: ReactNode }) {
   // Abonnement limité aux réglages affichés dans les menus (pas à la lecture en cours).
   const st = {
-    ...useApp(useShallow((x) => ({ theme: x.theme, layout: x.layout, notation: x.notation, showAllTracks: x.showAllTracks, showFretboard: x.showFretboard, auditionNotes: x.auditionNotes, autoRests: x.autoRests }))),
+    ...useApp(useShallow((x) => ({ theme: x.theme, layout: x.layout, notation: x.notation, showAllTracks: x.showAllTracks, showFretboard: x.showFretboard, auditionNotes: x.auditionNotes, autoRests: x.autoRests, pickerMode: x.pickerMode }))),
     setPrefs: useApp.getState().setPrefs,
     notify: useApp.getState().notify,
     openDialog: useApp.getState().openDialog,
@@ -130,6 +130,7 @@ export function MenuBar({ right }: { right?: ReactNode }) {
           { label: 'Nouveau', run: newSong, action: 'file.new' },
           { label: 'Mes morceaux…', action: 'file.library' },
           { label: 'Importer un fichier… (Guitar Pro, MusicXML…)', action: 'file.open' },
+          { label: 'Assembler avec un autre morceau…', run: open('assemble') },
           ...recentItems,
           sep,
           { label: 'Enregistrer (dans Mes morceaux)', action: 'file.save' },
@@ -191,6 +192,10 @@ export function MenuBar({ right }: { right?: ReactNode }) {
         label="Outils"
         items={[
           { label: 'Entendre chaque note en l’écrivant', checked: st.auditionNotes, run: () => st.setPrefs({ auditionNotes: !st.auditionNotes }) },
+          { label: 'Sélecteur de cases : au clic', checked: st.pickerMode === 'click', run: () => st.setPrefs({ pickerMode: 'click' }) },
+          { label: 'Sélecteur de cases : au double-clic', checked: st.pickerMode === 'double', run: () => st.setPrefs({ pickerMode: 'double' }) },
+          { label: 'Sélecteur de cases : jamais (clavier et manche)', checked: st.pickerMode === 'never', run: () => { st.setPrefs({ pickerMode: 'never' }); useApp.getState().setPicker(false); } },
+          sep,
           {
             label: 'Compléter les mesures avec des silences',
             checked: st.autoRests,

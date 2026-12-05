@@ -26,6 +26,7 @@ import { TrackPanel } from './components/TrackPanel';
 import { TranscribeDialog } from './components/TranscribeDialog';
 import { VersionsDialog } from './components/VersionsDialog';
 import { ShareDialog } from './components/ShareDialog';
+import { AssembleDialog } from './components/AssembleDialog';
 import { Transport } from './components/Transport';
 import { TunerDialog } from './components/TunerDialog';
 
@@ -124,6 +125,7 @@ export function App() {
       {dialog === 'transcribe' && <TranscribeDialog />}
       {dialog === 'versions' && <VersionsDialog />}
       {dialog === 'share' && <ShareDialog />}
+      {dialog === 'assemble' && <AssembleDialog />}
       {dialog === 'roadmap' && <RoadmapDialog />}
       {dialog === 'about' && <About />}
       {dialog === 'help' && <HelpDialog />}

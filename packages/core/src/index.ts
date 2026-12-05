@@ -11,3 +11,4 @@ export * from './formats/alphatex';
 export * from './formats/ascii';
 export * from './formats/midi';
 export * from './chords';
+export * from './assemble';

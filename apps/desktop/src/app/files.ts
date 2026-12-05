@@ -28,6 +28,33 @@ export async function newSong() {
   useApp.getState().loadDocument(demoState(), null, null);
 }
 
+/** Fichiers que Guitar Lab sait lire (pour les boîtes de dialogue d'ouverture). */
+export const OPEN_FILTERS = [
+  { name: 'Partitions', extensions: ALL_OPENABLE },
+  { name: 'Guitar Lab', extensions: [NATIVE_EXTENSION, 'json'] },
+  { name: 'Guitar Pro', extensions: ['gp3', 'gp4', 'gp5', 'gpx', 'gp'] },
+  { name: 'MusicXML', extensions: ['musicxml', 'xml', 'mxl'] },
+  { name: 'Tablature texte', extensions: ['txt'] },
+];
+
+/** Lit un morceau depuis un fichier (Guitar Lab, Guitar Pro, MusicXML, tablature texte). */
+export function songFromFile(name: string, bytes: Uint8Array) {
+  const ext = name.split('.').pop()?.toLowerCase() ?? '';
+  let song;
+  if (ext === NATIVE_EXTENSION || ext === 'json') song = deserializeSong(new TextDecoder().decode(bytes));
+  else if (ext === 'txt') song = importAsciiTab(new TextDecoder().decode(bytes), { title: name.replace(/\.txt$/i, '') });
+  else song = importScoreFile(bytes);
+  // Fichier sans titre : on prend son nom (« Riff.gp5 » → « Riff »).
+  if (!song.meta.title || song.meta.title === 'Sans titre') song.meta.title = name.replace(/\.[^.]+$/, '');
+  return song;
+}
+
+/** Message compréhensible pour un fichier illisible. */
+export function readableError(e: unknown): string {
+  const msg = (e as Error).message ?? '';
+  return /exceeded|unexpected|unsupported|invalid|not supported|no importer/i.test(msg) ? 'le fichier est endommagé ou dans un format non reconnu' : msg;
+}
+
 export async function openAny() {
   if (!(await confirmDiscard())) return;
   const file = await openFile([
@@ -41,12 +68,7 @@ export async function openAny() {
   const app = useApp.getState();
   const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
   try {
-    let song;
-    if (ext === NATIVE_EXTENSION || ext === 'json') song = deserializeSong(new TextDecoder().decode(file.bytes));
-    else if (ext === 'txt') song = importAsciiTab(new TextDecoder().decode(file.bytes), { title: file.name.replace(/\.txt$/i, '') });
-    else song = importScoreFile(file.bytes);
-    // Fichier sans titre : on prend son nom (« Riff.gp5 » → « Riff »).
-    if (!song.meta.title || song.meta.title === 'Sans titre') song.meta.title = file.name.replace(/\.[^.]+$/, '');
+    const song = songFromFile(file.name, file.bytes);
     player.stop();
     // Tout morceau ouvert rejoint « Mes morceaux » : on le retrouve ensuite sans chercher le fichier.
     const libraryId = await saveToLibrary(song, null, file.path ?? file.name);

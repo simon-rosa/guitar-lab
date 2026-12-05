@@ -3,7 +3,7 @@
 // Lancer : node apps/desktop/e2e/audition.mjs
 import { chromium } from 'playwright';
 // Pas de drapeau autoplay : même politique de son qu'un navigateur normal.
-const browser = await chromium.launch({ args: ['--no-sandbox'] });
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 await page.addInitScript(() => {
   // Branche un analyseur sur tout ce qui part vers les haut-parleurs.

@@ -1,7 +1,7 @@
 // Test de bout en bout v0.3 : sons réalistes, bend/slide, accords, glisser, dupliquer, renvois.
 // Prérequis : npm run dev (port 1420). Lancer : node apps/desktop/e2e/v03.mjs
 import { chromium } from 'playwright';
-const browser = await chromium.launch({ args: ['--no-sandbox'] });
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
@@ -57,10 +57,13 @@ await page.evaluate(() => {
   app.loadDocument({ ...s, song, cursor: { track: 0, bar: 0, voice: 0, beat: 0, string: 1 }, anchor: null }, null);
 });
 await page.waitForTimeout(600);
-const box = await page.locator('.score-host').boundingBox();
+let box = await page.locator('.score-host').boundingBox();
+// La partition peut défiler : sa position est remesurée avant chaque geste.
+const refreshBox = async () => { await page.waitForTimeout(350); box = await page.locator('.score-host').boundingBox(); };
 // Clic sur la corde 3 de la première mesure.
 const bar0 = await page.evaluate(() => { const r = window.__guitarLab.player.barRect(0, 0); return r; });
 const clickString = async (bar, string) => {
+  await refreshBox();
   const r = await page.evaluate((b) => window.__guitarLab.player.barRect(0, b), bar);
   const sp = r.staffH / (r.lines - 1);
   await page.mouse.click(box.x + r.x + 40, box.y + r.staffY + sp * (string - 1));
@@ -112,6 +115,7 @@ ok(s.bars === 5 && s.bar1Notes === s.bar0Notes, `mesure dupliquée (${s.bars} me
 
 // Glisser pour sélectionner de la mesure 1 à la mesure 3.
 await page.waitForTimeout(400);
+await refreshBox();
 const r0 = await page.evaluate(() => window.__guitarLab.player.barRect(0, 0));
 const r2 = await page.evaluate(() => window.__guitarLab.player.barRect(0, 2));
 await page.mouse.move(box.x + r0.x + 40, box.y + r0.staffY + 10);
@@ -143,7 +147,9 @@ await page.screenshot({ path: '/tmp/v03-score.png' });
 await page.selectOption('.tone-row select', '30');
 s = await state();
 ok(s.program === 30, 'son distorsion choisi');
-// Lecture et son.
+// Lecture et son, depuis le début (le curseur est sur une mesure vide).
+await page.keyboard.press('Escape');
+await page.locator('.transport .tool').first().click();
 await page.keyboard.press('Space');
 await page.waitForTimeout(1200);
 peak = 0;

@@ -24,7 +24,7 @@ export type Theme = 'light' | 'dark' | 'stage';
 export type LayoutMode = 'page' | 'horizontal';
 /** Portées affichées : tablature seule (par défaut), partition seule, ou les deux. */
 export type NotationMode = 'tab' | 'both' | 'score';
-export type DialogId = 'bar' | 'track' | 'song' | 'shortcuts' | 'palette' | 'tuner' | 'roadmap' | 'about' | 'help' | 'chord' | 'library' | 'audio' | 'soundDiag' | 'transcribe' | 'versions' | 'share' | null;
+export type DialogId = 'bar' | 'track' | 'song' | 'shortcuts' | 'palette' | 'tuner' | 'roadmap' | 'about' | 'help' | 'chord' | 'library' | 'audio' | 'soundDiag' | 'transcribe' | 'versions' | 'share' | 'assemble' | null;
 
 export interface PlayerUiState {
   ready: boolean;
@@ -61,6 +61,8 @@ interface Prefs {
   autoRests: boolean;
   /** Nom affiché sur ses commentaires. */
   authorName: string;
+  /** Quand ouvrir le sélecteur de frettes : au clic, au double-clic, ou jamais. */
+  pickerMode: 'click' | 'double' | 'never';
 }
 
 
@@ -116,6 +118,7 @@ function loadPrefs(): Prefs {
     auditionNotes: true,
     autoRests: true,
     authorName: '',
+    pickerMode: 'click',
   };
   try {
     const raw = localStorage.getItem(PREFS_KEY);
@@ -197,6 +200,7 @@ export const useApp = create<AppState>((set, get) => ({
       auditionNotes: s.auditionNotes,
       autoRests: s.autoRests,
       authorName: s.authorName,
+      pickerMode: s.pickerMode,
     });
   },
   setPlayer: (p) => set((st) => ({ player: { ...st.player, ...p } })),
