@@ -4,7 +4,8 @@
 
 - **Desktop** : Tauri 2 (Rust), sous Windows, macOS et Linux.
 - **Web** : la même interface tourne dans le navigateur.
-- **Rendu et lecture** : [alphaTab](https://alphatab.net) (MPL-2.0), police Bravura, SoundFont SONiVOX.
+- **Rendu et lecture** : [alphaTab](https://alphatab.net) (MPL-2.0), police Bravura, SoundFont SONiVOX, instruments réalistes GeneralUser GS (S. Christian Collins, licence dans `apps/desktop/public/soundfont/generaluser/`).
+- **Effets maison** : ampli et réverbération par piste, calculés dans le synthétiseur d'alphaTab (voir « Son » plus bas).
 
 ## Démarrer
 
@@ -28,6 +29,8 @@ npm run test:rust    # tests du backend Rust
 npm run docs:features  # régénère docs/FEATURES.md depuis le registre
 ```
 
+Les scripts de `apps/desktop/e2e` se lancent avec Node et Playwright contre `npm run dev` (Chrome requis).
+
 ## Ce qui marche aujourd'hui
 
 Tout le MVP du cahier des charges est implémenté et utilisable (29 features faites, 1 partielle sur 30) :
@@ -42,6 +45,37 @@ Tout le MVP du cahier des charges est implémenté et utilisable (29 features fa
 - **Formats** : natif `.glab` (JSON ouvert). Import Guitar Pro 3 à 8, MusicXML et tab texte ; export `.gp`, MIDI, tab texte et PDF.
 - **Interface** : thèmes clair, sombre et scène, raccourcis configurables (avec un préréglage Guitar Pro), palette de commandes `Ctrl+K`, accordeur au micro, saisie MIDI, sauvegarde automatique.
 
+### Depuis la v0.3 (version actuelle : 0.4.13)
+
+**Écriture**
+- Sélection à la souris en glissant, duplication d'une mesure (`Ctrl+D`), déplacement des mesures par glisser-déposer (poignée ⠿) ou `Alt+Maj+←/→`.
+- Clic droit → « Insérer une note après » (`Maj+I`) : un temps vide s'ouvre au milieu d'une mélodie sans tout réécrire.
+- Ajouter une mesure dans une piste ne décale que cette piste ; les autres reçoivent une mesure vide à la fin.
+- Bibliothèque d'accords (`C`) : 18 types, positions calculées pour l'accordage et le capo.
+- Bends et slides réglables finement (bend, relâché, pré-bend… au quart de ton près), joués exactement comme écrits.
+- D.C., D.S., Coda, Fine : affichés et respectés à la lecture.
+- Mesures complétées automatiquement par des silences, et remplissage affiché en temps (« 3½ / 4 temps »).
+- Numéro au-dessus de chaque mesure.
+
+**Lecture**
+- ▶ part de la note sélectionnée ; un clic sur une note pendant la lecture y saute sans couper la musique.
+- Mixeur fiable : une piste remise après un muet, un solo ou un volume à 0 rejoue bien.
+- Plus de gel sur les morceaux longs.
+
+**Fichiers**
+- « Mes morceaux » (`Ctrl+Maj+O`) : bibliothèque personnelle, favoris, récents, sauvegarde automatique.
+- Export audio WAV ou MP3 (`Ctrl+Maj+E`) avec le mixage, les amplis et la réverbération de chaque piste.
+
+**Aide**
+- Aide → Diagnostic du son : rapport à copier quand le son ne sort pas.
+
+## Son
+
+- **Instruments réalistes** : guitares, basses et batterie GeneralUser GS chargées à la demande (Outils → Instruments réalistes), sons de base SONiVOX sinon ; un garde-fou revient aux sons de base si la lecture reste muette.
+- **Ampli par piste** (panneau Pistes → Ampli) : Clean, Crunch, Lead, Métal, avec bouton Gain. Préampli égalisé, saturation suréchantillonnée ×4, noise gate, tone stack, baffle simulé ; volume égalisé d'un ampli à l'autre. Avec un ampli, partir du son « Électrique clean ».
+- **Réverbération** : salle choisie en bas de l'écran (Pièce, Studio, Salle, Grande salle — ballade 80s, Cathédrale) et quantité générale ; chaque piste règle sa part (panneau Pistes → Réverb). Réseau de 8 lignes à retard avec pré-délai et premières réflexions ; la queue s'éteint en entier à la fin des exports.
+- **Comment c'est fait** : le synthétiseur d'alphaTab mélange toutes les notes dans un seul tampon. `apps/desktop/vite/alphatabPatch.ts` le modifie au build pour rendre chaque piste dans son propre bus (moteur dans `vite/glReverb.js`) ; chaque remplacement vérifie le code d'origine, donc une mise à jour d'alphaTab incompatible fait échouer le build au lieu de couper les effets en silence. Réglages côté application : `apps/desktop/src/audio/synthReverb.ts`.
+
 Les features V1 et V2 sont en place sous forme de modules squelettes, avec leurs interfaces et la liste de ce qui reste à faire. L'état détaillé de chaque feature est dans **[docs/FEATURES.md](docs/FEATURES.md)**, ou dans l'app sous Aide → Feuille de route.
 
 ## Structure
@@ -51,6 +85,8 @@ packages/core             Modèle, édition, historique, formats (glab, alphaTex
 packages/alphatab-bridge  Song ⇄ alphaTab : rendu, import GP/MusicXML, export .gp
 packages/features         Registre des 107 features + modules V1/V2 (accordeur, MIDI, squelettes…)
 apps/desktop              Interface React + Vite ; src-tauri = backend Rust (audio, VST, MIDI, synchro)
+apps/desktop/vite         Patch d'alphaTab au build + moteur d'effets (ampli, réverbération)
+apps/desktop/e2e          Tests de bout en bout (Playwright) : lecture, bends, mixeur, amplis, réverbération…
 docs/                     Cahier des charges, architecture, liste des features
 ```
 
