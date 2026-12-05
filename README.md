@@ -33,7 +33,7 @@ Les scripts de `apps/desktop/e2e` se lancent avec Node et Playwright contre `npm
 
 ## Ce qui marche aujourd'hui
 
-Tout le MVP du cahier des charges est implémenté et utilisable (30 fonctionnalités faites, 1 partielle sur 31 ; sur les 108 prévues : 42 faites, 30 partielles — voir docs/FEATURES.md) :
+Tout le MVP du cahier des charges est terminé (31 fonctionnalités faites sur 31 ; sur les 108 prévues : 43 faites, 29 partielles — voir docs/FEATURES.md) :
 
 - **Saisie à la souris.** Cliquez sur une corde de la grande tablature : un sélecteur propose les frettes 0 à 24 (avec le nom de la note), les durées, silence et note étouffée. Le curseur avance tout seul pour enchaîner une mélodie.
 - **Saisie au clavier sans souris.** Chiffres = frette (deux chiffres rapides = 10 à 36), flèches = temps et cordes, `=`/`-` = durée. Les techniques ont des lettres (`h` hammer, `s` slide, `b` bend, `v` vibrato, `p` palm mute, `x` étouffée…).
@@ -42,10 +42,10 @@ Tout le MVP du cahier des charges est implémenté et utilisable (30 fonctionnal
 - **Mesures** : signature, armure, tempo, reprises, fins alternatives, sections, anacrouse, remplissage automatique par des silences.
 - **Édition** : copier/couper/coller sur plusieurs mesures, annulation illimitée.
 - **Lecture** : SoundFont, curseur, mixeur (volume, pan, solo, muet), métronome, décompte, vitesse de 25 à 200 %, boucle avec accélération progressive (+5 % par tour), manche virtuel.
-- **Formats** : natif `.glab` (JSON ouvert). Import Guitar Pro 3 à 8, MusicXML et tab texte ; export `.gp`, MIDI, tab texte et PDF.
+- **Formats** : natif `.glab` (JSON ouvert). Import Guitar Pro 3 à 8, MusicXML, MIDI et tab texte ; export `.gp`, MIDI, tab texte et PDF.
 - **Interface** : thèmes clair, sombre et scène, raccourcis configurables (avec un préréglage Guitar Pro), palette de commandes `Ctrl+K`, accordeur au micro, saisie MIDI, sauvegarde automatique.
 
-### Depuis la v0.3 (version actuelle : 0.5.1)
+### Depuis la v0.3 (version actuelle : 0.5.2)
 
 **Écriture**
 - Sélecteur de cases compact (une barre sous la portée), ouvert au clic, au double-clic ou jamais.
@@ -64,6 +64,7 @@ Tout le MVP du cahier des charges est implémenté et utilisable (30 fonctionnal
 - Plus de gel sur les morceaux longs.
 
 **Fichiers**
+- Import MIDI (`.mid`, `.midi`, `.kar`) : une piste par instrument, accords placés sur les cordes avec une main compacte, triolets reconnus, jeu enregistré calé sur la grille, tempo, signatures, armures et repères ; guitare 7 ou 8 cordes et basse 5 cordes choisies si la tessiture le demande ; claviers et vents en partition seule.
 - « Mes morceaux » (`Ctrl+Maj+O`) : bibliothèque personnelle, favoris, récents, sauvegarde automatique.
 - Export audio WAV ou MP3 (`Ctrl+Maj+E`) avec le mixage, les amplis et la réverbération de chaque piste.
 

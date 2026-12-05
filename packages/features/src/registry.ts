@@ -130,7 +130,7 @@ export const FEATURES: Feature[] = [
   f(IO, 'MVP', 'done', 'gp-import-legacy', 'Import Guitar Pro 3-5', 'packages/alphatab-bridge/src/index.ts'),
   f(IO, 'V1', 'done', 'gp-modern', 'Import / export GP6-8', 'packages/alphatab-bridge/src/index.ts'),
   f(IO, 'V1', 'partial', 'musicxml', 'MusicXML', 'packages/features/src/io/musicxml.ts', 'Import OK (alphaTab) ; export à faire'),
-  f(IO, 'MVP', 'partial', 'midi-io', 'MIDI', 'packages/core/src/formats/midi.ts', 'Export OK ; import à faire'),
+  f(IO, 'MVP', 'done', 'midi-io', 'MIDI', 'packages/core/src/formats/midiImport.ts', 'Import (pistes, accords sur les cordes, triolets, tempo, signatures) et export'),
   f(IO, 'MVP', 'done', 'pdf', 'Impression / PDF', 'apps/desktop/src/components/ScoreView.tsx'),
   f(IO, 'V1', 'skeleton', 'image-export', 'Export PNG / SVG', 'packages/features/src/io/image.ts'),
   f(IO, 'V1', 'done', 'ascii-tab', 'Tablature ASCII', 'packages/core/src/formats/ascii.ts'),

@@ -93,6 +93,9 @@ export function HelpDialog() {
         ou bloc par bloc (garder, retirer, réordonner, superposer) ; ses pistes vont à part ou dans les vôtres.
         Le sélecteur de cases s’ouvre au clic, au double-clic ou jamais (réglage dans la barre ou le menu Outils).
         <br />
+        Importer : Fichier → « Ouvrir » lit les fichiers Guitar Pro (.gp, .gp5…), MusicXML, tablature texte et MIDI (.mid) ; un MIDI devient une tablature
+        (une piste par instrument, accords placés sur les cordes, triolets reconnus, notes jouées en direct calées sur la grille) ; les claviers et vents s’affichent en partition seule.
+        <br />
         Astuce : le manche en bas de l’écran sert aussi à saisir, un clic sur une case écrit la note. Le bouton « Tablature / Tab + partition / Partition » change les portées affichées.
       </p>
     </Modal>

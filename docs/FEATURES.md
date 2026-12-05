@@ -4,10 +4,10 @@
 
 | Priorité | Faites | Partielles | Squelettes | Total |
 | --- | --- | --- | --- | --- |
-| MVP | 30 | 1 | 0 | 31 |
+| MVP | 31 | 0 | 0 | 31 |
 | V1 | 12 | 25 | 17 | 54 |
 | V2 | 0 | 4 | 19 | 23 |
-| **Tout** | 42 | 30 | 36 | 108 |
+| **Tout** | 43 | 29 | 36 | 108 |
 
 ## Édition
 
@@ -109,7 +109,7 @@
 | MVP | Import Guitar Pro 3-5 | ✅ Fait | `packages/alphatab-bridge/src/index.ts` |  |
 | V1 | Import / export GP6-8 | ✅ Fait | `packages/alphatab-bridge/src/index.ts` |  |
 | V1 | MusicXML | 🟡 Partiel | `packages/features/src/io/musicxml.ts` | Import OK (alphaTab) ; export à faire |
-| MVP | MIDI | 🟡 Partiel | `packages/core/src/formats/midi.ts` | Export OK ; import à faire |
+| MVP | MIDI | ✅ Fait | `packages/core/src/formats/midiImport.ts` | Import (pistes, accords sur les cordes, triolets, tempo, signatures) et export |
 | MVP | Impression / PDF | ✅ Fait | `apps/desktop/src/components/ScoreView.tsx` |  |
 | V1 | Export PNG / SVG | ⬜ Squelette | `packages/features/src/io/image.ts` |  |
 | V1 | Tablature ASCII | ✅ Fait | `packages/core/src/formats/ascii.ts` |  |

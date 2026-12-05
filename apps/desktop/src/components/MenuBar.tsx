@@ -129,7 +129,7 @@ export function MenuBar({ right }: { right?: ReactNode }) {
         items={[
           { label: 'Nouveau', run: newSong, action: 'file.new' },
           { label: 'Mes morceaux…', action: 'file.library' },
-          { label: 'Importer un fichier… (Guitar Pro, MusicXML…)', action: 'file.open' },
+          { label: 'Importer un fichier… (Guitar Pro, MIDI, MusicXML…)', action: 'file.open' },
           { label: 'Assembler avec un autre morceau…', run: open('assemble') },
           ...recentItems,
           sep,

@@ -7,6 +7,8 @@ import {
   mergeComments,
   exportMidi,
   importAsciiTab,
+  importMidiReport,
+  isMidiFile,
   NATIVE_EXTENSION,
   serializeSong,
 } from '@guitar-lab/core';
@@ -16,7 +18,8 @@ import { askConfirm, demoState, getEditor, useApp } from './store';
 import { isPreview, isTauri, openFile, safeFileName, saveFile } from './platform';
 import { addVersion, loadFromLibrary, saveToLibrary } from './library';
 
-const ALL_OPENABLE = [NATIVE_EXTENSION, 'json', ...SUPPORTED_IMPORT_EXTENSIONS, 'txt'];
+const MIDI_EXTENSIONS = ['mid', 'midi', 'kar', 'rmi'];
+const ALL_OPENABLE = [NATIVE_EXTENSION, 'json', ...SUPPORTED_IMPORT_EXTENSIONS, ...MIDI_EXTENSIONS, 'txt'];
 
 async function confirmDiscard(): Promise<boolean> {
   return !useApp.getState().dirty || askConfirm('Le morceau en cours a des modifications non enregistrées. Les abandonner ?', 'Abandonner', true);
@@ -34,14 +37,26 @@ export const OPEN_FILTERS = [
   { name: 'Guitar Lab', extensions: [NATIVE_EXTENSION, 'json'] },
   { name: 'Guitar Pro', extensions: ['gp3', 'gp4', 'gp5', 'gpx', 'gp'] },
   { name: 'MusicXML', extensions: ['musicxml', 'xml', 'mxl'] },
+  { name: 'MIDI', extensions: MIDI_EXTENSIONS },
   { name: 'Tablature texte', extensions: ['txt'] },
 ];
 
-/** Lit un morceau depuis un fichier (Guitar Lab, Guitar Pro, MusicXML, tablature texte). */
+/** Remarque sur le dernier import (notes MIDI ignorées ou déplacées), à ajouter au message. */
+export let lastImportNote = '';
+
+/** Lit un morceau depuis un fichier (Guitar Lab, Guitar Pro, MusicXML, MIDI, tablature texte). */
 export function songFromFile(name: string, bytes: Uint8Array) {
   const ext = name.split('.').pop()?.toLowerCase() ?? '';
   let song;
-  if (ext === NATIVE_EXTENSION || ext === 'json') song = deserializeSong(new TextDecoder().decode(bytes));
+  lastImportNote = '';
+  if (MIDI_EXTENSIONS.includes(ext) || isMidiFile(bytes)) {
+    const r = importMidiReport(bytes, { title: name.replace(/\.[^.]+$/, '') });
+    song = r.song;
+    const notes: string[] = [];
+    if (r.dropped) notes.push(`${r.dropped} note${r.dropped > 1 ? 's' : ''} sans corde libre ignorée${r.dropped > 1 ? 's' : ''}`);
+    if (r.transposed) notes.push(`${r.transposed} note${r.transposed > 1 ? 's' : ''} déplacée${r.transposed > 1 ? 's' : ''} d’une octave`);
+    lastImportNote = notes.length ? ` MIDI : ${notes.join(', ')}.` : '';
+  } else if (ext === NATIVE_EXTENSION || ext === 'json') song = deserializeSong(new TextDecoder().decode(bytes));
   else if (ext === 'txt') song = importAsciiTab(new TextDecoder().decode(bytes), { title: name.replace(/\.txt$/i, '') });
   else song = importScoreFile(bytes);
   // Fichier sans titre : on prend son nom (« Riff.gp5 » → « Riff »).
@@ -57,13 +72,7 @@ export function readableError(e: unknown): string {
 
 export async function openAny() {
   if (!(await confirmDiscard())) return;
-  const file = await openFile([
-    { name: 'Partitions', extensions: ALL_OPENABLE },
-    { name: 'Guitar Lab', extensions: [NATIVE_EXTENSION, 'json'] },
-    { name: 'Guitar Pro', extensions: ['gp3', 'gp4', 'gp5', 'gpx', 'gp'] },
-    { name: 'MusicXML', extensions: ['musicxml', 'xml', 'mxl'] },
-    { name: 'Tablature texte', extensions: ['txt'] },
-  ]);
+  const file = await openFile(OPEN_FILTERS);
   if (!file) return;
   const app = useApp.getState();
   const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
@@ -74,7 +83,7 @@ export async function openAny() {
     const libraryId = await saveToLibrary(song, null, file.path ?? file.name);
     void addVersion(libraryId, song, 'import');
     app.loadDocument(createEditorState(song), ext === NATIVE_EXTENSION || ext === 'json' ? file.name : null, libraryId);
-    app.notify(`« ${song.meta.title} » ouvert (${song.tracks.length} piste${song.tracks.length > 1 ? 's' : ''}, ${song.masterBars.length} mesures).`);
+    app.notify(`« ${song.meta.title} » ouvert (${song.tracks.length} piste${song.tracks.length > 1 ? 's' : ''}, ${song.masterBars.length} mesures).${lastImportNote}`);
   } catch (e) {
     const msg = (e as Error).message ?? '';
     // Messages techniques d'alphaTab → explication compréhensible.
