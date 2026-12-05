@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { safeFileName, saveFile, isPreview } from '../app/platform';
 import { getEditor, useApp } from '../app/store';
 import { encodeMp3, encodeWav, renderSong, zipSingle, type AudioFormat } from '../audio/audioExport';
-import { currentReverb } from '../audio/fx';
+import { currentReverb, currentReverbType } from '../audio/fx';
 import { Modal } from './Modal';
 
 const FORMATS: Array<{ id: AudioFormat; label: string; hint: string }> = [
@@ -34,6 +34,7 @@ export function AudioExportDialog() {
       const audio = await renderSong({
         metronome,
         reverb: reverb ? currentReverb() : 0,
+        reverbType: currentReverbType(),
         signal: ctrl.signal,
         onProgress: (ratio, label) => setProgress({ ratio, label }),
       });

@@ -1,7 +1,7 @@
 /** Barre de transport : lecture, boucle, vitesse, métronome, décompte. */
 import { useEffect, useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { barFillInfo, currentBeat, setSongReverb, setSongTempo, tempoAtBars } from '@guitar-lab/core';
+import { barFillInfo, currentBeat, REVERB_TYPES, setSongReverb, setSongTempo, tempoAtBars, type ReverbType } from '@guitar-lab/core';
 import { DEFAULT_REVERB, setReverb } from '../audio/fx';
 import { player } from '../audio/player';
 import { runAction } from '../app/actions';
@@ -36,43 +36,62 @@ function TempoInput({ value }: { value: number }) {
     />
   );
 }
-/** Réverbération : entendue en direct pendant le réglage, enregistrée dans le morceau au relâchement. */
-function ReverbControl({ value }: { value: number }) {
-  const [v, setV] = useState(value);
-  useEffect(() => setV(value), [value]);
-  const commit = () => {
-    if (v !== value) useApp.getState().edit((st) => setSongReverb(st, v));
-  };
-  return (
-    <label className="speed" title="Réverbération (effet de salle) appliquée à toute la lecture">
-      Réverb
-      <input
-        type="range"
-        min={0}
-        max={1}
-        step={0.05}
-        value={v}
-        onChange={(e) => {
-          const n = Number(e.target.value);
-          setV(n);
-          setReverb(n);
-        }}
-        onPointerUp={commit}
-        onKeyUp={commit}
-        onBlur={commit}
-        aria-valuetext={`${Math.round(v * 100)} %`}
-      />
-      <output>{Math.round(v * 100)} %</output>
-    </label>
-  );
-}
-
-
 const fmt = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
+/** Réverbération : type de salle et quantité, entendus en direct, enregistrés dans le morceau. */
+function ReverbControl({ value, type }: { value: number; type: ReverbType }) {
+  const [v, setV] = useState(value);
+  useEffect(() => setV(value), [value]);
+  const commit = () => {
+    if (v !== value) useApp.getState().edit((st) => setSongReverb(st, v));
+  };
+  const info = REVERB_TYPES.find((r) => r.id === type);
+  return (
+    <span className="reverb-control">
+      <select
+        className="reverb-type"
+        value={type}
+        title={`Type de réverbération : ${info?.hint ?? ''}`}
+        aria-label="Type de réverbération"
+        onChange={(e) => {
+          const t = e.target.value as ReverbType;
+          // La grande salle « ballade 80s » se règle d'emblée assez présente.
+          const amount = t === 'ballad' && v < 0.45 ? 0.55 : v;
+          setV(amount);
+          setReverb(amount, t);
+          useApp.getState().edit((st) => setSongReverb(st, amount, t));
+        }}
+      >
+        {REVERB_TYPES.map((r) => (
+          <option key={r.id} value={r.id} title={r.hint}>{r.label}</option>
+        ))}
+      </select>
+      <label className="speed" title="Quantité de réverbération (0 % : aucune)">
+        Réverb
+        <input
+          type="range"
+          min={0}
+          max={1}
+          step={0.05}
+          value={v}
+          onChange={(e) => {
+            const n = Number(e.target.value);
+            setV(n);
+            setReverb(n, type);
+          }}
+          onPointerUp={commit}
+          onKeyUp={commit}
+          onBlur={commit}
+          aria-valuetext={`${Math.round(v * 100)} %`}
+        />
+        <output>{Math.round(v * 100)} %</output>
+      </label>
+    </span>
+  );
+}
 
 /**
  * Temps de lecture : seul composant abonné à la position, qui change plusieurs fois
@@ -141,7 +160,7 @@ export function Transport() {
           />
           <output>{Math.round(p.speed * 100)} %</output>
         </label>
-        <ReverbControl value={s.song.reverb ?? DEFAULT_REVERB} />
+        <ReverbControl value={s.song.reverb ?? DEFAULT_REVERB} type={s.song.reverbType ?? 'hall'} />
         <button type="button" className={`tool${p.metronome ? ' active' : ''}`} title="Métronome" aria-pressed={p.metronome} onClick={() => player.setMetronome(!p.metronome)}>
           𝅘𝅥 ◁
         </button>

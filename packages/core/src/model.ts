@@ -125,6 +125,17 @@ export interface Repeat {
  * D.C., D.S. et leurs variantes « al Fine » / « al Coda », et « To Coda »
  * (saut vers la coda lors du second passage).
  */
+/** Tailles de réverbération proposées. */
+export type ReverbType = 'room' | 'studio' | 'hall' | 'ballad' | 'cathedral';
+
+export const REVERB_TYPES: Array<{ id: ReverbType; label: string; hint: string }> = [
+  { id: 'room', label: 'Pièce', hint: 'Courte (≈ 0,9 s), son proche et sec' },
+  { id: 'studio', label: 'Studio', hint: 'Moyenne (≈ 1,6 s), discrète' },
+  { id: 'hall', label: 'Salle', hint: 'Ample (≈ 2,2 s), réglage d’origine' },
+  { id: 'ballad', label: 'Grande salle — ballade 80s', hint: 'Très ample (≈ 4 s), brillante, avec pré-délai : solos et arpèges type « Don’t Cry »' },
+  { id: 'cathedral', label: 'Cathédrale', hint: 'Immense (≈ 6,5 s), pour les nappes et ambiances' },
+];
+
 export type Direction =
   | 'segno' | 'coda' | 'fine'
   | 'da-capo' | 'da-capo-al-fine' | 'da-capo-al-coda'
@@ -215,6 +226,8 @@ export interface Song {
   tempo: number;
   /** Réverbération générale de la lecture, 0 (aucune) à 1. Absente : valeur par défaut. */
   reverb?: number;
+  /** Type (taille) de réverbération. Absent : « salle ». */
+  reverbType?: ReverbType;
   masterBars: MasterBar[];
   tracks: Track[];
 }

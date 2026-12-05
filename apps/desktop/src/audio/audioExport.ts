@@ -6,7 +6,8 @@
  * 3. le résultat est normalisé puis encodé (WAV 16 bits, ou MP3 192 kb/s).
  */
 import * as alphaTab from '@coderline/alphatab';
-import { buildEffects } from './fx';
+import type { ReverbType } from '@guitar-lab/core';
+import { buildEffects, reverbSeconds } from './fx';
 import { player } from './player';
 
 export type AudioFormat = 'wav' | 'mp3';
@@ -14,6 +15,7 @@ export type AudioFormat = 'wav' | 'mp3';
 export interface RenderOptions {
   metronome: boolean;
   reverb: number;
+  reverbType?: ReverbType;
   onProgress?: (ratio: number, label: string) => void;
   signal?: AbortSignal;
 }
@@ -55,7 +57,8 @@ export async function renderSong(opts: RenderOptions): Promise<RenderedAudio> {
   }
   // Échantillons entrelacés gauche / droite.
   const frames = Math.floor(total / 2);
-  const tail = Math.round(TAIL_SECONDS * SAMPLE_RATE);
+  // Fin du fichier : de quoi laisser l'écho s'éteindre (plus long pour une grande salle).
+  const tail = Math.round(Math.max(TAIL_SECONDS, opts.reverb > 0 ? reverbSeconds(opts.reverbType ?? 'hall') + 0.3 : 0) * SAMPLE_RATE);
   const offline = new OfflineAudioContext(2, frames + tail, SAMPLE_RATE);
   const buf = offline.createBuffer(2, frames, SAMPLE_RATE);
   const l = buf.getChannelData(0);
@@ -71,7 +74,7 @@ export async function renderSong(opts: RenderOptions): Promise<RenderedAudio> {
   opts.onProgress?.(0.82, 'Réverbération…');
   const src = offline.createBufferSource();
   src.buffer = buf;
-  const fx = buildEffects(offline, opts.reverb);
+  const fx = buildEffects(offline, opts.reverb, opts.reverbType);
   src.connect(fx.input);
   fx.out.connect(offline.destination);
   src.start();

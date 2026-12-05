@@ -13,6 +13,7 @@ import {
   type MasterBar,
   type Note,
   type NoteEffects,
+  type ReverbType,
   type Song,
   type Track,
   type Tuplet,
@@ -759,8 +760,9 @@ export function setSongTempo(s: EditorState, tempo: number): EditorState {
 }
 
 /** Réverbération générale de la lecture (0 à 1). */
-export function setSongReverb(s: EditorState, reverb: number): EditorState {
+export function setSongReverb(s: EditorState, reverb: number, type?: ReverbType): EditorState {
   return withSong(s, (song) => {
+    if (type) song.reverbType = type;
     song.reverb = Math.max(0, Math.min(1, Math.round(reverb * 100) / 100));
   });
 }

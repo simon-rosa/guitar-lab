@@ -1,0 +1,37 @@
+// Réverbération : changement de salle pendant la lecture (ballade 80s…), réglage enregistré, pas de NaN.
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
+const page = await browser.newPage({ viewport: { width: 1366, height: 800 } });
+const errors = [];
+page.on('pageerror', (e) => errors.push(String(e)));
+page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text()); });
+const ok = (c, l) => { console.log(c ? '✓' : '✗', l); if (!c) process.exitCode = 1; };
+await page.addInitScript(() => localStorage.setItem('guitar-lab:prefs', JSON.stringify({ welcomeDone: true })));
+await page.goto('http://localhost:1420/');
+await page.evaluate(() => indexedDB.deleteDatabase('guitar-lab'));
+await page.waitForFunction(() => window.__guitarLab?.player?.realisticReady, null, { timeout: 40000 });
+await page.evaluate(() => {
+  const st = window.__guitarLab.store.getState(); const s = st.history.present; const song = structuredClone(s.song);
+  const mb = song.masterBars[0]; song.masterBars = Array.from({ length: 8 }, () => structuredClone(mb)); song.tracks = [song.tracks[0]];
+  let id = 0; song.tracks[0].bars = Array.from({ length: 8 }, () => ({ voices: [{ beats: [0, 1, 2, 3].map((k) => ({ id: 'r' + id++, duration: 4, dots: 0, notes: [{ string: 2, fret: 5 + k, effects: {} }], effects: {} })) }] }));
+  st.loadDocument({ ...s, song, cursor: { track: 0, bar: 0, voice: 0, beat: 0, string: 2 }, anchor: null }, null);
+});
+await page.waitForTimeout(1500);
+const fxUrl = await page.evaluate(() => performance.getEntriesByType('resource').map((e) => e.name).find((n) => n.includes('/src/audio/fx.ts')));
+const level = async () => { let m = 0, nan = false; for (let i = 0; i < 12; i++) { await page.waitForTimeout(60); const v = await page.evaluate(async (u) => (await import(u)).measureOutput().output, fxUrl); if (Number.isNaN(v)) nan = true; else m = Math.max(m, v); } return nan ? 'NaN' : m.toFixed(3); };
+await page.click('.transport .tool.play');
+await page.waitForTimeout(700);
+const before = await level();
+await page.selectOption('.reverb-type', 'ballad');
+await page.waitForTimeout(400);
+const after = await level();
+const song = await page.evaluate(() => { const s = window.__guitarLab.store.getState().history.present.song; return { type: s.reverbType, amount: s.reverb, playing: window.__guitarLab.store.getState().player.playing }; });
+ok(after !== 'NaN' && Number(after) > 0.05, `son pendant le changement de salle : ${before} → ${after}`);
+ok(song.type === 'ballad' && song.amount === 0.55, `réglage enregistré dans le morceau : ${song.type}, ${Math.round(song.amount * 100)} %`);
+ok(song.playing, 'la lecture continue');
+await page.screenshot({ path: '/tmp/revui.png', clip: { x: 0, y: 700, width: 1366, height: 70 } });
+for (const t of ['cathedral', 'room', 'hall']) await page.selectOption('.reverb-type', t);
+await page.waitForTimeout(300);
+ok((await level()) !== 'NaN', 'changements successifs sans valeur invalide');
+ok(errors.length === 0, `aucune erreur ${errors.join(' | ')}`);
+await browser.close();

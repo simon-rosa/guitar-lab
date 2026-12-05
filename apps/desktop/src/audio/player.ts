@@ -290,7 +290,7 @@ class Player {
     const optsKey = JSON.stringify(opts);
     if (song === this.lastSong && optsKey === this.lastOpts) return;
     const songChanged = song !== this.lastSong && !(this.lastSong && onlyMixerChanged(this.lastSong, song));
-    setReverb(song.reverb ?? DEFAULT_REVERB);
+    setReverb(song.reverb ?? DEFAULT_REVERB, song.reverbType ?? 'hall');
     if (!songChanged && optsKey === this.lastOpts) {
       // Seul le mixeur a bougé : pas de re-rendu, mise à jour live.
       this.lastSong = song;

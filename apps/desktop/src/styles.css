@@ -2146,3 +2146,15 @@ legend {
   border-radius: 6px;
   padding: 8px;
 }
+
+.reverb-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reverb-type {
+  max-width: 190px;
+  font-size: 12px;
+  height: 26px;
+}
