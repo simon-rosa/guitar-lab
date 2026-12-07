@@ -11,7 +11,7 @@ const ok = (c, l) => { console.log(c ? '✓' : '✗', l); if (!c) process.exitCo
 await page.addInitScript(() => localStorage.setItem('guitar-lab:prefs', JSON.stringify({ welcomeDone: true })));
 await page.goto('http://localhost:1420/');
 await page.evaluate(() => indexedDB.deleteDatabase('guitar-lab'));
-await page.waitForFunction(() => window.__guitarLab?.player?.realisticReady, null, { timeout: 40000 });
+await page.waitForFunction(() => window.__guitarLab?.player?.soundStatus?.loadedEvents > 0, null, { timeout: 40000 });
 // Riff : accord de Mi (power chord), puis notes.
 const setSong = (patch) => page.evaluate((patch) => {
   const st = window.__guitarLab.store.getState(); const s = st.history.present; const song = structuredClone(s.song);

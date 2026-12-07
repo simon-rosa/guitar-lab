@@ -4,7 +4,7 @@
 
 - **Desktop** : Tauri 2 (Rust), sous Windows, macOS et Linux.
 - **Web** : la même interface tourne dans le navigateur.
-- **Rendu et lecture** : [alphaTab](https://alphatab.net) (MPL-2.0), police Bravura, SoundFont SONiVOX, instruments réalistes GeneralUser GS (S. Christian Collins, licence dans `apps/desktop/public/soundfont/generaluser/`).
+- **Rendu et lecture** : [alphaTab](https://alphatab.net) (MPL-2.0), police Bravura, SoundFont SONiVOX.
 - **Effets maison** : ampli et réverbération par piste, calculés dans le synthétiseur d'alphaTab (voir « Son » plus bas).
 - **Police de l'interface** : Atkinson Hyperlegible Next (SIL OFL, licence dans `apps/desktop/public/font/`).
 
@@ -56,7 +56,7 @@ L'interface reprend les matériaux d'une guitare plutôt que les codes d'un logi
 - Durées dessinées avec la police de gravure Bravura, icônes au trait, raccourcis lisibles (`Ctrl+↑` plutôt que `Ctrl+ArrowUp`).
 - Ergonomie : cibles de 32 px et plus pour les gestes fréquents, contraste WCAG AA vérifié par axe dans les trois thèmes, focus clavier toujours visible, focus sur le premier champ à l'ouverture d'une fenêtre, animations coupées si le système le demande.
 
-### Depuis la v0.3 (version actuelle : 0.6.5)
+### Depuis la v0.3 (version actuelle : 0.6.6)
 
 **Écriture**
 - Sélecteur de cases compact (une barre sous la portée), ouvert au clic, au double-clic ou jamais.
@@ -101,8 +101,7 @@ L'interface reprend les matériaux d'une guitare plutôt que les codes d'un logi
 
 ## Son
 
-- **Instruments réalistes** : guitares, basses et batterie GeneralUser GS chargées à la demande (Outils → Instruments réalistes), sons de base SONiVOX sinon ; un garde-fou revient aux sons de base si la lecture reste muette.
-- **Synthés, claviers et kits de batterie** : type de piste « Synthé » (leads, nappes, polysynth, effets), basses synthé, pianos électriques et orgues ; la batterie choisit son kit dans « Son » (Standard, Room, Power, Électronique, 808/909, Dance, Jazz, Balais). Sons GeneralUser GS chargés seulement si une piste les utilise (environ 4 Mo en tout).
+- **Sons** : banque SONiVOX (Apache-2.0) pour tous les instruments ; un garde-fou signale quand la lecture reste muette. Le type de piste « Synthé », les pianos électriques et les orgues utilisent les programmes General MIDI de cette banque. La batterie n'a qu'un kit (Standard).
 - **Ampli par piste** (panneau Pistes → Ampli) : Clean, Crunch, Lead, Métal, avec bouton Gain. Préampli égalisé, saturation suréchantillonnée ×4, noise gate, tone stack, baffle simulé ; volume égalisé d'un ampli à l'autre. Avec un ampli, partir du son « Électrique clean ».
 - **Réverbération** : salle choisie en bas de l'écran (Pièce, Studio, Salle, Grande salle — ballade 80s, Cathédrale) et quantité générale ; chaque piste règle sa part (panneau Pistes → Réverb). Réseau de 8 lignes à retard avec pré-délai et premières réflexions ; la queue s'éteint en entier à la fin des exports.
 - **Comment c'est fait** : le synthétiseur d'alphaTab mélange toutes les notes dans un seul tampon. `apps/desktop/vite/alphatabPatch.ts` le modifie au build pour rendre chaque piste dans son propre bus (moteur dans `vite/glReverb.js`) ; chaque remplacement vérifie le code d'origine, donc une mise à jour d'alphaTab incompatible fait échouer le build au lieu de couper les effets en silence. Réglages côté application : `apps/desktop/src/audio/synthReverb.ts`.

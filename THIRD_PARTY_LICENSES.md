@@ -9,10 +9,9 @@ Guitar Lab est publié sous **AGPL-3.0-or-later** (voir `LICENSE`). Il embarque 
 | [alphaTab](https://alphatab.net) (`@coderline/alphatab`) | Rendu de la partition, lecture, synthétiseur | MPL-2.0 |
 | Bravura (Steinberg Media Technologies GmbH) | Police de notation musicale (SMuFL) | SIL OFL 1.1 — `apps/desktop/public/font/Bravura-OFL.txt` |
 | Atkinson Hyperlegible Next (Braille Institute) | Police de l'interface | SIL OFL 1.1 — `apps/desktop/public/font/AtkinsonHyperlegibleNext-OFL.txt` |
-| SONiVOX GM (Sonic Network Inc.) | Banque de sons de base | Apache-2.0 — `apps/desktop/public/soundfont/LICENSE` |
-| GeneralUser GS 2.0.3 (S. Christian Collins) | Instruments réalistes et kits de batterie | Licence propre, usage libre y compris commercial — `apps/desktop/public/soundfont/generaluser/LICENSE.txt` |
+| SONiVOX GM (Sonic Network Inc.) | Banque de sons (tous les instruments) | Apache-2.0 — `apps/desktop/public/soundfont/LICENSE` |
 
-À noter pour GeneralUser GS : l'auteur indique que la provenance de certains échantillons ne peut pas être garantie à 100 %. Lisez sa licence avant toute redistribution commerciale.
+À noter : le fichier `sonivox.sf2` est une conversion en SoundFont du synthétiseur SONiVOX EAS d'Android, faite par un tiers (voir `apps/desktop/public/soundfont/README.md`). Le code EAS d'origine est sous Apache-2.0, mais la provenance exacte de cette conversion n'est pas documentée. À revérifier avant toute exploitation commerciale.
 
 ## Bibliothèques JavaScript
 

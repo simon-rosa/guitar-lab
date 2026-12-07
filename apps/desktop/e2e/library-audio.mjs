@@ -12,7 +12,7 @@ await page.goto('http://localhost:1420/');
 await page.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase('guitar-lab'); localStorage.setItem('guitar-lab:prefs', JSON.stringify({ welcomeDone: true })); });
 await page.reload();
 await page.waitForSelector('.at-surface');
-await page.waitForFunction(() => window.__guitarLab?.player?.realisticReady, null, { timeout: 30000 });
+await page.waitForFunction(() => window.__guitarLab?.player?.soundStatus?.loadedEvents > 0, null, { timeout: 30000 });
 const write = async (title, frets) => {
   await page.evaluate((t) => {
     const app = window.__guitarLab.store.getState();

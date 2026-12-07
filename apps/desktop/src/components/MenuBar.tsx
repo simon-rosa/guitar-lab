@@ -12,15 +12,6 @@ import { useShallow } from 'zustand/react/shallow';
 import { getEditor, useApp, type DialogId } from '../app/store';
 import { isPreview, isTauri } from '../app/platform';
 
-/** Vrai si l'utilisateur (ou le contrôle du son) a choisi les sons de base. */
-const basicSounds = () => {
-  try {
-    return localStorage.getItem('guitar-lab:basic-sounds') === '1';
-  } catch {
-    return false;
-  }
-};
-
 interface Item {
   label: string;
   action?: ActionId;
@@ -207,19 +198,6 @@ export function MenuBar({ right }: { right?: ReactNode }) {
               st.setPrefs({ autoRests: !st.autoRests });
               // Activé : on complète tout de suite le morceau ouvert.
               if (!st.autoRests) useApp.getState().edit((x) => completeBars(x));
-            },
-          },
-          {
-            label: 'Instruments réalistes (GeneralUser GS)',
-            checked: !basicSounds(),
-            run: () => {
-              try {
-                if (basicSounds()) localStorage.removeItem('guitar-lab:basic-sounds');
-                else localStorage.setItem('guitar-lab:basic-sounds', '1');
-              } catch {
-                /* stockage indisponible */
-              }
-              st.notify('Rechargez la page pour appliquer le changement de sons.');
             },
           },
           { label: 'Accordeur', run: open('tuner') },

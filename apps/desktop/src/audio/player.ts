@@ -1,8 +1,7 @@
 /**
  * Moteur de rendu et de lecture, adossé à alphaTab.
  * Un seul AlphaTabApi pour toute l'application : il dessine la partition
- * (Song → alphaTex → Score) et joue le MIDI généré : banque SONiVOX pour tous les
- * instruments, remplacée par GeneralUser GS pour le piano, les guitares, basses et batterie.
+ * (Song → alphaTex → Score) et joue le MIDI généré avec la banque SONiVOX.
  */
 import * as alphaTab from '@coderline/alphatab';
 import { AlphaTexError, cursorFromAlphaTabBeat, findAlphaTabBeat, playWrittenLength, stringFromAlphaTabNote, toAlphaTabScore } from '@guitar-lab/alphatab-bridge';
@@ -13,38 +12,6 @@ import { bypassEffects, effectsBypassed, installOutputEffects, outputLevels } fr
 import { DEFAULT_REVERB, reverbConfig, sendReverb } from './synthReverb';
 
 installOutputEffects();
-
-/** Instruments GeneralUser GS chargés par-dessus SONiVOX (guitares, basses, piano, batterie). */
-const REALISTIC_BANKS = ['p000', 'p024', 'p025', 'p026', 'p027', 'p028', 'p029', 'p030', 'p031', 'p032', 'p033', 'p034', 'p035', 'p036', 'p037', 'p038', 'p039', 'drums'];
-
-/**
- * Sons GeneralUser GS chargés seulement si une piste les utilise : synthés, claviers et kits de
- * batterie (808/909, électronique, jazz…). Programme → fichier ; 'kits' pour la batterie.
- */
-const ON_DEMAND_PROGRAMS = [4, 5, 16, 17, 18, 50, 62, 80, 81, 84, 86, 87, 88, 89, 90, 92, 93, 94, 95, 99, 100, 102, 103];
-function onDemandBank(kind: string, program: number): string | null {
-  if (kind === 'drums') return program > 0 ? 'kits' : null;
-  if (program === 38 || program === 39) return null; // déjà dans les banques réalistes (basses)
-  return ON_DEMAND_PROGRAMS.includes(program) ? `p${String(program).padStart(3, '0')}` : null;
-}
-
-/** Mémorise qu'un navigateur ne lit pas les instruments réalistes : on ne les recharge plus. */
-const SAFE_SOUNDS_KEY = 'guitar-lab:basic-sounds';
-function basicSoundsOnly(): boolean {
-  try {
-    return localStorage.getItem(SAFE_SOUNDS_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-/** Banque SoundFont complète et intacte : en-tête RIFF « sfbk » et taille exacte. */
-function isValidBank(b: Uint8Array): boolean {
-  if (b.length < 12) return false;
-  const tag = (o: number) => String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]);
-  const size = b[4] | (b[5] << 8) | (b[6] << 16) | (b[7] << 24);
-  return tag(0) === 'RIFF' && tag(8) === 'sfbk' && size + 8 === b.length;
-}
 
 /** Lit un fichier de sons livré avec l'app (en base64 dans l'aperçu web, qui ne sert pas les banques). */
 async function fetchBank(path: string): Promise<Uint8Array> {
@@ -173,14 +140,10 @@ class Player {
       this.soundStatus.errors.push(`Banque de sons : ${(e as Error)?.message ?? e}`);
       console.error('Banque de sons non chargée', e);
     });
-    // Une fois la banque de base prête, on ajoute les instruments réalistes (une seule fois).
-    let extrasRequested = basicSoundsOnly();
     api.soundFontLoaded.on(() => {
       this.soundStatus.loadedEvents++;
       if (this.soundStatus.loadedEvents === 1) this.soundStatus.base = 'chargée';
-      if (extrasRequested) return;
-      extrasRequested = true;
-      void this.loadRealisticBanks(api);
+      window.dispatchEvent(new CustomEvent('guitarlab:sounds-ready'));
     });
     api.soundFontLoad.on((e) => useApp.getState().setPlayer({ loadingSoundFont: e.total ? e.loaded / e.total : 0 }));
     api.midiLoaded.on(() => {
@@ -262,63 +225,12 @@ class Player {
     }
   }
 
-  /** Vrai quand les guitares, basses et batterie réalistes sont chargées. */
-  realisticReady = false;
-
-  /** Sons à la demande déjà demandés (synthés, claviers, kits de batterie). */
-  private extraBanks = new Set<string>();
-
-  /** Charge les sons à la demande utilisés par le morceau (après les banques réalistes). */
-  private ensureExtraBanks(song: Song) {
-    const api = this.api;
-    if (!this.audio || !api || !this.realisticReady) return;
-    const missing = [...new Set(song.tracks.map((t) => onDemandBank(t.kind, t.program)).filter((b): b is string => !!b))].filter((b) => !this.extraBanks.has(b));
-    if (!missing.length) return;
-    missing.forEach((b) => this.extraBanks.add(b));
-    void Promise.all(missing.map((b) => fetchBank(`soundfont/generaluser/${b}.sf3`).then((bytes) => ({ b, bytes }))))
-      .then((list) => {
-        if (this.api !== api) return;
-        for (const { b, bytes } of list) {
-          if (isValidBank(bytes)) api.loadSoundFont(bytes, true);
-          else console.warn(`Sons ${b} ignorés (fichier incomplet).`);
-        }
-        this.soundStatus.extras = [...this.extraBanks].join(', ');
-      })
-      .catch((e) => {
-        missing.forEach((b) => this.extraBanks.delete(b));
-        console.warn('Sons supplémentaires indisponibles', e);
-      });
-  }
-
   /** État du chargement des sons, pour le diagnostic. */
   soundStatus = {
     base: 'pas encore demandée',
-    realistic: basicSoundsOnly() ? 'désactivés (sons de base choisis)' : 'en attente de la banque de base',
     loadedEvents: 0,
-    extras: 'aucun',
     errors: [] as string[],
   };
-
-  private async loadRealisticBanks(api: Api) {
-    this.soundStatus.realistic = `téléchargement de ${REALISTIC_BANKS.length} fichiers`;
-    try {
-      // Téléchargements en parallèle, ajout dans l'ordre (le dernier chargé l'emporte).
-      const banks = await Promise.all(REALISTIC_BANKS.map((b) => fetchBank(`soundfont/generaluser/${b}.sf3`)));
-      if (this.api !== api) return;
-      // Un fichier tronqué ou altéré en route donnerait un instrument muet : on l'écarte.
-      const valid = banks.filter(isValidBank);
-      if (valid.length !== banks.length) console.warn(`${banks.length - valid.length} banque(s) de sons ignorée(s) (fichier incomplet).`);
-      for (const bytes of valid) api.loadSoundFont(bytes, true);
-      this.soundStatus.realistic = `${valid.length}/${banks.length} chargés${valid.length !== banks.length ? ' (fichiers incomplets écartés)' : ''}`;
-      this.realisticReady = true;
-      if (this.lastSong) this.ensureExtraBanks(this.lastSong);
-      window.dispatchEvent(new CustomEvent('guitarlab:sounds-ready'));
-    } catch (e) {
-      this.soundStatus.realistic = `échec : ${(e as Error).message}`;
-      this.soundStatus.errors.push(`Instruments réalistes : ${(e as Error).message}`);
-      console.warn('Instruments réalistes indisponibles, sons de base utilisés.', e);
-    }
-  }
 
   /**
    * Diagnostic : joue une note isolée (corde 3, frette 7, ronde), avec ou sans bend d'un ton,
@@ -381,7 +293,6 @@ class Player {
     this.lastOpts = optsKey;
     try {
       if (songChanged || !this.score) {
-        this.ensureExtraBanks(song);
         this.score = toAlphaTabScore(song, api.settings);
         // Une mesure plus longue que sa signature est jouée en entier (voir playWrittenLength).
         playWrittenLength(this.score, overfullBars(song));
@@ -478,8 +389,7 @@ class Player {
 
   /**
    * Pendant la lecture, on vérifie qu'un temps joué avec des notes produit bien du son.
-   * Sinon : effets retirés si ce sont eux qui bloquent, puis retour aux sons de base
-   * si ce sont les instruments réalistes. Une fois le son constaté, on arrête de surveiller.
+   * Sinon : effets retirés si ce sont eux qui bloquent, sinon message d'erreur. Une fois le son constaté, on arrête de surveiller.
    */
   private soundHealthy = false;
   private watchdog: number | null = null;
@@ -527,38 +437,9 @@ class Player {
       notify('Le son était bloqué par la réverbération : elle est désactivée pour cette séance.', 'error');
       return;
     }
-    if (this.realisticReady) {
-      this.fallbackToBasicSounds();
-      return;
-    }
     this.stopWatchdog();
     this.soundHealthy = true;
     notify('Aucun son ne sort : vérifie le volume de l’ordinateur et la sortie audio du navigateur, puis recharge la page.', 'error');
-  }
-
-  /** Recharge la seule banque SONiVOX et reprend la lecture. */
-  private async fallbackToBasicSounds() {
-    const api = this.api;
-    if (!api) return;
-    this.realisticReady = false;
-    try {
-      localStorage.setItem(SAFE_SOUNDS_KEY, '1');
-    } catch {
-      /* stockage indisponible */
-    }
-    useApp.getState().notify('Les instruments réalistes ne sonnent pas dans ce navigateur : retour aux sons de base.', 'error');
-    try {
-      const tick = api.tickPosition;
-      const resume = () => {
-        api.soundFontLoaded.off(resume);
-        api.tickPosition = tick;
-        api.play();
-      };
-      api.soundFontLoaded.on(resume);
-      api.loadSoundFont(await fetchBank('soundfont/sonivox.sf2'), false);
-    } catch (e) {
-      useApp.getState().notify(`Sons indisponibles : ${(e as Error).message}`, 'error');
-    }
   }
 
   whenRendered(cb: () => void) {
@@ -577,8 +458,8 @@ class Player {
       pi.balance = Math.round((t.pan + 1) * 8);
       pi.isMute = t.mute;
       pi.isSolo = t.solo;
-      // Batterie : le programme choisit le kit (808/909, jazz…), voir DRUM_KITS.
-      pi.program = t.program;
+      // Un seul kit de batterie (standard) : la banque SONiVOX n'en a pas d'autre.
+      pi.program = t.kind === 'drums' ? 0 : t.program;
     });
   }
 

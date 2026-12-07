@@ -99,7 +99,7 @@ export function HelpDialog() {
         </section>
         <section>
           <h3>Techniques et sons</h3>
-          <p>{"Les menus « Bend » et « Slide » règlent la hauteur et la direction ; « Plus… » ajoute D.C., D.S. et Coda. Dans le panneau Pistes, « Son » choisit clean, crunch ou distorsion (guitare), le kit de batterie (808/909, électronique, jazz…) ou le synthé (leads, nappes, basses) ; « Réverb » règle la part de réverbération de la piste ; « Ampli » simule un ampli (Clean, Crunch, Lead, Métal) dont « Gain » règle la saturation : avec un ampli, partez du son « Électrique clean »."}</p>
+          <p>{"Les menus « Bend » et « Slide » règlent la hauteur et la direction ; « Plus… » ajoute D.C., D.S. et Coda. Dans le panneau Pistes, « Son » choisit clean, crunch ou distorsion (guitare), ou le synthé (leads, nappes, basses) ; « Réverb » règle la part de réverbération de la piste ; « Ampli » simule un ampli (Clean, Crunch, Lead, Métal) dont « Gain » règle la saturation : avec un ampli, partez du son « Électrique clean »."}</p>
         </section>
         <section>
           <h3>Écran partagé</h3>

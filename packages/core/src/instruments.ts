@@ -43,7 +43,6 @@ export const INSTRUMENT_PRESETS: InstrumentPreset[] = [
   { id: 'bass-5', name: 'Basse 5 cordes', kind: 'bass', program: 33, tuningId: 'bass-5' },
   { id: 'bass-slap', name: 'Basse slap', kind: 'bass', program: 36, tuningId: 'bass-4' },
   { id: 'drums', name: 'Batterie', kind: 'drums', program: 0, tuningId: 'standard' },
-  { id: 'drums-808', name: 'Batterie électronique (808/909)', kind: 'drums', program: 25, tuningId: 'standard' },
   { id: 'synth-lead', name: 'Synthé lead', kind: 'synth', program: 81, tuningId: 'standard' },
   { id: 'synth-pad', name: 'Synthé nappe (pad)', kind: 'synth', program: 89, tuningId: 'standard' },
   { id: 'synth-bass', name: 'Basse synthé', kind: 'bass', program: 38, tuningId: 'bass-4' },
@@ -131,17 +130,8 @@ export const KEYS_TONES: InstrumentTone[] = [
   { program: 18, name: 'Orgue rock', hint: 'Orgue saturé' },
 ];
 
-/** Kits de batterie (programme du canal 10, banque 128 de GeneralUser GS). */
-export const DRUM_KITS: InstrumentTone[] = [
-  { program: 0, name: 'Standard', hint: 'Batterie acoustique' },
-  { program: 8, name: 'Room', hint: 'Acoustique, plus de pièce' },
-  { program: 16, name: 'Power', hint: 'Rock, grosse caisse et caisse claire puissantes' },
-  { program: 24, name: 'Électronique', hint: 'Batterie électronique années 80' },
-  { program: 25, name: '808 / 909', hint: 'Boîtes à rythmes TR-808 et TR-909 (techno, hip-hop)' },
-  { program: 26, name: 'Dance', hint: 'Électronique, dance' },
-  { program: 32, name: 'Jazz', hint: 'Acoustique légère' },
-  { program: 40, name: 'Balais', hint: 'Caisse claire aux balais (jazz)' },
-];
+/** Un seul kit de batterie : la banque SONiVOX n'en propose pas d'autre. */
+export const DRUM_KITS: InstrumentTone[] = [{ program: 0, name: 'Standard', hint: 'Batterie acoustique' }];
 
 export function tonesFor(kind: InstrumentKind): InstrumentTone[] {
   switch (kind) {

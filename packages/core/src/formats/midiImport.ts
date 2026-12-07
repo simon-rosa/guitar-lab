@@ -472,7 +472,6 @@ export function importMidiReport(bytes: Uint8Array, opts: { title?: string } = {
     const channel = raw[0].channel;
     const isDrums = channel === 9;
     const progEvents = midi.programs[channel];
-    // Batterie : le programme du canal 10 choisit le kit (808, jazz…).
     const program = ([...progEvents].reverse().find((p) => p.tick <= raw[0].tick) ?? progEvents[0])?.value ?? 0;
     const minPitch = Math.min(...raw.map((n) => n.pitch));
     const maxPitch = Math.max(...raw.map((n) => n.pitch));

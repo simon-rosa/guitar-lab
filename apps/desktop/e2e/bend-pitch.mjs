@@ -9,7 +9,7 @@ page.on('pageerror', (e) => errors.push(String(e)));
 await page.goto('http://localhost:1420/');
 await page.evaluate(() => { localStorage.clear(); localStorage.setItem('guitar-lab:prefs', JSON.stringify({ welcomeDone: true })); });
 await page.reload();
-await page.waitForFunction(() => window.__guitarLab?.player?.realisticReady, null, { timeout: 40000 });
+await page.waitForFunction(() => window.__guitarLab?.player?.soundStatus?.loadedEvents > 0, null, { timeout: 40000 });
 const PROGRAM = Number(process.argv[2] ?? 27);
 for (const [name, bend] of [['none', null], ['bend2', { type: 'bend', semitones: 2 }], ['bend4', { type: 'bend', semitones: 4 }], ['prebendrel', { type: 'pre-bend-release', semitones: 2 }], ['bendrel', { type: 'bend-release', semitones: 2 }]]) {
   await page.evaluate(([bend, program]) => {

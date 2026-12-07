@@ -9,7 +9,7 @@ await page.addInitScript((mode) => {
   if (mode === 'deadsynth') { const og = BaseAudioContext.prototype.createGain; let first = true; BaseAudioContext.prototype.createGain = function () { const g = og.call(this); if (first) { first = false; g.gain.value = 0; } return g; }; }
 }, mode);
 await page.goto('http://localhost:1420/');
-await page.waitForFunction(() => window.__guitarLab?.player?.realisticReady, null, { timeout: 40000 });
+await page.waitForFunction(() => window.__guitarLab?.player?.soundStatus?.loadedEvents > 0, null, { timeout: 40000 });
 await page.evaluate(() => { const st = window.__guitarLab.store.getState(); st.edit((s) => { const song = structuredClone(s.song); song.tracks = [song.tracks[0]]; song.tracks[0].program = 29; song.tracks[0].bars[0].voices[0].beats = [5, 7, 8, 7].map((f, i) => ({ id: 'z' + i, duration: 4, dots: 0, notes: [{ string: 3, fret: f, effects: {} }], effects: {} })); return { ...s, song }; }); });
 await page.waitForTimeout(2500);
 await page.mouse.click(5, 5);

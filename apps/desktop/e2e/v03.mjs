@@ -29,7 +29,7 @@ await page.evaluate(() => { localStorage.clear(); localStorage.setItem('guitar-l
 await page.reload();
 await page.waitForSelector('.at-surface');
 await page.waitForFunction(() => /\d:\d\d \/ /.test(document.querySelector('.time')?.textContent ?? ''), null, { timeout: 30000 });
-await page.waitForFunction(() => window.__guitarLab?.player?.realisticReady, null, { timeout: 30000 });
+await page.waitForFunction(() => window.__guitarLab?.player?.soundStatus?.loadedEvents > 0, null, { timeout: 30000 });
 ok(true, 'instruments réalistes chargés');
 const state = () => page.evaluate(() => {
   const st = window.__guitarLab.store.getState().history.present;

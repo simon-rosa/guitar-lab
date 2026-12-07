@@ -97,7 +97,7 @@ export const FEATURES: Feature[] = [
   f(AU, 'MVP', 'done', 'mixer', 'Mixeur volume / pan / solo / mute', 'apps/desktop/src/components/TrackPanel.tsx'),
   f(AU, 'MVP', 'done', 'metronome', 'Métronome et décompte', 'apps/desktop/src/components/Transport.tsx'),
   f(AU, 'V1', 'partial', 'technique-playback', 'Rendu audio des techniques', 'apps/desktop/src/audio/player.ts', 'Assuré par le synthé alphaTab'),
-  f(AU, 'V1', 'partial', 'realistic-sounds', 'Banque de sons échantillonnés', 'apps/desktop/src/audio/player.ts', 'GeneralUser GS pour guitares, basses, piano et batterie ; banques haut de gamme à faire'),
+  f(AU, 'V1', 'partial', 'realistic-sounds', 'Banque de sons échantillonnés', 'apps/desktop/src/audio/player.ts', 'banque SONiVOX seule (aucune banque tierce dont la provenance est incertaine) ; banques haut de gamme à faire'),
   f(AU, 'V1', 'partial', 'amp-sim', 'Amplis et effets', 'apps/desktop/vite/glReverb.js', 'Ampli par piste (Clean, Crunch, Lead, Métal + gain), réverbération par piste (5 salles) ; pédales et égaliseur réglable à faire'),
   f(AU, 'V1', 'skeleton', 'humanize', 'Humanisation', 'packages/features/src/audio/humanize.ts'),
   f(AU, 'V1', 'skeleton', 'low-latency', 'Audio basse latence ASIO / CoreAudio', 'apps/desktop/src-tauri/src/audio/mod.rs'),

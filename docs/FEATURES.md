@@ -70,7 +70,7 @@
 | MVP | Mixeur volume / pan / solo / mute | ✅ Fait | `apps/desktop/src/components/TrackPanel.tsx` |  |
 | MVP | Métronome et décompte | ✅ Fait | `apps/desktop/src/components/Transport.tsx` |  |
 | V1 | Rendu audio des techniques | 🟡 Partiel | `apps/desktop/src/audio/player.ts` | Assuré par le synthé alphaTab |
-| V1 | Banque de sons échantillonnés | 🟡 Partiel | `apps/desktop/src/audio/player.ts` | GeneralUser GS pour guitares, basses, piano et batterie ; banques haut de gamme à faire |
+| V1 | Banque de sons échantillonnés | 🟡 Partiel | `apps/desktop/src/audio/player.ts` | banque SONiVOX seule (aucune banque tierce dont la provenance est incertaine) ; banques haut de gamme à faire |
 | V1 | Amplis et effets | 🟡 Partiel | `apps/desktop/vite/glReverb.js` | Ampli par piste (Clean, Crunch, Lead, Métal + gain), réverbération par piste (5 salles) ; pédales et égaliseur réglable à faire |
 | V1 | Humanisation | ⬜ Squelette | `packages/features/src/audio/humanize.ts` |  |
 | V1 | Audio basse latence ASIO / CoreAudio | ⬜ Squelette | `apps/desktop/src-tauri/src/audio/mod.rs` |  |

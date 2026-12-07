@@ -9,7 +9,7 @@ const ok = (c, l) => { console.log(c ? '✓' : '✗', l); if (!c) process.exitCo
 await page.addInitScript(() => localStorage.setItem('guitar-lab:prefs', JSON.stringify({ welcomeDone: true })));
 await page.goto('http://localhost:1420/');
 await page.evaluate(() => indexedDB.deleteDatabase('guitar-lab'));
-await page.waitForFunction(() => window.__guitarLab?.player?.realisticReady, null, { timeout: 40000 });
+await page.waitForFunction(() => window.__guitarLab?.player?.soundStatus?.loadedEvents > 0, null, { timeout: 40000 });
 // Deux pistes, 4 mesures : A joue une noire en mesure 1, B une noire en mesure 3, silence ailleurs.
 const load = (opts) => page.evaluate((o) => {
   const st = window.__guitarLab.store.getState(); const s = st.history.present; const song = structuredClone(s.song);
@@ -74,6 +74,7 @@ const tailLive = async (revB) => {
   await page.waitForTimeout(300);
   return { note, tail };
 };
+await tailLive(0); // échauffement : la première lecture démarre plus tard
 const dryLive = await tailLive(0), wetLive = await tailLive(1);
 ok(wetLive.tail > dryLive.tail * 5 && wetLive.note > 0.02, `lecture : queue de B ${wetLive.tail.toFixed(3)} avec réverbe contre ${dryLive.tail.toFixed(3)} sans`);
 
