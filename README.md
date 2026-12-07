@@ -56,7 +56,7 @@ L'interface reprend les matériaux d'une guitare plutôt que les codes d'un logi
 - Durées dessinées avec la police de gravure Bravura, icônes au trait, raccourcis lisibles (`Ctrl+↑` plutôt que `Ctrl+ArrowUp`).
 - Ergonomie : cibles de 32 px et plus pour les gestes fréquents, contraste WCAG AA vérifié par axe dans les trois thèmes, focus clavier toujours visible, focus sur le premier champ à l'ouverture d'une fenêtre, animations coupées si le système le demande.
 
-### Depuis la v0.3 (version actuelle : 0.6.3)
+### Depuis la v0.3 (version actuelle : 0.6.4)
 
 **Écriture**
 - Sélecteur de cases compact (une barre sous la portée), ouvert au clic, au double-clic ou jamais.

@@ -1,0 +1,15 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+await page.addInitScript(() => localStorage.setItem('guitar-lab:prefs', JSON.stringify({ welcomeDone: true })));
+await page.goto('http://localhost:1420/');
+await page.waitForFunction(() => window.__guitarLab?.store, null, { timeout: 40000 });
+const chooser = page.waitForEvent('filechooser');
+await page.click('.menu-btn:has-text("Fichier")'); await page.click('.menu-list button:has-text("Importer un fichier")');
+await (await chooser).setFiles('/home/claude/Lacrimae_et_Furor.glab');
+await page.waitForTimeout(3500);
+await page.click('.menu-btn:has-text("Édition")'); await page.waitForTimeout(300);
+const r = await page.evaluate(() => { const l = document.querySelector('.menu-list').getBoundingClientRect(); const pts=[[l.x+120,l.y+60],[l.x+200,l.y+200],[l.x+250,l.y+l.height-40]]; return pts.map(([x,y]) => document.elementFromPoint(x,y)?.closest('.menu-list') ? 'menu':'AUTRE'); });
+console.log(r);
+await page.screenshot({ path: '/tmp/shots/menuover.png', clip: { x: 150, y: 30, width: 420, height: 540 } });
+await browser.close();

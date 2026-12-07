@@ -331,7 +331,7 @@ kbd {
 
 .menubar {
   position: relative;
-  z-index: 20;
+  z-index: 2500; /* au-dessus des calques de la partition (curseur, mesures signalées) */
   display: flex;
   align-items: center;
   gap: 2px;
