@@ -78,6 +78,8 @@ const dryLive = await tailLive(0), wetLive = await tailLive(1);
 ok(wetLive.tail > dryLive.tail * 5 && wetLive.note > 0.02, `lecture : queue de B ${wetLive.tail.toFixed(3)} avec réverbe contre ${dryLive.tail.toFixed(3)} sans`);
 
 // 4) Curseur Réverb dans le panneau Pistes : change la piste et l'enregistre.
+// Les réglages détaillés ne sont dépliés que pour la piste active : on sélectionne B.
+await page.locator('.track-name').nth(1).click();
 await page.locator('[aria-label="Réverbération de B"]').fill('0.3');
 const saved = await page.evaluate(() => window.__guitarLab.store.getState().history.present.song.tracks[1].reverb);
 ok(saved === 0.3, `curseur de piste : réglage enregistré (${saved})`);

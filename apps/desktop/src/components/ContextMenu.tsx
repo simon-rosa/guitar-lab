@@ -7,6 +7,7 @@ import { currentBeat, currentNote, DEFAULT_KEYMAP, type ActionId } from '@guitar
 import { runAction } from '../app/actions';
 import { useApp, useEditor } from '../app/store';
 import { NEW_COMMENT_EVENT } from './CommentsPanel';
+import { keyLabel } from './keys';
 
 interface Item {
   label: string;
@@ -103,7 +104,7 @@ export function ContextMenu({ x, y, onClose }: { x: number; y: number; onClose: 
                 }}
               >
                 <span>{it.label}</span>
-                {key && <kbd>{key}</kbd>}
+                {key && <kbd>{keyLabel(key)}</kbd>}
               </button>
             );
           })}

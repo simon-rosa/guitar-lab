@@ -68,6 +68,8 @@ export interface RenderOptions {
   zoom: number;
   layout: 'page' | 'horizontal';
   dark: boolean;
+  /** Thème affiché : la partition prend l'encre du thème (palissandre, porcelaine, scène). */
+  theme?: 'dark' | 'light' | 'stage';
   /** Portées affichées pour les instruments à cordes. */
   notation: 'tab' | 'both' | 'score';
 }
@@ -101,6 +103,13 @@ function onlyMixerChanged(a: Song, b: Song): boolean {
     return (Object.keys(ta) as Array<keyof typeof ta>).every((k) => MIXER_KEYS.has(k) || ta[k] === tb[k]);
   });
 }
+
+/** Encre de la partition selon le thème (mêmes valeurs que --score-ink / --score-soft dans styles.css). */
+const SCORE_INK = {
+  dark: { ink: '#efe6df', soft: '#94848a' },
+  light: { ink: '#172021', soft: '#66726e' },
+  stage: { ink: '#ffffff', soft: '#bdbdbd' },
+} as const;
 
 class Player {
   api: Api | null = null;
@@ -410,8 +419,9 @@ class Player {
     api.settings.display.scale = opts.zoom;
     api.settings.display.layoutMode = opts.layout === 'page' ? alphaTab.LayoutMode.Page : alphaTab.LayoutMode.Horizontal;
     const res = api.settings.display.resources;
-    const ink = alphaTab.model.Color.fromJson(opts.dark ? '#e8e6e1' : '#1d1f24')!;
-    const soft = alphaTab.model.Color.fromJson(opts.dark ? '#8a8f98' : '#6b7079')!;
+    const palette = SCORE_INK[opts.theme ?? (opts.dark ? 'dark' : 'light')];
+    const ink = alphaTab.model.Color.fromJson(palette.ink)!;
+    const soft = alphaTab.model.Color.fromJson(palette.soft)!;
     res.mainGlyphColor = ink;
     res.secondaryGlyphColor = soft;
     res.scoreInfoColor = ink;

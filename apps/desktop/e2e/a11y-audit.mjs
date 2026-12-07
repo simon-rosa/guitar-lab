@@ -1,0 +1,24 @@
+import { chromium } from 'playwright';
+import { readFileSync } from 'node:fs';
+const axe = readFileSync('node_modules/axe-core/axe.min.js', 'utf8');
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+await page.addInitScript(() => localStorage.setItem('guitar-lab:prefs', JSON.stringify({ welcomeDone: true })));
+await page.goto('http://localhost:1420/');
+await page.waitForSelector('.at-surface');
+await page.waitForTimeout(2000);
+const run = async (label) => {
+  await page.addScriptTag({ content: axe });
+  const r = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] })).violations.map((v) => ({ id: v.id, impact: v.impact, n: v.nodes.length, help: v.help, ex: v.nodes.slice(0, 2).map((x) => x.target.join(' ')) })));
+  console.log(`== ${label} : ${r.length} règle(s) non respectée(s)`);
+  for (const v of r) console.log(`  [${v.impact}] ${v.id} ×${v.n} — ${v.help} — ex. ${v.ex.join(' | ')}`);
+};
+await run('écran principal (sombre)');
+await page.evaluate(() => window.__guitarLab.store.getState().setPrefs({ theme: 'light' }));
+await page.waitForTimeout(1500);
+await run('écran principal (clair)');
+await page.evaluate(() => window.__guitarLab.store.getState().setPrefs({ theme: 'dark' }));
+await page.evaluate(() => window.__guitarLab.store.getState().openDialog('bar'));
+await page.waitForTimeout(500);
+await run('dialogue Propriétés de la mesure');
+await browser.close();

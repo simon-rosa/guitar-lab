@@ -1,11 +1,15 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useApp } from '../app/store';
+import { Icon } from './Icon';
 
 export function Modal({ title, children, footer, wide }: { title: string; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
   const close = () => useApp.getState().openDialog(null);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const first = ref.current?.querySelector<HTMLElement>('input, select, button, textarea');
+    // Le focus va au premier champ du contenu (on peut taper tout de suite), sinon au bouton Fermer.
+    const first =
+      ref.current?.querySelector<HTMLElement>('.modal-body input:not([type=hidden]), .modal-body select, .modal-body textarea') ??
+      ref.current?.querySelector<HTMLElement>('.modal-close');
     first?.focus();
   }, []);
   return (
@@ -13,7 +17,9 @@ export function Modal({ title, children, footer, wide }: { title: string; childr
       <div className={`modal${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
         <header>
           <h2>{title}</h2>
-          <button type="button" className="ghost" aria-label="Fermer" onClick={close}>✕</button>
+          <button type="button" className="modal-close" aria-label="Fermer" title="Fermer (Échap)" onClick={close}>
+            <Icon name="close" size={16} />
+          </button>
         </header>
         <div className="modal-body">{children}</div>
         {footer && <footer>{footer}</footer>}

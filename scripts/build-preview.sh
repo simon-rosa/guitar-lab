@@ -8,6 +8,7 @@ OUT=preview-dist
 rm -rf "$OUT" && mkdir -p "$OUT/font" "$OUT/soundfont/generaluser"
 cp -r dist/index.html dist/icon.svg dist/assets "$OUT/"
 cp dist/font/Bravura.woff2 dist/font/Bravura.woff dist/font/Bravura-OFL.txt "$OUT/font/"
+cp dist/font/AtkinsonHyperlegibleNext.woff2 dist/font/AtkinsonHyperlegibleNext-Italic.woff2 dist/font/AtkinsonHyperlegibleNext-OFL.txt "$OUT/font/"
 base64 -w 0 dist/soundfont/sonivox.sf2 > "$OUT/soundfont/sonivox.sf2.b64.txt"
 cp dist/soundfont/LICENSE "$OUT/soundfont/LICENSE.txt"
 for f in dist/soundfont/generaluser/*.sf3; do

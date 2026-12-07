@@ -133,7 +133,7 @@ export function FretPicker({ left, top, maxWidth }: { left: number; top: number;
             aria-label={d.label}
             onClick={() => edit((st) => setDuration(st, d.d as Duration))}
           >
-            <span className="glyph">{d.glyph}</span>
+            <span className="glyph smufl">{d.smufl}</span>
           </button>
         ))}
         <button type="button" className={`dur${beat?.dots ? ' on' : ''}`} title="Pointée" aria-label="Pointée" onClick={() => edit(toggleDot)}>

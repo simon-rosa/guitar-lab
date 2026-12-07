@@ -84,7 +84,7 @@ export function ScoreView({ scrollRef, pane = 0 }: { scrollRef: React.RefObject<
   const tracksKey = tracks.join(',');
   useEffect(() => {
     const id = requestAnimationFrame(() =>
-      engine.render(editor.song, { tracks: tracksKey.split(',').map(Number), zoom, layout, dark: theme !== 'light', notation }),
+      engine.render(editor.song, { tracks: tracksKey.split(',').map(Number), zoom, layout, dark: theme !== 'light', theme, notation }),
     );
     return () => cancelAnimationFrame(id);
   }, [editor.song, tracksKey, zoom, layout, theme, notation, engine]);

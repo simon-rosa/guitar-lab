@@ -3,10 +3,10 @@ import { useApp } from '../app/store';
 import { Modal } from './Modal';
 
 const STEPS: Array<{ title: string; text: string }> = [
-  { title: 'Cliquez sur une corde', text: 'Dans la tablature, cliquez sur la ligne de la corde, à l’endroit du temps voulu. Un cadre orange montre où la note va s’écrire.' },
+  { title: 'Cliquez sur une corde', text: 'Dans la tablature, cliquez sur la ligne de la corde, à l’endroit du temps voulu. Un cadre de couleur nacre montre où la note va s’écrire.' },
   { title: 'Choisissez la frette', text: 'Le sélecteur qui s’ouvre propose les frettes 0 à 24 avec le nom de la note. Le curseur passe ensuite au temps suivant.' },
   { title: 'Réglez la durée', text: 'Noire, croche, blanche… : choisissez la durée dans la barre « Durée » ou dans le sélecteur, avant ou après avoir posé la note.' },
-  { title: 'Écoutez', text: 'Appuyez sur Espace ou sur ▶. Réglez le tempo (♩ = BPM) et la vitesse de lecture en bas de l’écran.' },
+  { title: 'Écoutez', text: 'Appuyez sur Espace ou sur le bouton Lecture (le rond doré). Réglez le tempo (♩ = BPM) et la vitesse de lecture en bas de l’écran.' },
 ];
 
 const KEYS: Array<[string, string]> = [
@@ -75,33 +75,48 @@ export function HelpDialog() {
           ))}
         </tbody>
       </table>
-      <p className="hint">
-        Chaque mesure est complétée automatiquement par des silences (menu Outils pour désactiver) : on peut écouter un morceau inachevé, et une note écrite sur un silence prend sa place. Une mesure encadrée en rouge a une durée totale qui ne correspond pas à sa signature : l’étiquette indique le compte, par exemple « 3½ / 4 temps » (il manque ½ temps) ou « 5 / 4 temps » (1 temps en trop). Ajoutez, retirez ou changez la durée de notes jusqu’à ce que le rouge disparaisse.
-        <br />
-        Écran partagé (Affichage → « Écran partagé », Ctrl+\ ou Ctrl+Maj+D) : deux pistes côte à côte, chacune modifiable ; le menu en haut de chaque volet choisit sa piste, 🔗 les fait défiler ensemble ou séparément, ✕ ferme. Le son vient du volet gauche ; à droite, la mesure jouée est surlignée.
-        <br />
-        Ajouter une mesure : le + au début d’une mesure propose « Après » ou « Avant » cette mesure (pour en ajouter une avant la première), chacun « Dans toutes les pistes » (tout le morceau se décale) ou « Dans cette piste seulement » (les autres pistes ne bougent pas). Aussi au clic droit. Le − propose les mêmes choix pour supprimer : « Dans toutes les pistes » (tout le morceau recule) ou « Dans cette piste seulement » (seule cette piste recule, une mesure vide la complète à la fin).
-        <br />
-        Déplacer des mesures : attrapez la poignée ⠿ en haut à droite d’une mesure et déposez-la ailleurs (avec une sélection, tout le bloc suit).
-        Pendant la lecture, un clic sur une note y fait sauter la musique sans l’arrêter.
-        Lecture : ▶ part de la note sélectionnée si vous en avez choisi une depuis l’arrêt, sinon il reprend où la lecture s’était arrêtée.
-        <br />
-        Sélection : glissez la souris sur la tablature (ou Maj+clic) pour sélectionner plusieurs temps ou mesures, puis copiez, dupliquez ou bouclez.
-        Les menus « Bend ▾ » et « Slide ▾ » règlent la hauteur et la direction ; « Son » dans le panneau Pistes choisit clean, crunch ou distorsion (guitare), le kit de la batterie (808/909, électronique, jazz…) ou le synthé (leads, nappes, basses synthé) — « + Piste » propose aussi « Synthé lead », « Synthé nappe », « Basse synthé » et « Batterie électronique » ; en bas, le menu de réverbération choisit la salle (de « Pièce » à « Grande salle — ballade 80s » et « Cathédrale ») et le curseur « Réverb » sa quantité ; dans le panneau Pistes, le curseur « Réverb » de chaque piste règle sa part (0 % : son sec, 100 % : toute la réverbération) ; « Ampli » fait passer la piste dans un ampli simulé (Clean, Crunch, Lead, Métal) dont « Gain » règle la saturation — avec un ampli, partez du son « Électrique clean » ; « Plus… » ajoute D.C., D.S. et Coda.
-        <br />
-        Transcrire : Outils → « Transcrire un enregistrement » écrit la tablature d’une mélodie jouée au micro (avec décompte) ou d’un fichier audio, une note à la fois.
-        Travailler à plusieurs : clic droit → « Commenter la mesure » (panneau Commentaires, avec réponses) ; Fichier → « Partager » envoie le fichier avec ses commentaires
-        et récupère ceux d’une copie reçue ; Fichier → « Historique des versions » permet de revenir à un état précédent.
-        <br />
-        Assembler : Fichier → « Assembler avec un autre morceau » met un morceau à la suite (avant ou après) ou en même temps que celui-ci,
-        ou bloc par bloc (garder, retirer, réordonner, superposer) ; ses pistes vont à part ou dans les vôtres.
-        Le sélecteur de cases s’ouvre au clic, au double-clic ou jamais (réglage dans la barre ou le menu Outils).
-        <br />
-        Importer : Fichier → « Ouvrir » lit les fichiers Guitar Pro (.gp, .gp5…), MusicXML, tablature texte et MIDI (.mid) ; un MIDI devient une tablature
-        (une piste par instrument, accords placés sur les cordes, triolets reconnus, notes jouées en direct calées sur la grille) ; les claviers et vents s’affichent en partition seule.
-        <br />
-        Astuce : le manche en bas de l’écran sert aussi à saisir, un clic sur une case écrit la note. Le bouton « Tablature / Tab + partition / Partition » change les portées affichées.
-      </p>
+      <div className="help-topics">
+        <section>
+          <h3>Couleurs</h3>
+          <p>{"La nacre (vert d’eau) montre ce que vous éditez : curseur, sélection, outil actif. Le laiton (doré) montre ce qui joue : bouton Lecture, tête de lecture, notes jouées, boucle et métronome actifs. Chaque piste affiche ses cordes en filets ; cliquez sur une piste pour déplier ses réglages (son, ampli, réverbération)."}</p>
+        </section>
+        <section>
+          <h3>Mesures incomplètes</h3>
+          <p>{"Chaque mesure est complétée automatiquement par des silences (menu Outils pour désactiver) : on peut écouter un morceau inachevé, et une note écrite sur un silence prend sa place. Une mesure encadrée en rouge n’a pas la bonne durée : l’étiquette indique le compte, par exemple « 3½ / 4 temps » (il manque ½ temps) ou « 5 / 4 temps » (1 temps en trop). Ajoutez, retirez ou changez des durées jusqu’à ce que le rouge disparaisse."}</p>
+        </section>
+        <section>
+          <h3>Lecture</h3>
+          <p>{"Le bouton Lecture part de la note sélectionnée si vous en avez choisi une depuis l’arrêt, sinon il reprend où la lecture s’était arrêtée. Pendant la lecture, un clic sur une note y fait sauter la musique sans l’arrêter. En bas, le menu de réverbération choisit la salle (de « Pièce » à « Cathédrale ») et le curseur « Réverb » sa quantité."}</p>
+        </section>
+        <section>
+          <h3>Ajouter ou supprimer une mesure</h3>
+          <p>{"Le + au début d’une mesure propose « Après » ou « Avant » cette mesure (pour en ajouter une avant la première), chacun « Dans toutes les pistes » (tout le morceau se décale) ou « Dans cette piste seulement » (les autres pistes ne bougent pas). Le − propose les mêmes choix pour supprimer. Aussi au clic droit ; Ctrl+Z annule."}</p>
+        </section>
+        <section>
+          <h3>Sélectionner et déplacer</h3>
+          <p>{"Glissez la souris sur la tablature (ou Maj+clic) pour sélectionner plusieurs temps ou mesures, puis copiez, dupliquez ou bouclez. Pour déplacer des mesures, attrapez la poignée ⠿ en haut à droite d’une mesure et déposez-la ailleurs (avec une sélection, tout le bloc suit)."}</p>
+        </section>
+        <section>
+          <h3>Techniques et sons</h3>
+          <p>{"Les menus « Bend » et « Slide » règlent la hauteur et la direction ; « Plus… » ajoute D.C., D.S. et Coda. Dans le panneau Pistes, « Son » choisit clean, crunch ou distorsion (guitare), le kit de batterie (808/909, électronique, jazz…) ou le synthé (leads, nappes, basses) ; « Réverb » règle la part de réverbération de la piste ; « Ampli » simule un ampli (Clean, Crunch, Lead, Métal) dont « Gain » règle la saturation : avec un ampli, partez du son « Électrique clean »."}</p>
+        </section>
+        <section>
+          <h3>Écran partagé</h3>
+          <p>{"Affichage → « Écran partagé » (Ctrl+\\ ou Ctrl+Maj+D) : deux pistes côte à côte, chacune modifiable. Le menu en haut de chaque volet choisit sa piste, « Synchronisés » les fait défiler ensemble ou séparément. Le son vient du volet gauche ; à droite, la mesure jouée est surlignée."}</p>
+        </section>
+        <section>
+          <h3>Importer et assembler</h3>
+          <p>{"Fichier → « Importer » lit Guitar Pro (.gp, .gp5…), MusicXML, tablature texte et MIDI (une piste par instrument, accords placés sur les cordes, triolets reconnus). Fichier → « Assembler avec un autre morceau » le met à la suite, en même temps, ou bloc par bloc."}</p>
+        </section>
+        <section>
+          <h3>Transcrire et partager</h3>
+          <p>{"Outils → « Transcrire un enregistrement » écrit la tablature d’une mélodie jouée au micro ou d’un fichier audio, une note à la fois. Clic droit → « Commenter la mesure » ouvre une discussion ; Fichier → « Partager » envoie le fichier avec ses commentaires, et « Historique des versions » revient à un état précédent."}</p>
+        </section>
+        <section>
+          <h3>Astuce</h3>
+          <p>{"Le manche en bas de l’écran sert aussi à saisir : un clic sur une case écrit la note. Le sélecteur de cases s’ouvre au clic, au double-clic ou jamais (réglage dans la barre ou le menu Outils)."}</p>
+        </section>
+      </div>
     </Modal>
   );
 }

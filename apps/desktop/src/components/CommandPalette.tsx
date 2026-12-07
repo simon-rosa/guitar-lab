@@ -4,6 +4,7 @@ import { ACTIONS, type ActionId } from '@guitar-lab/core';
 import { runAction } from '../app/actions';
 import { exportAs, saveSong } from '../app/files';
 import { useApp, type DialogId } from '../app/store';
+import { keyLabel } from './keys';
 
 interface Command {
   id: string;
@@ -87,7 +88,7 @@ export function CommandPalette() {
             <li key={c.id} id={`cmd-${c.id}`} role="option" aria-selected={i === current} className={i === current ? 'active' : ''} onMouseEnter={() => setIndex(i)} onMouseDown={() => exec(c)}>
               <span className="group">{c.group}</span>
               <span className="label">{c.label}</span>
-              {c.keys?.[0] && <kbd>{c.keys[0]}</kbd>}
+              {c.keys?.[0] && <kbd>{keyLabel(c.keys[0])}</kbd>}
             </li>
           ))}
           {results.length === 0 && <li className="empty">Aucune commande.</li>}

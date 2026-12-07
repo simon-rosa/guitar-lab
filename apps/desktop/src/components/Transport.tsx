@@ -7,6 +7,7 @@ import { player } from '../audio/player';
 import { runAction } from '../app/actions';
 import { useApp, useEditor } from '../app/store';
 import { durationName } from './durations';
+import { Icon } from './Icon';
 
 /** Champ de tempo : on peut taper librement, la valeur est validée à la sortie ou sur Entrée. */
 function TempoInput({ value }: { value: number }) {
@@ -121,22 +122,23 @@ export function Transport() {
   return (
     <footer className="transport">
       <div className="transport-controls">
-        <button type="button" className="tool" title="Retour au début" onClick={() => player.stop()} disabled={!p.ready}>⏮</button>
-        <button type="button" className="tool play" title="Lecture / pause (Espace)" onClick={() => runAction('play.toggle')} disabled={!p.ready}>
-          {p.playing ? '⏸' : '▶'}
+        <button type="button" className="tool" title="Retour au début" aria-label="Retour au début" onClick={() => player.stop()} disabled={!p.ready}><Icon name="start" /></button>
+        <button type="button" className="tool play" title="Lecture / pause (Espace)" aria-label={p.playing ? 'Pause' : 'Lecture'} onClick={() => runAction('play.toggle')} disabled={!p.ready}>
+          <Icon name={p.playing ? 'pause' : 'play'} size={20} />
         </button>
-        <button type="button" className="tool" title="Lire depuis le curseur (Maj+Espace)" onClick={() => runAction('play.fromCursor')} disabled={!p.ready}>
-          ▶|
+        <button type="button" className="tool" title="Lire depuis le curseur (Maj+Espace)" aria-label="Lire depuis le curseur" onClick={() => runAction('play.fromCursor')} disabled={!p.ready}>
+          <Icon name="playFrom" />
         </button>
         <button
           type="button"
           className={`tool${p.looping ? ' active' : ''}`}
           title="Boucler la sélection ou la mesure (Ctrl+L)"
+          aria-label="Boucle"
           aria-pressed={p.looping}
           onClick={() => runAction('play.loop')}
           disabled={!p.ready}
         >
-          ⟲
+          <Icon name="loop" />
         </button>
         <label className="check compact" title="Accélère de 5 % à chaque tour de boucle jusqu'à 100 %">
           <input type="checkbox" checked={p.progressiveLoop} onChange={(e) => useApp.getState().setPlayer({ progressiveLoop: e.target.checked })} />
@@ -161,8 +163,8 @@ export function Transport() {
           <output>{Math.round(p.speed * 100)} %</output>
         </label>
         <ReverbControl value={s.song.reverb ?? DEFAULT_REVERB} type={s.song.reverbType ?? 'hall'} />
-        <button type="button" className={`tool${p.metronome ? ' active' : ''}`} title="Métronome" aria-pressed={p.metronome} onClick={() => player.setMetronome(!p.metronome)}>
-          𝅘𝅥 ◁
+        <button type="button" className={`tool${p.metronome ? ' active' : ''}`} title="Métronome" aria-label="Métronome" aria-pressed={p.metronome} onClick={() => player.setMetronome(!p.metronome)}>
+          <Icon name="metronome" />
         </button>
         <button type="button" className={`tool${p.countIn ? ' active' : ''}`} title="Décompte avant lecture" aria-pressed={p.countIn} onClick={() => player.setCountIn(!p.countIn)}>
           1-2-3

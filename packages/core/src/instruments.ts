@@ -57,7 +57,8 @@ export const INSTRUMENT_PRESETS: InstrumentPreset[] = [
 ];
 
 /** Couleurs de pistes par défaut (cycle). */
-export const TRACK_COLORS = ['#e0663a', '#3a8ee0', '#4caf50', '#b05fd6', '#e0b13a', '#2fb5a8', '#d64f7c', '#7a8a99'];
+/** Couleurs des pistes : distinctes entre elles, lisibles sur le palissandre comme sur la porcelaine. */
+export const TRACK_COLORS = ['#5fb3d9', '#e0886b', '#9bc46a', '#b48ad8', '#e3c25a', '#d9719b', '#6fcfb0', '#a3958f'];
 
 export function instrumentKindFromProgram(program: number, isPercussion: boolean): InstrumentKind {
   if (isPercussion) return 'drums';

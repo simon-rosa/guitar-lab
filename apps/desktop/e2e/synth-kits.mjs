@@ -67,7 +67,13 @@ ok(d > 0.15 && Math.abs(std.zcr - k808.zcr) > 0.002, 'le kit 808/909 sonne autre
 await setSong(25, true);
 await page.waitForFunction(() => ['p081', 'p089'].every((b) => window.__guitarLab.player.soundStatus.extras.includes(b)), null, { timeout: 20000 });
 await page.waitForTimeout(2500);
-const synthOptions = await page.locator('.tone-row select').evaluateAll((els) => els.map((el) => [...el.options].map((o) => o.text)).find((o) => o.includes('Nappe chaude')) ?? []);
+// Le menu Son n'est déplié que pour la piste active : on passe d'une piste à l'autre.
+let synthOptions = [];
+for (let i = 0; i < (await page.locator('.track-name').count()) && !synthOptions.includes('Nappe chaude'); i++) {
+  await page.locator('.track-name').nth(i).click();
+  await page.waitForTimeout(150);
+  synthOptions = await page.locator('.track.selected .tone-row select').first().evaluate((el) => [...el.options].map((o) => o.text)).catch(() => []);
+}
 ok(synthOptions.includes('Lead dents de scie') && synthOptions.includes('Nappe chaude'), 'menu Son du synthé', synthOptions.slice(0, 6));
 const full = await render(true);
 ok(full.bad === 0 && full.rms > 0.05, 'morceau techno audible', { rms: full.rms.toFixed(3), peak: full.peak.toFixed(2) });

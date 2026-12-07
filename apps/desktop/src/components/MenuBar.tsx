@@ -1,4 +1,6 @@
 /** Barre de menus : Fichier, Édition, Affichage, Outils, Aide. */
+import { BrandMark } from './Icon';
+import { keyLabel } from './keys';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { DEFAULT_KEYMAP, type ActionId } from '@guitar-lab/core';
 import { input_midi_input } from '@guitar-lab/features';
@@ -65,7 +67,7 @@ function Menu({ label, items }: { label: string; items: Item[] }) {
               >
                 <span className="check-mark">{it.checked ? '✓' : ''}</span>
                 <span>{it.label}</span>
-                {it.action && <kbd>{(keymap[it.action] ?? DEFAULT_KEYMAP[it.action] ?? [])[0]}</kbd>}
+                {it.action && <kbd>{keyLabel((keymap[it.action] ?? DEFAULT_KEYMAP[it.action] ?? [])[0] ?? '')}</kbd>}
               </button>
             ),
           )}
@@ -122,7 +124,7 @@ export function MenuBar({ right }: { right?: ReactNode }) {
   return (
     <nav className="menubar" aria-label="Menus">
       <span className="brand" aria-hidden>
-        <img src="./icon.svg" alt="" width={20} height={20} /> Guitar Lab
+        <BrandMark /> <span className="brand-name">Guitar Lab</span>
       </span>
       <Menu
         label="Fichier"
