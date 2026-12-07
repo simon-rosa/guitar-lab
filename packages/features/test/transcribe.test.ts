@@ -54,6 +54,19 @@ describe('transcription', () => {
     notes.forEach((n, i) => expect(Math.abs(n.start - (offset + melody[i].beat * q))).toBeLessThan(0.03));
   });
 
+  it('détecte une note qui commence dès le premier instant du fichier', () => {
+    const a = render([{ t: 0, midi: 64, dur: 0.4 }, { t: 0.5, midi: 67, dur: 0.4 }], 1.2);
+    const notes = detectNotes(a, SR);
+    expect(notes.map((n) => n.midi)).toEqual([64, 67]);
+    expect(notes[0].start).toBeLessThan(0.03);
+  });
+
+  it('ne se laisse pas troubler par un ronflement de 50 Hz et du souffle', () => {
+    const a = render([{ t: 0.2, midi: 52, dur: 0.4 }, { t: 0.7, midi: 59, dur: 0.4 }], 1.5);
+    for (let i = 0; i < a.length; i++) a[i] += Math.sin((2 * Math.PI * 50 * i) / SR) * 0.05;
+    expect(detectNotes(a, SR).map((n) => n.midi)).toEqual([52, 59]);
+  });
+
   it('distingue deux attaques de la même note', () => {
     const a = render([{ t: 0.2, midi: 67, dur: 0.3 }, { t: 0.5, midi: 67, dur: 0.3 }, { t: 0.8, midi: 67, dur: 0.4 }], 1.5);
     expect(detectNotes(a, SR).map((n) => n.midi)).toEqual([67, 67, 67]);

@@ -123,8 +123,31 @@ export interface FrameAnalysis {
 }
 
 /** Niveau et hauteur toutes les 8 ms. */
+/** Passe-haut (deux biquads, ≈ 24 dB/octave) : ronflement du secteur, bruits de manipulation du micro. */
+export function highPass(x: Float32Array, rate: number, fc: number): Float32Array {
+  const out = new Float32Array(x.length);
+  const w = (2 * Math.PI * fc) / rate;
+  const cw = Math.cos(w);
+  for (const q of [0.54, 1.31]) {
+    const alpha = Math.sin(w) / (2 * q);
+    const a0 = 1 + alpha;
+    const b0 = (1 + cw) / 2 / a0, b1 = -(1 + cw) / a0, b2 = b0, a1 = (-2 * cw) / a0, a2 = (1 - alpha) / a0;
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    const src = q === 0.54 ? x : out;
+    for (let i = 0; i < src.length; i++) {
+      const v = src[i];
+      const y = b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+      x2 = x1; x1 = v; y2 = y1; y1 = y;
+      out[i] = y;
+    }
+  }
+  return out;
+}
+
 export function analyzeFrames(samples: Float32Array, sampleRate: number, opts: DetectOptions = {}): FrameAnalysis {
-  const x = resample(samples, sampleRate);
+  const minMidiHp = opts.minMidi ?? 38;
+  // Coupure juste sous la note la plus grave attendue (au moins 55 Hz) : le ronflement ne fausse plus ni le niveau ni la hauteur.
+  const x = highPass(resample(samples, sampleRate), ANALYSIS_RATE, Math.max(55, midiToHz(minMidiHp) * 0.85));
   const minMidi = opts.minMidi ?? 38;
   const maxMidi = opts.maxMidi ?? 90;
   const minLag = Math.max(2, Math.floor(ANALYSIS_RATE / midiToHz(maxMidi + 1)));
@@ -168,6 +191,15 @@ const median = (v: number[]) => {
 
 /** Notes jouées dans l'enregistrement (une à la fois). */
 export function detectNotes(samples: Float32Array, sampleRate: number, opts: DetectOptions = {}): DetectedNote[] {
+  // Un peu de silence avant l'enregistrement : une note qui démarre dès le premier instant
+  // (fichier coupé net) a alors, comme les autres, une montée d'attaque à repérer.
+  const PAD = 0.12;
+  const padded = new Float32Array(samples.length + Math.round(PAD * sampleRate));
+  padded.set(samples, Math.round(PAD * sampleRate));
+  return detectPadded(padded, sampleRate, opts).map((n) => ({ ...n, start: Math.max(0, n.start - PAD), end: Math.max(0, n.end - PAD) }));
+}
+
+function detectPadded(samples: Float32Array, sampleRate: number, opts: DetectOptions): DetectedNote[] {
   const a = analyzeFrames(samples, sampleRate, opts);
   const n = a.db.length;
   if (!n) return [];
@@ -197,7 +229,16 @@ export function detectNotes(samples: Float32Array, sampleRate: number, opts: Det
     let after = a.db[i];
     for (let k = i; k < Math.min(n, i + ms(24)); k++) after = Math.max(after, a.db[k]);
     const nearClick = clicks.some((c) => Math.abs(c - at(i)) < 0.03);
-    if (((a.hf[i] - lo > 9 && after - loDb > 1.5 && !nearClick) || a.db[i] - loDb > 7) && i - last > ms(60)) {
+    // Même note rejouée : la corde résonne encore, la montée est discrète mais nette par rapport
+    // au niveau récent (les 40 ms d'avant, sans les 12 dernières ms).
+    let recentDb = -120;
+    let recentHf = -120;
+    for (let k = Math.max(0, i - ms(40)); k <= i - ms(12); k++) {
+      recentDb = Math.max(recentDb, a.db[k]);
+      recentHf = Math.max(recentHf, a.hf[k]);
+    }
+    const restrike = a.db[i] - recentDb > 3.2 && a.hf[i] - recentHf > 2 && !nearClick;
+    if (((a.hf[i] - lo > 9 && after - loDb > 1.5 && !nearClick) || a.db[i] - loDb > 7 || restrike) && i - last > ms(60)) {
       // Repère le haut de la montée (dans les 24 ms suivantes).
       let j = i;
       while (j + 1 < n && j - i < ms(24) && a.hf[j + 1] > a.hf[j]) j++;
@@ -277,8 +318,8 @@ export function estimateTempo(notes: DetectedNote[], min = 60, max = 180): numbe
   let best = 0;
   let bestBpm = 0;
   for (let bpm = min; bpm <= max; bpm += 1) {
-    // Score : les attaques tombent-elles sur la grille des croches à ce tempo (phase libre) ?
-    const step = 60 / bpm / 2;
+    // Score : les attaques tombent-elles sur la grille des doubles croches à ce tempo (phase libre) ?
+    const step = 60 / bpm / 4;
     let sc = 0, ss = 0;
     for (const t of on) {
       const ph = (2 * Math.PI * t) / step;

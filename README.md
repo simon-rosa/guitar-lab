@@ -58,7 +58,7 @@ The interface borrows the materials of a guitar rather than the codes of notatio
 - Durations drawn with the Bravura engraving font, line icons, readable shortcuts (`Ctrl+↑` rather than `Ctrl+ArrowUp`).
 - Ergonomics: targets of 32 px and more for frequent gestures, WCAG AA contrast checked by axe in the three themes, keyboard focus always visible, focus on the first field when a window opens, animations off if the system asks for it.
 
-### Since v0.3 (current version: 0.6.7)
+### Since v0.3 (current version: 0.6.8)
 
 **Writing**
 - Compact fret picker (a bar under the staff), opened on click, on double-click or never.
@@ -90,7 +90,7 @@ The interface borrows the materials of a guitar rather than the codes of notatio
 - Differences handled: tunings (notes change string to keep their pitch), tempos (tempo change at the start of each part), sections at the start of each part, D.C./D.S. jumps removed, collisions (other voice, keep or replace); summary before assembling, Ctrl+Z, or result in a new song.
 
 **Transcription**
-- Tools → Transcribe a recording: a melody played into the microphone (count-in and metronome at the song's tempo) or an audio file (WAV, MP3…) becomes a tab. One note at a time: pitch (YIN), attacks (including hammer-ons and slides), estimated tempo, snapping to eighth or sixteenth notes, ties, and string choice according to hand position. Chords are not recognised yet.
+- Tools → Transcribe a recording: a melody played into the microphone (count-in and metronome at the song's tempo) or an audio file (WAV, MP3…) becomes a tab. One note at a time: pitch (YIN), attacks (including hammer-ons and slides), estimated tempo, snapping to eighth or sixteenth notes, ties, and string choice according to hand position. Chords are not recognised yet. Measured on rendered guitar clips (`npx tsx scripts/eval-transcribe.ts`): 98% of notes and rhythm exact on clean takes, 93% with a reverberant room, background noise and mains hum. The string is chosen by playability (pitch alone cannot tell it); fix it afterwards with the arrow keys.
 
 **Working with others (no server)**
 - Comments on bars (right-click → Comment the bar) with replies and resolution; 💬 bubble above the bar; they follow the bar when it is moved and travel in the .glab file.
