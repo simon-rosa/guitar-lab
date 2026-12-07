@@ -20,6 +20,13 @@ interface Replacement {
 
 const REPLACEMENTS: Replacement[] = [
   {
+    // Une mesure jouée plus longue que sa signature (5 temps écrits en 4/4) : seul le premier
+    // clic est accentué, sinon le 5e temps sonnerait comme un nouveau premier temps.
+    what: 'métronome des mesures plus longues que leur signature',
+    from: `			this._handler.addMetronome(currentTick + clickTick, beatIndex % masterBar.timeSignatureNumerator, beatLength);`,
+    to: `			this._handler.addMetronome(currentTick + clickTick, masterBar.__glStretched ? (beatIndex === 0 ? 0 : 1) : beatIndex % masterBar.timeSignatureNumerator, beatLength);`,
+  },
+  {
     what: 'rendu des notes avec envoi vers la réverbération',
     from: `		for (const voice of this._voices) if (voice.playingPreset !== -1) {
 			const channel = voice.playingChannel;

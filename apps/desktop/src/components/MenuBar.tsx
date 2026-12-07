@@ -82,7 +82,7 @@ const sep: Item = { label: '', separator: true };
 export function MenuBar({ right }: { right?: ReactNode }) {
   // Abonnement limité aux réglages affichés dans les menus (pas à la lecture en cours).
   const st = {
-    ...useApp(useShallow((x) => ({ theme: x.theme, layout: x.layout, notation: x.notation, showAllTracks: x.showAllTracks, showFretboard: x.showFretboard, auditionNotes: x.auditionNotes, autoRests: x.autoRests, pickerMode: x.pickerMode, splitOn: x.split.on }))),
+    ...useApp(useShallow((x) => ({ theme: x.theme, layout: x.layout, notation: x.notation, showAllTracks: x.showAllTracks, showFretboard: x.showFretboard, auditionNotes: x.auditionNotes, autoRests: x.autoRests, showLongBars: x.showLongBars, pickerMode: x.pickerMode, splitOn: x.split.on }))),
     setPrefs: useApp.getState().setPrefs,
     notify: useApp.getState().notify,
     openDialog: useApp.getState().openDialog,
@@ -185,6 +185,7 @@ export function MenuBar({ right }: { right?: ReactNode }) {
           { label: 'Toutes les pistes (conducteur)', checked: st.showAllTracks, run: () => st.setPrefs({ showAllTracks: !st.showAllTracks }) },
           { label: 'Écran partagé (deux pistes côte à côte)', action: 'view.split', checked: st.splitOn },
           { label: 'Manche virtuel', checked: st.showFretboard, run: () => st.setPrefs({ showFretboard: !st.showFretboard }) },
+          { label: 'Signaler les mesures plus longues que leur signature', checked: st.showLongBars, run: () => st.setPrefs({ showLongBars: !st.showLongBars }) },
           sep,
           { label: 'Zoom avant', action: 'view.zoomIn' },
           { label: 'Zoom arrière', action: 'view.zoomOut' },

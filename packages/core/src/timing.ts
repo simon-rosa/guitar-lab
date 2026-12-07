@@ -29,6 +29,31 @@ export function barCapacityTicks(mb: MasterBar): number {
   return Math.round((PPQ * 4 * num) / den);
 }
 
+/**
+ * Durée jouée d'une mesure : sa signature, ou plus si une piste y a écrit davantage.
+ * On joue ce qui est écrit : 5 noires dans une mesure de 4/4 durent 5 temps,
+ * et toutes les pistes attendent la fin de la plus longue avant la mesure suivante.
+ */
+export function barPlaybackTicks(song: Song, barIndex: number): number {
+  const mb = song.masterBars[barIndex];
+  let ticks = barCapacityTicks(mb);
+  for (const t of song.tracks) {
+    const bar = t.bars[barIndex];
+    if (!bar) continue;
+    for (const v of bar.voices) ticks = Math.max(ticks, voiceTicks(v));
+  }
+  return ticks;
+}
+
+/** Mesures plus longues que leur signature (dans au moins une piste). */
+export function overfullBars(song: Song): number[] {
+  const out: number[] = [];
+  song.masterBars.forEach((mb, i) => {
+    if (barPlaybackTicks(song, i) > barCapacityTicks(mb)) out.push(i);
+  });
+  return out;
+}
+
 export function voiceTicks(voice: Voice): number {
   return voice.beats.reduce((sum, b) => sum + beatTicks(b), 0);
 }
@@ -75,10 +100,10 @@ export function ticksToDurations(ticks: number): Array<Pick<Beat, 'duration' | '
 export function masterBarStartTicks(song: Song): number[] {
   const starts: number[] = [];
   let t = 0;
-  for (const mb of song.masterBars) {
+  song.masterBars.forEach((_mb, i) => {
     starts.push(t);
-    t += barCapacityTicks(mb);
-  }
+    t += barPlaybackTicks(song, i);
+  });
   return starts;
 }
 
@@ -94,7 +119,7 @@ export function tempoAtBars(song: Song): number[] {
 /** Durée totale du morceau en secondes (sans reprises). */
 export function songDurationSeconds(song: Song): number {
   const tempos = tempoAtBars(song);
-  return song.masterBars.reduce((sum, mb, i) => sum + (barCapacityTicks(mb) / PPQ) * (60 / tempos[i]), 0);
+  return song.masterBars.reduce((sum, _mb, i) => sum + (barPlaybackTicks(song, i) / PPQ) * (60 / tempos[i]), 0);
 }
 
 /** Renvois D.C. / D.S. : cible du saut, repère où s'arrêter, repère où reprendre. */

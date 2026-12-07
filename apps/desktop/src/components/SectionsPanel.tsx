@@ -9,9 +9,10 @@ export function SectionsPanel() {
     .map((mb, i) => ({ i, section: mb.section }))
     .filter((x) => x.section);
   const track = s.song.tracks[s.cursor.track];
+  const showLongBars = useApp((st) => st.showLongBars);
   const issues = s.song.masterBars
     .map((mb, i) => ({ i, ...barFillInfo(track.bars[i], mb) }))
-    .filter((x) => x.status === 'incomplete' || x.status === 'overfull');
+    .filter((x) => x.status === 'incomplete' || (x.status === 'overfull' && showLongBars));
 
   return (
     <section className="panel" aria-labelledby="sections-title">
@@ -39,7 +40,7 @@ export function SectionsPanel() {
           <ul className="section-list issues">
             {issues.slice(0, 30).map(({ i, status, text, detail }) => (
               <li key={i}>
-                <button type="button" title={detail} onClick={() => nav((st) => setCursor(st, { bar: i, beat: 0 }))}>
+                <button type="button" title={status === 'overfull' ? 'Plus longue que sa signature : jouée en entier.' : detail} onClick={() => nav((st) => setCursor(st, { bar: i, beat: 0 }))}>
                   m. {i + 1}
                   <span className={`bar-no ${status}`}>{text}</span>
                 </button>

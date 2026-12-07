@@ -69,6 +69,8 @@ interface Prefs {
   auditionNotes: boolean;
   /** Compléter automatiquement chaque mesure par des silences. */
   autoRests: boolean;
+  /** Signaler les mesures plus longues que leur signature (jouées en entier dans tous les cas). */
+  showLongBars: boolean;
   /** Nom affiché sur ses commentaires. */
   authorName: string;
   /** Quand ouvrir le sélecteur de frettes : au clic, au double-clic, ou jamais. */
@@ -130,6 +132,7 @@ function loadPrefs(): Prefs {
     welcomeDone: false,
     auditionNotes: true,
     autoRests: true,
+    showLongBars: true,
     authorName: '',
     pickerMode: 'click',
   };
@@ -212,6 +215,7 @@ export const useApp = create<AppState>((set, get) => ({
       welcomeDone: s.welcomeDone,
       auditionNotes: s.auditionNotes,
       autoRests: s.autoRests,
+      showLongBars: s.showLongBars,
       authorName: s.authorName,
       pickerMode: s.pickerMode,
     });

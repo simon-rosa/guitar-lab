@@ -5,8 +5,8 @@
  * instruments, remplacée par GeneralUser GS pour le piano, les guitares, basses et batterie.
  */
 import * as alphaTab from '@coderline/alphatab';
-import { AlphaTexError, cursorFromAlphaTabBeat, findAlphaTabBeat, stringFromAlphaTabNote, toAlphaTabScore } from '@guitar-lab/alphatab-bridge';
-import { createBeat, createNote, createSong, type Cursor, type ReverbType, type Song } from '@guitar-lab/core';
+import { AlphaTexError, cursorFromAlphaTabBeat, findAlphaTabBeat, playWrittenLength, stringFromAlphaTabNote, toAlphaTabScore } from '@guitar-lab/alphatab-bridge';
+import { createBeat, createNote, createSong, overfullBars, type Cursor, type ReverbType, type Song } from '@guitar-lab/core';
 import { useApp } from '../app/store';
 import { isPreview } from '../app/platform';
 import { bypassEffects, effectsBypassed, installOutputEffects, outputLevels } from './fx';
@@ -383,6 +383,8 @@ class Player {
       if (songChanged || !this.score) {
         this.ensureExtraBanks(song);
         this.score = toAlphaTabScore(song, api.settings);
+        // Une mesure plus longue que sa signature est jouée en entier (voir playWrittenLength).
+        playWrittenLength(this.score, overfullBars(song));
         // Numéro au-dessus de chaque mesure (et pas seulement en début de ligne).
         this.score.stylesheet.barNumberDisplay = alphaTab.model.BarNumberDisplay.AllBars;
         if (this.audio) this.applyMixer(song, this.score);

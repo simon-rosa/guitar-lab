@@ -179,7 +179,7 @@ export function Transport() {
         <span>{durationName(beat?.duration ?? s.inputDuration)}</span>
         <span>{mb.timeSignature.join('/')}{tempo !== s.song.tempo ? ` · ♩ = ${tempo} ici` : ''}</span>
         <span className={`fill ${fill}`} title={fillInfo.detail}>
-          {fill === 'empty' ? 'mesure vide' : fill === 'full' ? `${fillInfo.text} ✓` : `${fillInfo.text} · ${fillInfo.detail}`}
+          {fill === 'empty' ? 'mesure vide' : fill === 'full' ? `${fillInfo.text} ✓` : fill === 'overfull' ? `${fillInfo.text}, jouée en entier` : `${fillInfo.text} · ${fillInfo.detail}`}
         </span>
         {s.anchor && <span className="sel">Sélection</span>}
       </div>

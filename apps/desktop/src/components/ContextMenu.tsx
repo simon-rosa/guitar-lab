@@ -3,7 +3,7 @@
  * effacer, copier / coller, accord, mesure. Les actions portent sur la note visée.
  */
 import { useEffect, useRef } from 'react';
-import { currentBeat, currentNote, DEFAULT_KEYMAP, type ActionId } from '@guitar-lab/core';
+import { barCapacityTicks, barPlaybackTicks, contentTimeSignature, currentBeat, currentNote, DEFAULT_KEYMAP, fitTimeSignatureToContent, spillOverflow, voiceTicks, type ActionId } from '@guitar-lab/core';
 import { runAction } from '../app/actions';
 import { useApp, useEditor } from '../app/store';
 import { NEW_COMMENT_EVENT } from './CommentsPanel';
@@ -55,7 +55,28 @@ export function ContextMenu({ x, y, onClose }: { x: number; y: number; onClose: 
     if (r.bottom > window.innerHeight - 8) el.style.top = `${Math.max(8, y - r.height)}px`;
   }, [x, y]);
 
+  // Mesure plus longue que sa signature : elle est jouée en entier ; on propose de la corriger, sans l'imposer.
+  const bi = s.cursor.bar;
+  const mb = s.song.masterBars[bi];
+  const longHere = s.song.tracks[s.cursor.track].bars[bi]?.voices.some((v) => voiceTicks(v) > barCapacityTicks(mb));
+  const fitTs = barPlaybackTicks(s.song, bi) > barCapacityTicks(mb) ? contentTimeSignature(s.song, bi) : null;
+  const longItems: Item[] = [];
+  if (fitTs)
+    longItems.push({
+      label: `Passer la mesure ${bi + 1} en ${fitTs.join('/')}`,
+      run: () => {
+        useApp.getState().edit((st) => fitTimeSignatureToContent(st, bi));
+        useApp.getState().notify(`Mesure ${bi + 1} passée en ${fitTs.join('/')} ; la suivante garde sa signature.`);
+      },
+    });
+  if (longHere)
+    longItems.push({
+      label: 'Reporter le surplus dans la mesure suivante (cette piste)',
+      run: () => useApp.getState().edit((st) => spillOverflow(st, st.cursor.track, bi)),
+    });
+
   const groups: Item[][] = [
+    ...(longItems.length ? [longItems] : []),
     [
       { label: 'Insérer une note après (à droite)', action: 'edit.insertBeatAfter', disabled: !beat, primary: true },
       { label: 'Insérer une note avant (à gauche)', action: 'edit.insertBeat' },

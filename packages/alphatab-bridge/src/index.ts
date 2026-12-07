@@ -60,6 +60,25 @@ export function toAlphaTabScore(song: Song, settings: alphaTab.Settings = new al
   }
 }
 
+/**
+ * Lecture « comme c'est écrit » : une mesure plus longue que sa signature dure le temps
+ * de son contenu (le plus long de toutes les pistes), sans changer la signature affichée.
+ * alphaTab sait déjà le faire pour une anacrouse : on réutilise ce mécanisme une fois le
+ * score terminé (les numéros de mesure sont déjà calculés et ne bougent donc pas), puis on
+ * recalcule le début de chaque mesure. À n'utiliser que pour l'affichage et la lecture :
+ * les fichiers exportés gardent la mesure telle qu'elle est écrite.
+ */
+export function playWrittenLength(score: ATScore, overfull: readonly number[]): void {
+  if (overfull.length === 0) return;
+  for (const i of overfull) {
+    const mb = score.masterBars[i];
+    if (!mb || mb.isAnacrusis) continue;
+    mb.isAnacrusis = true;
+    (mb as unknown as { __glStretched: boolean }).__glStretched = true;
+  }
+  for (const mb of score.masterBars) if (mb.index > 0 && mb.previousMasterBar) mb.start = mb.previousMasterBar.start + mb.previousMasterBar.calculateDuration();
+}
+
 /** Retrouve le temps alphaTab correspondant au curseur (après rendu). */
 export function findAlphaTabBeat(score: ATScore, c: Cursor): ATBeat | undefined {
   const voice = score.tracks[c.track]?.staves[0]?.bars[c.bar]?.voices[c.voice];

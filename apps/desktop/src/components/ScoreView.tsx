@@ -47,6 +47,7 @@ export function ScoreView({ scrollRef, pane = 0 }: { scrollRef: React.RefObject<
   const zoom = useApp((s) => s.zoom);
   const layout = useApp((s) => s.layout);
   const theme = useApp((s) => s.theme);
+  const showLongBars = useApp((s) => s.showLongBars);
   const notation = useApp((s) => s.notation);
   const showAll = useApp((s) => s.showAllTracks);
   const renderError = useApp((s) => s.renderError);
@@ -115,7 +116,8 @@ export function ScoreView({ scrollRef, pane = 0 }: { scrollRef: React.RefObject<
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playingBeat?.bar, tracksKeyOf(tracks), renderTick]);
 
-  // Mesures dont le total des durées ne correspond pas à la signature : en rouge, comme Guitar Pro.
+  // Mesures incomplètes : en rouge. Mesures plus longues que leur signature : simple repère
+  // (elles sont jouées en entier), masquable dans le menu Affichage.
   useLayoutEffect(() => {
     const out: Array<Rect & { key: string; label: string; title: string; over: boolean; labelTop: number }> = [];
     for (const ti of tracksKey.split(',').map(Number)) {
@@ -124,15 +126,20 @@ export function ScoreView({ scrollRef, pane = 0 }: { scrollRef: React.RefObject<
       editor.song.masterBars.forEach((mb, bi) => {
         const info = barFillInfo(t.bars[bi], mb);
         if (info.status !== 'incomplete' && info.status !== 'overfull') return;
+        if (info.status === 'overfull' && !showLongBars) return;
         const r = engine.barRect(ti, bi);
         // « 3½ / 4 temps » : ce que contiennent les notes, sur ce que demande la signature.
         // Mesure étroite : forme courte (« 1/4 »), pour ne pas passer sous la poignée ⠿.
         const label = r && r.w < 130 ? `${formatBeats(info.used)}/${info.total}` : info.text;
-        if (r) out.push({ ...r, labelTop: r.top - 22, key: `${ti}-${bi}`, over: info.status === 'overfull', label, title: `${info.text} · ${info.detail}` });
+        const over = info.status === 'overfull';
+        const title = over
+          ? `${info.text} : jouée en entier, la mesure suivante attend. Clic droit pour la passer en une autre signature ou reporter le surplus.`
+          : `${info.text} · ${info.detail}`;
+        if (r) out.push({ ...r, labelTop: r.top - 22, key: `${ti}-${bi}`, over, label, title });
       });
     }
     setBadBars(out);
-  }, [editor.song, tracksKey, renderTick]);
+  }, [editor.song, tracksKey, renderTick, showLongBars]);
 
   // Position de chaque mesure (sur la première piste affichée) pour ses boutons + / −.
   useLayoutEffect(() => {

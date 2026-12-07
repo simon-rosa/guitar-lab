@@ -81,8 +81,9 @@ export function HelpDialog() {
           <p>{"La nacre (vert d’eau) montre ce que vous éditez : curseur, sélection, outil actif. Le laiton (doré) montre ce qui joue : bouton Lecture, tête de lecture, notes jouées, boucle et métronome actifs. Chaque piste affiche ses cordes en filets ; cliquez sur une piste pour déplier ses réglages (son, ampli, réverbération)."}</p>
         </section>
         <section>
-          <h3>Mesures incomplètes</h3>
-          <p>{"Chaque mesure est complétée automatiquement par des silences (menu Outils pour désactiver) : on peut écouter un morceau inachevé, et une note écrite sur un silence prend sa place. Une mesure encadrée en rouge n’a pas la bonne durée : l’étiquette indique le compte, par exemple « 3½ / 4 temps » (il manque ½ temps) ou « 5 / 4 temps » (1 temps en trop). Ajoutez, retirez ou changez des durées jusqu’à ce que le rouge disparaisse."}</p>
+          <h3>Mesures incomplètes ou plus longues</h3>
+          <p>{"Chaque mesure est complétée automatiquement par des silences (menu Outils pour désactiver) : on peut écouter un morceau inachevé, et une note écrite sur un silence prend sa place. Une mesure encadrée en rouge est incomplète : l’étiquette indique le compte, par exemple « 3½ / 4 temps »."}</p>
+          <p>{"Une mesure plus longue que sa signature (5 temps dans une mesure 4/4, par exemple) est jouée en entier : toutes les pistes attendent sa fin avant la mesure suivante, et la signature affichée ne change pas. Elle est entourée de pointillés ; clic droit pour la passer en 5/4 ou reporter le surplus dans la mesure suivante. Affichage → « Signaler les mesures plus longues… » masque ce repère."}</p>
         </section>
         <section>
           <h3>Lecture</h3>

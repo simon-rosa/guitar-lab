@@ -5,7 +5,7 @@
  */
 import type { Song } from '../model';
 import { notePitch } from '../pitch';
-import { barCapacityTicks, beatTicks, playbackBarOrder, PPQ, tempoAtBars } from '../timing';
+import { barPlaybackTicks, beatTicks, playbackBarOrder, PPQ, tempoAtBars } from '../timing';
 
 function vlq(n: number): number[] {
   const bytes = [n & 0x7f];
@@ -60,7 +60,7 @@ export function exportMidi(song: Song): Uint8Array {
       meta.push({ tick, order: 0, data: [0xff, 0x58, 0x04, mb.timeSignature[0], Math.log2(mb.timeSignature[1]), 24, 8] });
       prevTs = ts;
     }
-    tick += barCapacityTicks(mb);
+    tick += barPlaybackTicks(song, bi);
   }
   tracks.push(chunk(meta));
 
@@ -80,7 +80,6 @@ export function exportMidi(song: Song): Uint8Array {
     // Note en cours par corde, pour prolonger les liaisons.
     const open = new Map<number, { pitch: number; offIndex: number }>();
     for (const bi of order) {
-      const mb = song.masterBars[bi];
       for (const voice of t.bars[bi].voices) {
         let pos = barStart;
         for (const beat of voice.beats) {
@@ -103,7 +102,7 @@ export function exportMidi(song: Song): Uint8Array {
           pos += len;
         }
       }
-      barStart += barCapacityTicks(mb);
+      barStart += barPlaybackTicks(song, bi);
     }
     tracks.push(chunk(evs));
   });

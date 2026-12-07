@@ -992,7 +992,7 @@ kbd {
 }
 
 .bar-no.overfull {
-  color: var(--bad);
+  color: var(--ink-2);
 }
 
 /* ------------------------------------------------------------ partition */
@@ -1615,7 +1615,7 @@ kbd {
 }
 
 .fill.overfull {
-  color: var(--bad);
+  color: var(--ink-2);
 }
 
 .sel {
@@ -2083,8 +2083,10 @@ legend {
   border-radius: 4px;
 }
 
+/* Plus longue que sa signature : ce n'est pas une erreur, la mesure est jouée en entier. */
 .bar-bad.over {
-  background: var(--bad-soft);
+  background: none;
+  border: 1.5px dashed var(--line-strong);
 }
 
 .bar-bad-label {
@@ -2096,6 +2098,11 @@ legend {
   background: var(--bg);
   padding: 0 4px;
   border-radius: 3px;
+}
+
+.bar-bad.over + .bar-bad-label {
+  color: var(--ink-2);
+  font-weight: 600;
 }
 
 /* Boutons − (au-dessus) et + (en dessous) de chaque mesure */

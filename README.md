@@ -56,7 +56,7 @@ L'interface reprend les matériaux d'une guitare plutôt que les codes d'un logi
 - Durées dessinées avec la police de gravure Bravura, icônes au trait, raccourcis lisibles (`Ctrl+↑` plutôt que `Ctrl+ArrowUp`).
 - Ergonomie : cibles de 32 px et plus pour les gestes fréquents, contraste WCAG AA vérifié par axe dans les trois thèmes, focus clavier toujours visible, focus sur le premier champ à l'ouverture d'une fenêtre, animations coupées si le système le demande.
 
-### Depuis la v0.3 (version actuelle : 0.6.0)
+### Depuis la v0.3 (version actuelle : 0.6.1)
 
 **Écriture**
 - Sélecteur de cases compact (une barre sous la portée), ouvert au clic, au double-clic ou jamais.
@@ -72,6 +72,7 @@ L'interface reprend les matériaux d'une guitare plutôt que les codes d'un logi
 - Numéro au-dessus de chaque mesure.
 
 **Lecture**
+- Une mesure plus longue que sa signature (5 temps dans une mesure 4/4) est jouée en entier : toutes les pistes attendent sa fin, la signature affichée ne change pas, l'export MIDI et l'export audio suivent. Elle est entourée de pointillés (masquable dans Affichage) ; clic droit pour la passer en 5/4 ou reporter le surplus dans la mesure suivante.
 - ▶ part de la note sélectionnée ; un clic sur une note pendant la lecture y saute sans couper la musique.
 - Mixeur fiable : une piste remise après un muet, un solo ou un volume à 0 rejoue bien.
 - Plus de gel sur les morceaux longs.

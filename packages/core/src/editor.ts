@@ -20,7 +20,7 @@ import {
   type Tuplet,
 } from './model';
 import { cloneBeatsWithNewIds, createBar, createBeat, createMasterBar, createNote, createTrack, uid, type TrackOptions } from './factory';
-import { barCapacityTicks, beatTicks, ticksToDurations, voiceFillStatus, voiceTicks } from './timing';
+import { barCapacityTicks, barPlaybackTicks, beatTicks, PPQ, ticksToDurations, voiceFillStatus, voiceTicks } from './timing';
 
 export interface Cursor {
   track: number;
@@ -979,4 +979,108 @@ export function completeBars(s: EditorState): EditorState {
     return ch ? { ...c, beat: ch.map(c.beat) } : c;
   };
   return { ...st, cursor: remap(s.cursor), anchor: s.anchor ? remap(s.anchor) : null };
+}
+
+// ---------------------------------------------------------------- mesures trop longues
+
+/**
+ * Donne à la mesure la signature de ce qui y est écrit : 5 noires en 4/4 → 5/4,
+ * 4 noires et une croche → 9/8. Seule cette mesure change (la suivante garde sa signature) ;
+ * les pistes plus courtes y seront complétées par des silences.
+ */
+export function fitTimeSignatureToContent(s: EditorState, barIndex: number): EditorState {
+  const mb = s.song.masterBars[barIndex];
+  if (!mb) return s;
+  const ticks = barPlaybackTicks(s.song, barIndex);
+  if (ticks <= barCapacityTicks(mb)) return s;
+  for (const den of [mb.timeSignature[1], 4, 8, 16, 32].filter((d) => d >= mb.timeSignature[1])) {
+    const unit = (PPQ * 4) / den;
+    if (ticks % unit === 0) return updateMasterBar(s, barIndex, { timeSignature: [ticks / unit, den] }, false);
+  }
+  return s;
+}
+
+/** Signature que prendrait la mesure avec fitTimeSignatureToContent (pour le libellé du menu). */
+export function contentTimeSignature(song: Song, barIndex: number): [number, number] | null {
+  const mb = song.masterBars[barIndex];
+  if (!mb) return null;
+  const ticks = barPlaybackTicks(song, barIndex);
+  if (ticks <= barCapacityTicks(mb)) return null;
+  for (const den of [mb.timeSignature[1], 4, 8, 16, 32].filter((d) => d >= mb.timeSignature[1])) {
+    const unit = (PPQ * 4) / den;
+    if (ticks % unit === 0) return [ticks / unit, den];
+  }
+  return null;
+}
+
+/** Temps de même contenu, d'une durée donnée (en ticks) : les notes sont liées à celles d'avant si `tied`. */
+function beatsOfLength(model: Draft<Beat>, ticks: number, tied: boolean): Draft<Beat>[] {
+  return ticksToDurations(ticks).map((d, i) => {
+    const b = createBeat(d.duration) as Draft<Beat>;
+    b.dots = d.dots as 0 | 1;
+    const tie = tied || i > 0;
+    b.notes = model.notes.map((n) => (tie ? { ...n, tie: true, effects: {} } : { ...n, effects: { ...n.effects } })) as Draft<Beat>['notes'];
+    if (!tie) b.effects = { ...model.effects };
+    return b;
+  });
+}
+
+/**
+ * Reporte ce qui dépasse de la mesure au début de la mesure suivante, dans cette piste
+ * seulement. Une note à cheval sur la barre est coupée en deux et liée. Si la mesure
+ * suivante déborde à son tour, ses silences de fin absorbent le surplus ; sinon on
+ * recommence plus loin, et une mesure est ajoutée à la fin du morceau s'il le faut.
+ */
+export function spillOverflow(s: EditorState, trackIndex: number, barIndex: number): EditorState {
+  return withSong(s, (song) => {
+    const track = song.tracks[trackIndex];
+    if (!track) return;
+    const voices = track.bars[barIndex]?.voices.length ?? 0;
+    for (let v = 0; v < voices; v++) {
+      for (let b = barIndex; b < song.masterBars.length; b++) {
+        const cap = barCapacityTicks(song.masterBars[b] as MasterBar);
+        ensureVoice(track.bars[b], v);
+        const voice = track.bars[b].voices[v];
+        if (voiceTicks(voice as never) <= cap) break;
+        // Les silences automatiques ne sont que du remplissage : ils cèdent la place en premier.
+        voice.beats = voice.beats.filter((x) => !x.autoRest);
+        if (b > barIndex) absorbTrailingRests(voice.beats, voiceTicks(voice as never) - cap);
+        if (voiceTicks(voice as never) <= cap) break;
+        // Découpe à la barre de mesure.
+        const keep: Draft<Beat>[] = [];
+        const moved: Draft<Beat>[] = [];
+        let pos = 0;
+        for (const beat of voice.beats) {
+          const len = beatTicks(beat);
+          if (pos + len <= cap) keep.push(beat);
+          else if (pos >= cap || beat.tuplet) moved.push(beat);
+          else {
+            keep.push(...beatsOfLength(beat, cap - pos, false));
+            moved.push(...beatsOfLength(beat, pos + len - cap, true));
+          }
+          pos += len;
+        }
+        voice.beats = keep;
+        if (b + 1 >= song.masterBars.length) {
+          song.masterBars.push(createMasterBar(song.masterBars[b] as MasterBar) as Draft<MasterBar>);
+          for (const t of song.tracks) t.bars.push(createBar() as Draft<Bar>);
+        }
+        ensureVoice(track.bars[b + 1], v);
+        const next = track.bars[b + 1].voices[v];
+        next.beats = [...moved, ...next.beats.filter((x) => !x.autoRest)];
+      }
+    }
+  });
+}
+
+/** Retire ou raccourcit les silences de fin d'une voix pour gagner `excess` ticks (au plus). */
+function absorbTrailingRests(beats: Draft<Beat>[], excess: number) {
+  while (excess > 0 && beats.length && beats[beats.length - 1].notes.length === 0) {
+    const last = beats.pop()!;
+    const len = beatTicks(last);
+    if (len > excess) {
+      beats.push(...beatsOfLength(last, len - excess, false));
+      excess = 0;
+    } else excess -= len;
+  }
 }
