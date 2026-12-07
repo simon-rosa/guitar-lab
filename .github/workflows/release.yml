@@ -1,8 +1,9 @@
 name: Release
 
-# Construit les installeurs desktop (Windows, macOS, Linux) et les publie
-# dans une release GitHub en brouillon.
-# Déclenchement : pousser un tag « v0.1.0 », ou lancer le workflow à la main.
+# Builds the desktop installers and publishes them in a draft GitHub release.
+# Trigger: push a tag such as v0.1.0, or run the workflow by hand.
+# macOS and Linux go through tauri-action; the Windows installer is built
+# separately and signed by SignPath (see CODE_SIGNING_POLICY.md).
 
 on:
   push:
@@ -18,8 +19,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: windows-latest
-            args: ''
           - platform: macos-latest
             args: '--target universal-apple-darwin'
           - platform: ubuntu-22.04
@@ -41,7 +40,7 @@ jobs:
         with:
           workspaces: apps/desktop/src-tauri
 
-      - name: Dépendances système (Linux)
+      - name: System dependencies (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: |
           sudo apt-get update
@@ -56,7 +55,67 @@ jobs:
           projectPath: apps/desktop
           tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
           releaseName: Guitar Lab v__VERSION__
-          releaseBody: Installeurs de Guitar Lab. Sous Windows, prenez le fichier « -setup.exe ».
+          releaseBody: Guitar Lab installers. On Windows, take the "-setup.exe" file.
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
+
+  windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+
+      - run: npm ci
+
+      - name: Build the NSIS installer
+        working-directory: apps/desktop
+        run: npx tauri build --bundles nsis
+
+      - name: Upload the unsigned installer
+        id: upload-unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-unsigned
+          path: apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe
+
+      # Free signing by SignPath Foundation. Needs the repository variables
+      # SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG and the secret
+      # SIGNPATH_API_TOKEN (see CODE_SIGNING_POLICY.md).
+      - name: Sign the installer (SignPath)
+        id: sign
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Attach to the draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          [ "${GITHUB_REF_TYPE}" = "tag" ] || TAG="v$(node -p "require('./apps/desktop/package.json').version")"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --draft --title "Guitar Lab $TAG" --notes "Guitar Lab installers. On Windows, take the \"-setup.exe\" file."
+          if [ -d signed ]; then FILES=(signed/*-setup.exe); else FILES=(apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe); fi
+          gh release upload "$TAG" "${FILES[@]}" --clobber

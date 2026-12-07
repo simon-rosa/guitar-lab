@@ -132,6 +132,9 @@ Guitar Lab is free software, published under the **GNU Affero General Public Lic
 - If you modify Guitar Lab and offer it to others, including as an **online service**, you must publish your modified code under the same licence.
 - The licences of third-party components (alphaTab, fonts, sounds, libraries) are listed in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
 - To contribute, see [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- Windows installers are signed: see [`CODE_SIGNING_POLICY.md`](CODE_SIGNING_POLICY.md).
 - A separate commercial licence, without the obligation to publish your code, may be offered to companies: contact the author.
 
 Copyright © 2026 Simon Rosa.
+
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org) (once the project is accepted into the programme).
