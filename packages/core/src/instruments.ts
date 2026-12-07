@@ -1,4 +1,5 @@
 import type { InstrumentKind } from './model';
+import { tl } from './i18n';
 
 /** Les 128 programmes General MIDI (noms courts, en anglais comme le standard). */
 export const GM_PROGRAMS = [
@@ -31,28 +32,28 @@ export interface InstrumentPreset {
 }
 
 export const INSTRUMENT_PRESETS: InstrumentPreset[] = [
-  { id: 'eg-clean', name: 'Guitare électrique (clean)', kind: 'guitar', program: 27, tuningId: 'standard' },
-  { id: 'eg-drive', name: 'Guitare électrique (saturée)', kind: 'guitar', program: 29, tuningId: 'standard' },
-  { id: 'eg-dist', name: 'Guitare électrique (distorsion)', kind: 'guitar', program: 30, tuningId: 'standard' },
-  { id: 'ag-steel', name: 'Guitare folk (acier)', kind: 'guitar', program: 25, tuningId: 'standard' },
-  { id: 'ag-nylon', name: 'Guitare classique (nylon)', kind: 'guitar', program: 24, tuningId: 'standard' },
-  { id: 'eg-7', name: 'Guitare 7 cordes', kind: 'guitar', program: 30, tuningId: '7-standard' },
-  { id: 'eg-8', name: 'Guitare 8 cordes', kind: 'guitar', program: 30, tuningId: '8-standard' },
-  { id: 'bass-finger', name: 'Basse (doigts)', kind: 'bass', program: 33, tuningId: 'bass-4' },
-  { id: 'bass-pick', name: 'Basse (médiator)', kind: 'bass', program: 34, tuningId: 'bass-4' },
-  { id: 'bass-5', name: 'Basse 5 cordes', kind: 'bass', program: 33, tuningId: 'bass-5' },
-  { id: 'bass-slap', name: 'Basse slap', kind: 'bass', program: 36, tuningId: 'bass-4' },
-  { id: 'drums', name: 'Batterie', kind: 'drums', program: 0, tuningId: 'standard' },
-  { id: 'synth-lead', name: 'Synthé lead', kind: 'synth', program: 81, tuningId: 'standard' },
-  { id: 'synth-pad', name: 'Synthé nappe (pad)', kind: 'synth', program: 89, tuningId: 'standard' },
-  { id: 'synth-bass', name: 'Basse synthé', kind: 'bass', program: 38, tuningId: 'bass-4' },
-  { id: 'piano', name: 'Piano', kind: 'keys', program: 0, tuningId: 'standard' },
-  { id: 'voice', name: 'Voix', kind: 'voice', program: 53, tuningId: 'standard' },
-  { id: 'strings', name: 'Cordes (ensemble)', kind: 'strings', program: 48, tuningId: 'standard' },
-  { id: 'trumpet', name: 'Trompette en Si♭', kind: 'brass', program: 56, tuningId: 'standard', displayTranspose: 2 },
-  { id: 'alto-sax', name: 'Saxophone alto en Mi♭', kind: 'brass', program: 65, tuningId: 'standard', displayTranspose: 9 },
-  { id: 'tenor-sax', name: 'Saxophone ténor en Si♭', kind: 'brass', program: 66, tuningId: 'standard', displayTranspose: 14 },
-  { id: 'ukulele', name: 'Ukulélé', kind: 'guitar', program: 24, tuningId: 'ukulele', displayTranspose: 0 },
+  { id: 'eg-clean', name: tl('Guitare électrique (clean)'), kind: 'guitar', program: 27, tuningId: 'standard' },
+  { id: 'eg-drive', name: tl('Guitare électrique (saturée)'), kind: 'guitar', program: 29, tuningId: 'standard' },
+  { id: 'eg-dist', name: tl('Guitare électrique (distorsion)'), kind: 'guitar', program: 30, tuningId: 'standard' },
+  { id: 'ag-steel', name: tl('Guitare folk (acier)'), kind: 'guitar', program: 25, tuningId: 'standard' },
+  { id: 'ag-nylon', name: tl('Guitare classique (nylon)'), kind: 'guitar', program: 24, tuningId: 'standard' },
+  { id: 'eg-7', name: tl('Guitare 7 cordes'), kind: 'guitar', program: 30, tuningId: '7-standard' },
+  { id: 'eg-8', name: tl('Guitare 8 cordes'), kind: 'guitar', program: 30, tuningId: '8-standard' },
+  { id: 'bass-finger', name: tl('Basse (doigts)'), kind: 'bass', program: 33, tuningId: 'bass-4' },
+  { id: 'bass-pick', name: tl('Basse (médiator)'), kind: 'bass', program: 34, tuningId: 'bass-4' },
+  { id: 'bass-5', name: tl('Basse 5 cordes'), kind: 'bass', program: 33, tuningId: 'bass-5' },
+  { id: 'bass-slap', name: tl('Basse slap'), kind: 'bass', program: 36, tuningId: 'bass-4' },
+  { id: 'drums', name: tl('Batterie'), kind: 'drums', program: 0, tuningId: 'standard' },
+  { id: 'synth-lead', name: tl('Synthé lead'), kind: 'synth', program: 81, tuningId: 'standard' },
+  { id: 'synth-pad', name: tl('Synthé nappe (pad)'), kind: 'synth', program: 89, tuningId: 'standard' },
+  { id: 'synth-bass', name: tl('Basse synthé'), kind: 'bass', program: 38, tuningId: 'bass-4' },
+  { id: 'piano', name: tl('Piano'), kind: 'keys', program: 0, tuningId: 'standard' },
+  { id: 'voice', name: tl('Voix'), kind: 'voice', program: 53, tuningId: 'standard' },
+  { id: 'strings', name: tl('Cordes (ensemble)'), kind: 'strings', program: 48, tuningId: 'standard' },
+  { id: 'trumpet', name: tl('Trompette en Si♭'), kind: 'brass', program: 56, tuningId: 'standard', displayTranspose: 2 },
+  { id: 'alto-sax', name: tl('Saxophone alto en Mi♭'), kind: 'brass', program: 65, tuningId: 'standard', displayTranspose: 9 },
+  { id: 'tenor-sax', name: tl('Saxophone ténor en Si♭'), kind: 'brass', program: 66, tuningId: 'standard', displayTranspose: 14 },
+  { id: 'ukulele', name: tl('Ukulélé'), kind: 'guitar', program: 24, tuningId: 'ukulele', displayTranspose: 0 },
 ];
 
 /** Couleurs de pistes par défaut (cycle). */
@@ -79,66 +80,66 @@ export interface InstrumentTone {
 }
 
 export const GUITAR_TONES: InstrumentTone[] = [
-  { program: 27, name: 'Électrique clean', hint: 'Son clair, sans saturation' },
-  { program: 26, name: 'Électrique jazz', hint: 'Clair, rond et doux' },
-  { program: 29, name: 'Crunch / overdrive', hint: 'Légèrement saturé, rock' },
-  { program: 30, name: 'Distorsion / métal', hint: 'Très saturé, riffs et power chords' },
-  { program: 28, name: 'Électrique étouffée', hint: 'Palm mute permanent, funk' },
-  { program: 25, name: 'Folk (cordes acier)', hint: 'Acoustique brillante' },
-  { program: 24, name: 'Classique (nylon)', hint: 'Acoustique douce' },
-  { program: 31, name: 'Harmoniques', hint: 'Effets d’harmoniques' },
+  { program: 27, name: tl('Électrique clean'), hint: tl('Son clair, sans saturation') },
+  { program: 26, name: tl('Électrique jazz'), hint: tl('Clair, rond et doux') },
+  { program: 29, name: tl('Crunch / overdrive'), hint: tl('Légèrement saturé, rock') },
+  { program: 30, name: tl('Distorsion / métal'), hint: tl('Très saturé, riffs et power chords') },
+  { program: 28, name: tl('Électrique étouffée'), hint: tl('Palm mute permanent, funk') },
+  { program: 25, name: tl('Folk (cordes acier)'), hint: tl('Acoustique brillante') },
+  { program: 24, name: tl('Classique (nylon)'), hint: tl('Acoustique douce') },
+  { program: 31, name: tl('Harmoniques'), hint: tl('Effets d’harmoniques') },
 ];
 
 export const BASS_TONES: InstrumentTone[] = [
-  { program: 33, name: 'Basse aux doigts', hint: 'Son rond' },
-  { program: 34, name: 'Basse au médiator', hint: 'Attaque marquée, rock' },
-  { program: 35, name: 'Fretless', hint: 'Sans frettes, chantante' },
-  { program: 36, name: 'Slap', hint: 'Funk, percussive' },
-  { program: 32, name: 'Contrebasse', hint: 'Acoustique, jazz' },
-  { program: 38, name: 'Synthé basse', hint: 'Électronique' },
+  { program: 33, name: tl('Basse aux doigts'), hint: tl('Son rond') },
+  { program: 34, name: tl('Basse au médiator'), hint: tl('Attaque marquée, rock') },
+  { program: 35, name: tl('Fretless'), hint: tl('Sans frettes, chantante') },
+  { program: 36, name: tl('Slap'), hint: tl('Funk, percussive') },
+  { program: 32, name: tl('Contrebasse'), hint: tl('Acoustique, jazz') },
+  { program: 38, name: tl('Synthé basse'), hint: tl('Électronique') },
 ];
 
 export const SYNTH_TONES: InstrumentTone[] = [
-  { program: 81, name: 'Lead dents de scie', hint: 'Lead brillant et mordant (saw)' },
-  { program: 80, name: 'Lead carré', hint: 'Lead creux, rétro (square)' },
-  { program: 87, name: 'Basse + lead', hint: 'Lead épais doublé à l’octave' },
-  { program: 86, name: 'Lead quintes', hint: 'Dents de scie en quintes' },
-  { program: 84, name: 'Lead saturé', hint: 'Lead distordu (charang)' },
-  { program: 90, name: 'Polysynth', hint: 'Accords synthé, stabs' },
-  { program: 89, name: 'Nappe chaude', hint: 'Pad doux et large' },
-  { program: 95, name: 'Nappe balayée', hint: 'Pad avec filtre qui s’ouvre (sweep)' },
-  { program: 94, name: 'Nappe halo', hint: 'Pad aérien' },
-  { program: 93, name: 'Nappe métallique', hint: 'Pad brillant, métallique' },
-  { program: 88, name: 'Nappe fantasia', hint: 'Pad cristallin' },
-  { program: 92, name: 'Verre frotté', hint: 'Pad glacé' },
-  { program: 99, name: 'Atmosphère', hint: 'Ambiance' },
-  { program: 100, name: 'Brillance', hint: 'Ambiance lumineuse' },
-  { program: 102, name: 'Gouttes en écho', hint: 'Effet, échos' },
-  { program: 103, name: 'Étoiles', hint: 'Effet scintillant' },
-  { program: 38, name: 'Basse synthé 1', hint: 'Basse électronique ronde' },
-  { program: 39, name: 'Basse synthé 2', hint: 'Basse électronique plus dure' },
-  { program: 62, name: 'Cuivres synthé', hint: 'Stabs de cuivres synthé' },
-  { program: 50, name: 'Cordes synthé', hint: 'Nappe de cordes synthétiques' },
+  { program: 81, name: tl('Lead dents de scie'), hint: tl('Lead brillant et mordant (saw)') },
+  { program: 80, name: tl('Lead carré'), hint: tl('Lead creux, rétro (square)') },
+  { program: 87, name: tl('Basse + lead'), hint: tl('Lead épais doublé à l’octave') },
+  { program: 86, name: tl('Lead quintes'), hint: tl('Dents de scie en quintes') },
+  { program: 84, name: tl('Lead saturé'), hint: tl('Lead distordu (charang)') },
+  { program: 90, name: tl('Polysynth'), hint: tl('Accords synthé, stabs') },
+  { program: 89, name: tl('Nappe chaude'), hint: tl('Pad doux et large') },
+  { program: 95, name: tl('Nappe balayée'), hint: tl('Pad avec filtre qui s’ouvre (sweep)') },
+  { program: 94, name: tl('Nappe halo'), hint: tl('Pad aérien') },
+  { program: 93, name: tl('Nappe métallique'), hint: tl('Pad brillant, métallique') },
+  { program: 88, name: tl('Nappe fantasia'), hint: tl('Pad cristallin') },
+  { program: 92, name: tl('Verre frotté'), hint: tl('Pad glacé') },
+  { program: 99, name: tl('Atmosphère'), hint: tl('Ambiance') },
+  { program: 100, name: tl('Brillance'), hint: tl('Ambiance lumineuse') },
+  { program: 102, name: tl('Gouttes en écho'), hint: tl('Effet, échos') },
+  { program: 103, name: tl('Étoiles'), hint: tl('Effet scintillant') },
+  { program: 38, name: tl('Basse synthé 1'), hint: tl('Basse électronique ronde') },
+  { program: 39, name: tl('Basse synthé 2'), hint: tl('Basse électronique plus dure') },
+  { program: 62, name: tl('Cuivres synthé'), hint: tl('Stabs de cuivres synthé') },
+  { program: 50, name: tl('Cordes synthé'), hint: tl('Nappe de cordes synthétiques') },
 ];
 
 export const KEYS_TONES: InstrumentTone[] = [
-  { program: 0, name: 'Piano', hint: 'Piano à queue' },
-  { program: 4, name: 'Piano électrique', hint: 'Rhodes, son doux' },
-  { program: 5, name: 'Piano FM', hint: 'Piano électrique années 80' },
-  { program: 16, name: 'Orgue', hint: 'Orgue à roues phoniques' },
-  { program: 17, name: 'Orgue percussif', hint: 'Orgue avec attaque' },
-  { program: 18, name: 'Orgue rock', hint: 'Orgue saturé' },
+  { program: 0, name: tl('Piano'), hint: tl('Piano à queue') },
+  { program: 4, name: tl('Piano électrique'), hint: tl('Rhodes, son doux') },
+  { program: 5, name: tl('Piano FM'), hint: tl('Piano électrique années 80') },
+  { program: 16, name: tl('Orgue'), hint: tl('Orgue à roues phoniques') },
+  { program: 17, name: tl('Orgue percussif'), hint: tl('Orgue avec attaque') },
+  { program: 18, name: tl('Orgue rock'), hint: tl('Orgue saturé') },
 ];
 
 /** Un seul kit de batterie : la banque SONiVOX n'en propose pas d'autre. */
-export const DRUM_KITS: InstrumentTone[] = [{ program: 0, name: 'Standard', hint: 'Batterie acoustique' }];
+export const DRUM_KITS: InstrumentTone[] = [{ program: 0, name: tl('Standard'), hint: tl('Batterie acoustique') }];
 
 export function tonesFor(kind: InstrumentKind): InstrumentTone[] {
   switch (kind) {
     case 'guitar':
       return GUITAR_TONES;
     case 'bass':
-      return [...BASS_TONES, { program: 39, name: 'Synthé basse 2', hint: 'Électronique, plus dure' }];
+      return [...BASS_TONES, { program: 39, name: tl('Synthé basse 2'), hint: tl('Électronique, plus dure') }];
     case 'synth':
       return SYNTH_TONES;
     case 'keys':

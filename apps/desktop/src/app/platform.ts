@@ -1,3 +1,4 @@
+import { tl } from '@guitar-lab/core';
 /**
  * Accès aux fichiers : boîtes de dialogue natives sous Tauri,
  * sélecteur de fichier et téléchargement dans le navigateur.
@@ -58,14 +59,14 @@ export async function saveFile(suggestedName: string, data: Uint8Array | string,
   }
   if (isPreview()) {
     const downloads = (await claudeHost()!.use('downloads')) as { save: (r: { filename: string; data: Blob }) => Promise<unknown> } | null;
-    if (!downloads) throw new Error('Le téléchargement n’est pas disponible dans cet aperçu.');
+    if (!downloads) throw new Error(tl('Le téléchargement n’est pas disponible dans cet aperçu.'));
     try {
       await downloads.save({ filename: suggestedName, data: new Blob([new Uint8Array(bytes)]) });
       return suggestedName;
     } catch (e) {
       const code = (e as { code?: string }).code;
       if (code === 'declined') return null;
-      throw new Error((e as { message?: string }).message ?? 'téléchargement refusé');
+      throw new Error((e as { message?: string }).message ?? tl('téléchargement refusé'));
     }
   }
   const blob = new Blob([new Uint8Array(bytes)], { type: mime });

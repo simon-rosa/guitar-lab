@@ -25,7 +25,7 @@ describe('registre', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('pointe vers des fichiers qui existent', () => {
+  it('points to files that exist', () => {
     const missing = FEATURES.map((f) => f.module.split(' + ')[0]).filter((p) => !existsSync(repoRoot + p));
     expect(missing).toEqual([]);
   });

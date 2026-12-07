@@ -1,135 +1,137 @@
 # Guitar Lab
 
-Éditeur de tablatures et de partitions pour guitaristes, bassistes et musiciens professionnels. Il a l'ambition de Guitar Pro avec une saisie plus rapide, un format ouvert et une version web.
+A tab and score editor for guitarists, bassists and professional musicians. It aims at Guitar Pro's ambition, with faster input, an open file format and a web version.
 
-- **Desktop** : Tauri 2 (Rust), sous Windows, macOS et Linux.
-- **Web** : la même interface tourne dans le navigateur.
-- **Rendu et lecture** : [alphaTab](https://alphatab.net) (MPL-2.0), police Bravura, SoundFont SONiVOX.
-- **Effets maison** : ampli et réverbération par piste, calculés dans le synthétiseur d'alphaTab (voir « Son » plus bas).
-- **Police de l'interface** : Atkinson Hyperlegible Next (SIL OFL, licence dans `apps/desktop/public/font/`).
+> The interface is available in **English and French**: View → Language. The documentation is in English.
 
-## Démarrer
+- **Desktop**: Tauri 2 (Rust), on Windows, macOS and Linux.
+- **Web**: the same interface runs in the browser.
+- **Rendering and playback**: [alphaTab](https://alphatab.net) (MPL-2.0), Bravura font, SONiVOX SoundFont.
+- **Home-made effects**: per-track amp and reverb, computed inside alphaTab's synthesizer (see "Sound" below).
+- **Interface font**: Atkinson Hyperlegible Next (SIL OFL, licence in `apps/desktop/public/font/`).
+
+## Getting started
 
 ```bash
 npm install
-npm run dev          # version web sur http://localhost:1420
-npm run tauri dev    # application desktop (Rust + prérequis Tauri requis)
-npm run tauri build  # installeurs desktop
+npm run dev          # web version on http://localhost:1420
+npm run tauri dev    # desktop application (requires Rust + Tauri prerequisites)
+npm run tauri build  # desktop installers
 ```
 
-**Installeurs** : poussez un tag (`git tag v0.1.0 && git push --tags`) ou lancez le workflow « Release » dans l'onglet Actions. GitHub construit alors les installeurs Windows (`-setup.exe`), macOS et Linux, et les dépose dans une release en brouillon.
+**Installers**: push a tag (`git tag v0.1.0 && git push --tags`) or run the "Release" workflow in the Actions tab. GitHub then builds the Windows (`-setup.exe`), macOS and Linux installers and puts them in a draft release.
 
-Prérequis desktop : [Rust](https://rustup.rs) et les [dépendances système de Tauri](https://v2.tauri.app/start/prerequisites/) (WebKitGTK sous Linux, WebView2 sous Windows, Xcode CLT sous macOS).
+Desktop prerequisites: [Rust](https://rustup.rs) and the [Tauri system dependencies](https://v2.tauri.app/start/prerequisites/) (WebKitGTK on Linux, WebView2 on Windows, Xcode CLT on macOS).
 
-## Vérifier
+## Checking
 
 ```bash
-npm test             # tests TypeScript (cœur, passerelle alphaTab, features)
-npm run typecheck    # vérification des types de tout le monorepo
-npm run test:rust    # tests du backend Rust
-npm run docs:features  # régénère docs/FEATURES.md depuis le registre
+npm test             # TypeScript tests (core, alphaTab bridge, features)
+npm run typecheck    # type checking of the whole monorepo
+npm run test:rust    # Rust backend tests
+npm run docs:features  # regenerates docs/FEATURES.md from the registry
 ```
 
-Les scripts de `apps/desktop/e2e` se lancent avec Node et Playwright contre `npm run dev` (Chrome requis).
+The scripts in `apps/desktop/e2e` run with Node and Playwright against `npm run dev` (Chrome required). Use `locale: 'fr-FR'` for the scripts that look for French labels.
 
-## Ce qui marche aujourd'hui
+## What works today
 
-Tout le MVP du cahier des charges est terminé (31 fonctionnalités faites sur 31 ; sur les 108 prévues : 43 faites, 29 partielles — voir docs/FEATURES.md) :
+The whole MVP of the specification is done (31 of 31 features; out of the 108 planned: 43 done, 29 partial — see docs/FEATURES.md):
 
-- **Saisie à la souris.** Cliquez sur une corde de la grande tablature : un sélecteur propose les frettes 0 à 24 (avec le nom de la note), les durées, silence et note étouffée. Le curseur avance tout seul pour enchaîner une mélodie.
-- **Saisie au clavier sans souris.** Chiffres = frette (deux chiffres rapides = 10 à 36), flèches = temps et cordes, `=`/`-` = durée. Les techniques ont des lettres (`h` hammer, `s` slide, `b` bend, `v` vibrato, `p` palm mute, `x` étouffée…).
-- **Barre d'outils claire** : durées nommées (ronde, blanche, noire…), techniques en toutes lettres, signature rythmique et tempo modifiables directement. Guide de démarrage au premier lancement (F1 pour le rouvrir).
-- **Tablature et partition liées**, multi-pistes, 4 voix, accordages de 4 à 10 cordes, capo, transposition qui change de corde au besoin.
-- **Mesures** : signature, armure, tempo, reprises, fins alternatives, sections, anacrouse, remplissage automatique par des silences.
-- **Édition** : copier/couper/coller sur plusieurs mesures, annulation illimitée.
-- **Lecture** : SoundFont, curseur, mixeur (volume, pan, solo, muet), métronome, décompte, vitesse de 25 à 200 %, boucle avec accélération progressive (+5 % par tour), manche virtuel.
-- **Formats** : natif `.glab` (JSON ouvert). Import Guitar Pro 3 à 8, MusicXML, MIDI et tab texte ; export `.gp`, MIDI, tab texte et PDF.
-- **Interface** : thèmes clair, sombre et scène, raccourcis configurables (avec un préréglage Guitar Pro), palette de commandes `Ctrl+K`, accordeur au micro, saisie MIDI, sauvegarde automatique.
+- **Mouse input.** Click a string in the large tab: a picker offers frets 0 to 24 (with the note name), durations, rest and dead note. The cursor advances by itself so you can chain a melody.
+- **Keyboard input, no mouse.** Digits = fret (two quick digits = 10 to 36), arrows = beats and strings, `=`/`-` = duration. Techniques have letters (`h` hammer, `s` slide, `b` bend, `v` vibrato, `p` palm mute, `x` dead note…).
+- **A clear toolbar**: named durations (whole, half, quarter…), techniques spelled out, time signature and tempo editable in place. Quick-start guide on first launch (F1 to reopen it).
+- **Linked tab and score**, multiple tracks, 4 voices, 4 to 10 string tunings, capo, transposition that changes string when needed.
+- **Bars**: time signature, key signature, tempo, repeats, alternate endings, sections, pickup bar, automatic filling with rests.
+- **Editing**: copy/cut/paste across several bars, unlimited undo.
+- **Playback**: SoundFont, cursor, mixer (volume, pan, solo, mute), metronome, count-in, speed from 25 to 200%, loop with gradual speed-up (+5% per pass), virtual fretboard.
+- **Formats**: native `.glab` (open JSON). Import of Guitar Pro 3 to 8, MusicXML, MIDI and text tab; export to `.gp`, MIDI, text tab and PDF.
+- **Interface**: light, dark and stage themes, configurable shortcuts (with a Guitar Pro preset), `Ctrl+K` command palette, microphone tuner, MIDI input, automatic saving, English and French.
 
-### Direction artistique « Atelier » (v0.6.0)
+### "Atelier" art direction (v0.6.0)
 
-L'interface reprend les matériaux d'une guitare plutôt que les codes d'un logiciel de partition :
+The interface borrows the materials of a guitar rather than the codes of notation software:
 
-- **Braise** (thème sombre par défaut) : charbon chaud et crème, comme la face avant d'un ampli. **Crème** (thème clair) : papier chaud, encre brune. **Scène** : noir et blanc, gros caractères.
-- **Vermillon** = édition : curseur, sélection ; un outil actif s'allume d'un point vermillon, comme le voyant d'un ampli (pas de tuile teintée). **Crème** = lecture : bouton Lecture, tête de lecture, notes jouées, boucle et métronome actifs. On voit d'un coup d'œil si l'on écrit ou si ça joue.
-- Chaque piste montre ses cordes en filets (6 pour une guitare, 4 pour une basse) ; seule la piste active déplie ses réglages (son, ampli, réverbération).
-- Durées dessinées avec la police de gravure Bravura, icônes au trait, raccourcis lisibles (`Ctrl+↑` plutôt que `Ctrl+ArrowUp`).
-- Ergonomie : cibles de 32 px et plus pour les gestes fréquents, contraste WCAG AA vérifié par axe dans les trois thèmes, focus clavier toujours visible, focus sur le premier champ à l'ouverture d'une fenêtre, animations coupées si le système le demande.
+- **Braise** (default dark theme): warm charcoal and cream, like the front panel of an amp. **Crème** (light theme): warm paper, brown ink. **Stage**: black and white, big type.
+- **Vermilion** = editing: cursor, selection; an active tool lights up with a vermilion dot, like an amp's indicator (no tinted tile). **Cream** = playback: Play button, playhead, played notes, active loop and metronome. You see at a glance whether you are writing or playing.
+- Each track shows its strings as thin lines (6 for a guitar, 4 for a bass); only the active track unfolds its settings (sound, amp, reverb).
+- Durations drawn with the Bravura engraving font, line icons, readable shortcuts (`Ctrl+↑` rather than `Ctrl+ArrowUp`).
+- Ergonomics: targets of 32 px and more for frequent gestures, WCAG AA contrast checked by axe in the three themes, keyboard focus always visible, focus on the first field when a window opens, animations off if the system asks for it.
 
-### Depuis la v0.3 (version actuelle : 0.6.6)
+### Since v0.3 (current version: 0.6.7)
 
-**Écriture**
-- Sélecteur de cases compact (une barre sous la portée), ouvert au clic, au double-clic ou jamais.
-- Sélection à la souris en glissant, duplication d'une mesure (`Ctrl+D`), déplacement des mesures par glisser-déposer (poignée ⠿) ou `Alt+Maj+←/→`.
-- Clic droit → « Insérer une note après » (`Maj+I`) : un temps vide s'ouvre au milieu d'une mélodie sans tout réécrire.
-- Écran partagé (Affichage, Ctrl+\ ou Ctrl+Maj+D) : deux pistes côte à côte, comme le « Split Editor » de VS Code ; chaque volet est modifiable, ils défilent ensemble (ou séparément), la mesure jouée est surlignée dans le volet droit.
-- Le bouton + au début de chaque mesure ajoute une mesure vide après ou avant cette mesure (utile pour en mettre une avant la première), dans toutes les pistes (tout le morceau se décale) ou dans la piste affichée seulement (les autres pistes ne bougent pas et reçoivent une mesure vide à la fin). Aussi au clic droit. Ctrl+Z annule.
-- Le bouton − propose les mêmes choix pour supprimer une mesure : dans toutes les pistes (tout le morceau recule), ou dans la piste affichée seulement (seule cette piste recule ; une dernière mesure vide partout est retirée).
-- Bibliothèque d'accords (`C`) : 18 types, positions calculées pour l'accordage et le capo.
-- Bends et slides réglables finement (bend, relâché, pré-bend… au quart de ton près), joués exactement comme écrits.
-- D.C., D.S., Coda, Fine : affichés et respectés à la lecture.
-- Mesures complétées automatiquement par des silences, et remplissage affiché en temps (« 3½ / 4 temps »).
-- Numéro au-dessus de chaque mesure.
+**Writing**
+- Compact fret picker (a bar under the staff), opened on click, on double-click or never.
+- Mouse selection by dragging, bar duplication (`Ctrl+D`), moving bars by drag and drop (⠿ handle) or `Alt+Shift+←/→`.
+- Right-click → "Insert a note after" (`Shift+I`): an empty beat opens in the middle of a melody without rewriting everything.
+- Split screen (View, Ctrl+\ or Ctrl+Shift+D): two tracks side by side, like VS Code's "Split Editor"; each pane is editable, they scroll together (or separately), and the bar being played is highlighted in the right pane.
+- The + button at the start of each bar adds an empty bar after or before it (useful to put one before the first), in all tracks (the whole song shifts) or in the displayed track only (the other tracks do not move and get an empty bar at the end). Also on right-click. Ctrl+Z undoes.
+- The − button offers the same choices for deleting a bar: in all tracks (the whole song moves back), or in the displayed track only (only that track moves back; a last bar that is empty everywhere is removed).
+- Chord library (`C`): 18 types, positions computed for the tuning and capo.
+- Finely adjustable bends and slides (bend, release, pre-bend… to the quarter tone), played exactly as written.
+- D.C., D.S., Coda, Fine: displayed and honoured during playback.
+- Bars completed automatically with rests, and the filling shown in beats ("3½ / 4 beats").
+- Number above each bar.
 
-**Lecture**
-- Une mesure plus longue que sa signature (5 temps dans une mesure 4/4) est jouée en entier : toutes les pistes attendent sa fin, la signature affichée ne change pas, l'export MIDI et l'export audio suivent. Elle est entourée de pointillés (masquable dans Affichage) ; clic droit pour la passer en 5/4 ou reporter le surplus dans la mesure suivante.
-- ▶ part de la note sélectionnée ; un clic sur une note pendant la lecture y saute sans couper la musique.
-- Mixeur fiable : une piste remise après un muet, un solo ou un volume à 0 rejoue bien.
-- Plus de gel sur les morceaux longs.
+**Playback**
+- A bar longer than its signature (5 beats in a 4/4 bar) is played in full: all tracks wait for its end, the displayed signature does not change, MIDI and audio export follow. It is outlined with dots (can be hidden in View); right-click to turn it into 5/4 or carry the excess into the next bar.
+- ▶ starts from the selected note; clicking a note during playback jumps to it without stopping the music.
+- Reliable mixer: a track restored after a mute, a solo or a volume at 0 plays again.
+- No more freezing on long songs.
 
-**Fichiers**
-- Import MIDI (`.mid`, `.midi`, `.kar`) : une piste par instrument, accords placés sur les cordes avec une main compacte, triolets reconnus, jeu enregistré calé sur la grille, tempo, signatures, armures et repères ; guitare 7 ou 8 cordes et basse 5 cordes choisies si la tessiture le demande ; claviers et vents en partition seule.
-- « Mes morceaux » (`Ctrl+Maj+O`) : bibliothèque personnelle, favoris, récents, sauvegarde automatique.
-- Export audio WAV ou MP3 (`Ctrl+Maj+E`) avec le mixage, les amplis et la réverbération de chaque piste.
+**Files**
+- MIDI import (`.mid`, `.midi`, `.kar`): one track per instrument, chords placed on the strings with a compact hand, triplets recognised, recorded playing snapped to the grid, tempo, signatures, key signatures and markers; 7 or 8-string guitar and 5-string bass chosen if the range requires it; keyboards and winds as score only.
+- "My songs" (`Ctrl+Shift+O`): personal library, favourites, recent files, automatic saving.
+- WAV or MP3 audio export (`Ctrl+Shift+E`) with the mix, amps and reverb of each track.
 
-**Assembler deux morceaux**
-- Fichier → Assembler avec un autre morceau (depuis Mes morceaux ou un fichier Guitar Pro, .glab…) : l'un puis l'autre, l'autre puis l'un, les deux en même temps (à partir d'une mesure), ou bloc par bloc comme un rebase interactif (blocs par sections ou par 4 / 8 mesures : garder, retirer, réordonner, dupliquer, jouer en même temps que le bloc d'avant).
-- Pistes : à part (par défaut), tout dans les pistes du morceau ouvert ou de l'autre, ou piste par piste (garder, verser dans une autre, ne pas reprendre).
-- Différences gérées : accordages (les notes changent de corde pour garder leur hauteur), tempos (changement de tempo au début de chaque partie), sections au début de chaque partie, renvois D.C./D.S. retirés, collisions (autre voix, garder ou remplacer) ; résumé avant d'assembler, Ctrl+Z, ou résultat dans un nouveau morceau.
+**Assembling two songs**
+- File → Assemble with another song (from My songs or a Guitar Pro file, .glab…): one then the other, the other then the one, both at the same time (from a given bar), or block by block like an interactive rebase (blocks by sections or by 4 / 8 bars: keep, remove, reorder, duplicate, play together with the previous block).
+- Tracks: separate (default), everything in the tracks of the open song or of the other, or track by track (keep, merge into another, do not take).
+- Differences handled: tunings (notes change string to keep their pitch), tempos (tempo change at the start of each part), sections at the start of each part, D.C./D.S. jumps removed, collisions (other voice, keep or replace); summary before assembling, Ctrl+Z, or result in a new song.
 
 **Transcription**
-- Outils → Transcrire un enregistrement : une mélodie jouée au micro (décompte et métronome au tempo du morceau) ou un fichier audio (WAV, MP3…) devient une tablature. Une note à la fois : hauteur (YIN), attaques (y compris hammer-on et slides), tempo estimé, calage en croches ou doubles croches, liaisons, et choix des cordes selon la position de la main. Les accords ne sont pas encore reconnus.
+- Tools → Transcribe a recording: a melody played into the microphone (count-in and metronome at the song's tempo) or an audio file (WAV, MP3…) becomes a tab. One note at a time: pitch (YIN), attacks (including hammer-ons and slides), estimated tempo, snapping to eighth or sixteenth notes, ties, and string choice according to hand position. Chords are not recognised yet.
 
-**Travailler à plusieurs (sans serveur)**
-- Commentaires sur les mesures (clic droit → Commenter la mesure) avec réponses et résolution ; bulle 💬 au-dessus de la mesure ; ils suivent la mesure quand on la déplace et voyagent dans le fichier .glab.
-- Fichier → Partager : envoyer le fichier, récupérer les commentaires d'une copie reçue (fusion sans doublons), MP3, tablature texte à coller.
-- Fichier → Historique des versions : une version à chaque enregistrement et toutes les 5 minutes de travail, versions nommées, restauration (l'état actuel est gardé avant), ouverture d'une copie.
-- Pas encore : lien d'écoute en ligne et co-édition en direct (il faut un serveur).
+**Working with others (no server)**
+- Comments on bars (right-click → Comment the bar) with replies and resolution; 💬 bubble above the bar; they follow the bar when it is moved and travel in the .glab file.
+- File → Share: send the file, get the comments of a received copy (merged without duplicates), MP3, text tab to paste.
+- File → Version history: a version at each save and every 5 minutes of work, named versions, restore (the current state is kept first), open a copy.
+- Not yet: an online listening link and live co-editing (a server is needed).
 
-**Aide**
-- Aide → Diagnostic du son : rapport à copier quand le son ne sort pas.
+**Help**
+- Help → Sound diagnostic: a report to copy when no sound comes out.
 
-## Son
+## Sound
 
-- **Sons** : banque SONiVOX (Apache-2.0) pour tous les instruments ; un garde-fou signale quand la lecture reste muette. Le type de piste « Synthé », les pianos électriques et les orgues utilisent les programmes General MIDI de cette banque. La batterie n'a qu'un kit (Standard).
-- **Ampli par piste** (panneau Pistes → Ampli) : Clean, Crunch, Lead, Métal, avec bouton Gain. Préampli égalisé, saturation suréchantillonnée ×4, noise gate, tone stack, baffle simulé ; volume égalisé d'un ampli à l'autre. Avec un ampli, partir du son « Électrique clean ».
-- **Réverbération** : salle choisie en bas de l'écran (Pièce, Studio, Salle, Grande salle — ballade 80s, Cathédrale) et quantité générale ; chaque piste règle sa part (panneau Pistes → Réverb). Réseau de 8 lignes à retard avec pré-délai et premières réflexions ; la queue s'éteint en entier à la fin des exports.
-- **Comment c'est fait** : le synthétiseur d'alphaTab mélange toutes les notes dans un seul tampon. `apps/desktop/vite/alphatabPatch.ts` le modifie au build pour rendre chaque piste dans son propre bus (moteur dans `vite/glReverb.js`) ; chaque remplacement vérifie le code d'origine, donc une mise à jour d'alphaTab incompatible fait échouer le build au lieu de couper les effets en silence. Réglages côté application : `apps/desktop/src/audio/synthReverb.ts`.
+- **Sounds**: SONiVOX bank (Apache-2.0) for all instruments; a safeguard flags when playback stays silent. The "Synth" track type, electric pianos and organs use this bank's General MIDI programs. Drums have a single kit (Standard).
+- **Amp per track** (Tracks panel → Amp): Clean, Crunch, Lead, Metal, with a Gain knob. Equalised preamp, 4× oversampled saturation, noise gate, tone stack, simulated cabinet; volume matched from one amp to another. With an amp, start from the "Clean electric" sound.
+- **Reverb**: room chosen at the bottom of the screen (Room, Studio, Hall, Large hall — 80s ballad, Cathedral) and overall amount; each track sets its own share (Tracks panel → Reverb). 8-line delay network with pre-delay and early reflections; the tail dies out completely at the end of exports.
+- **How it is made**: alphaTab's synthesizer mixes all the notes into a single buffer. `apps/desktop/vite/alphatabPatch.ts` modifies it at build time to render each track in its own bus (engine in `vite/glReverb.js`); each replacement checks the original code, so an incompatible alphaTab update fails the build instead of silently cutting the effects. Application-side settings: `apps/desktop/src/audio/synthReverb.ts`.
 
-Les features V1 et V2 sont en place sous forme de modules squelettes, avec leurs interfaces et la liste de ce qui reste à faire. L'état détaillé de chaque feature est dans **[docs/FEATURES.md](docs/FEATURES.md)**, ou dans l'app sous Aide → Feuille de route.
+The V1 and V2 features are in place as skeleton modules, with their interfaces and the list of what remains to do. The detailed state of each feature is in **[docs/FEATURES.md](docs/FEATURES.md)**, or in the app under Help → Roadmap.
 
 ## Structure
 
 ```
-packages/core             Modèle, édition, historique, formats (glab, alphaTex, ASCII, MIDI), raccourcis
-packages/alphatab-bridge  Song ⇄ alphaTab : rendu, import GP/MusicXML, export .gp
-packages/features         Registre des 107 features + modules V1/V2 (accordeur, MIDI, squelettes…)
-apps/desktop              Interface React + Vite ; src-tauri = backend Rust (audio, VST, MIDI, synchro)
-apps/desktop/vite         Patch d'alphaTab au build + moteur d'effets (ampli, réverbération)
-apps/desktop/e2e          Tests de bout en bout (Playwright) : lecture, bends, mixeur, amplis, réverbération…
-docs/                     Cahier des charges, architecture, liste des features
+packages/core             Model, editing, history, formats (glab, alphaTex, ASCII, MIDI), shortcuts
+packages/alphatab-bridge  Song ⇄ alphaTab: rendering, GP/MusicXML import, .gp export
+packages/features         Registry of the 107 features + V1/V2 modules (tuner, MIDI, skeletons…)
+apps/desktop              React + Vite interface; src-tauri = Rust backend (audio, VST, MIDI, sync)
+apps/desktop/vite         alphaTab build patch + effects engine (amp, reverb)
+apps/desktop/e2e          End-to-end tests (Playwright): playback, bends, mixer, amps, reverb…
+docs/                     Specification, architecture, feature list
 ```
 
-Voir [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The interface is translated through `packages/core/src/i18n.ts` (French strings are the keys) and `i18n-en.ts` (English).
 
 ## Licence
 
-Guitar Lab est un logiciel libre, publié sous la **GNU Affero General Public License v3 (AGPL-3.0-or-later)**. Le texte complet est dans [`LICENSE`](LICENSE).
+Guitar Lab is free software, published under the **GNU Affero General Public License v3 (AGPL-3.0-or-later)**. The full text is in [`LICENSE`](LICENSE).
 
-- Vous pouvez l'utiliser, l'étudier, le modifier et le redistribuer, gratuitement.
-- Si vous modifiez Guitar Lab et le proposez à d'autres, y compris comme **service en ligne**, vous devez publier votre code modifié sous la même licence.
-- Les licences des composants tiers (alphaTab, polices, sons, bibliothèques) sont listées dans [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
-- Pour contribuer, voir [`CONTRIBUTING.md`](CONTRIBUTING.md).
-- Une licence commerciale distincte, sans l'obligation de publier votre code, peut être proposée à des entreprises : contactez l'auteur.
+- You can use, study, modify and redistribute it, free of charge.
+- If you modify Guitar Lab and offer it to others, including as an **online service**, you must publish your modified code under the same licence.
+- The licences of third-party components (alphaTab, fonts, sounds, libraries) are listed in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+- To contribute, see [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- A separate commercial licence, without the obligation to publish your code, may be offered to companies: contact the author.
 
 Copyright © 2026 Simon Rosa.

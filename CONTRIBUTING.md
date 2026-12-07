@@ -1,44 +1,44 @@
-# Contribuer à Guitar Lab
+# Contributing to Guitar Lab
 
-Merci de votre intérêt ! Guitar Lab est un logiciel libre sous licence **AGPL-3.0-or-later** (voir `LICENSE`).
+Thank you for your interest! Guitar Lab is free software under the **AGPL-3.0-or-later** licence (see `LICENSE`).
 
-## Avant de commencer
+## Before you start
 
-- Ouvrez une *issue* pour proposer une fonctionnalité ou signaler un défaut, surtout si le changement est important.
-- Le projet est en français : les messages de l'interface, de l'aide et des commits sont en français.
-- Gardez les changements ciblés : un sujet par *pull request*.
+- Open an *issue* to propose a feature or report a defect, especially if the change is significant.
+- Code, documentation and commit messages are in English. The interface is available in English and French: French strings in the code are the translation keys (`tl('…')`), and their English version goes in `packages/core/src/i18n-en.ts`.
+- Keep changes focused: one topic per *pull request*.
 
-## Mettre en place
+## Setting up
 
 ```bash
 npm install
-npx tsc -p tsconfig.json     # vérification des types
-npx vitest run               # tests unitaires
-cd apps/desktop && npx vite --port 1420   # interface dans le navigateur
+npx tsc -p tsconfig.json     # type checking
+npx vitest run               # unit tests
+cd apps/desktop && npx vite --port 1420   # interface in the browser
 ```
 
-Les tests de bout en bout (Playwright) sont dans `apps/desktop/e2e/`. Si vous changez l'interface, joignez une capture et vérifiez les contrastes (`e2e/a11y-audit.mjs`).
+The end-to-end tests (Playwright) are in `apps/desktop/e2e/`. If you change the interface, attach a screenshot and check the contrast (`e2e/a11y-audit.mjs`).
 
-## Règles du projet
+## Project rules
 
-- **Accessibilité** : contrastes AA, focus visible, tout est utilisable au clavier.
-- **Attribution** : la mention « ♪ alphaTab.net » reste visible.
-- **Dépendances** : toute nouvelle dépendance doit avoir une licence compatible avec l'AGPL. Ajoutez-la à `THIRD_PARTY_LICENSES.md`.
-- Ajoutez ou mettez à jour les tests, l'aide intégrée et le README quand le comportement change.
+- **Accessibility**: AA contrast, visible focus, everything usable from the keyboard.
+- **Attribution**: the "♪ alphaTab.net" credit stays visible.
+- **Dependencies**: any new dependency must have a licence compatible with the AGPL. Add it to `THIRD_PARTY_LICENSES.md`.
+- Add or update the tests, the built-in help and the README when behaviour changes.
 
-## Accord de contribution (CLA)
+## Contribution agreement (CLA)
 
-Pour que le projet puisse rester libre tout en proposant aussi une licence commerciale à des entreprises, chaque contribution doit être accompagnée de l'accord suivant. En ouvrant une *pull request*, vous confirmez que :
+So that the project can stay free while also offering a commercial licence to companies, every contribution must come with the following agreement. By opening a *pull request*, you confirm that:
 
-1. Vous êtes l'auteur de votre contribution, ou vous avez le droit de la proposer, et elle ne viole pas les droits d'un tiers.
-2. Vous conservez la propriété de vos droits d'auteur.
-3. Vous accordez à Simon Rosa, titulaire du projet, une licence mondiale, perpétuelle, gratuite et non exclusive pour utiliser, modifier, reproduire, distribuer et **concéder en sous-licence** votre contribution, y compris sous d'autres licences, notamment une licence commerciale.
-4. Votre contribution est aussi publiée sous la licence AGPL-3.0-or-later du projet.
+1. You are the author of your contribution, or you have the right to submit it, and it does not infringe the rights of a third party.
+2. You keep ownership of your copyright.
+3. You grant Simon Rosa, owner of the project, a worldwide, perpetual, royalty-free, non-exclusive licence to use, modify, reproduce, distribute and **sublicense** your contribution, including under other licences, notably a commercial licence.
+4. Your contribution is also published under the project's AGPL-3.0-or-later licence.
 
-Ajoutez cette ligne à la description de votre *pull request* :
+Add this line to the description of your *pull request*:
 
-> J'accepte l'accord de contribution de CONTRIBUTING.md.
+> I accept the contribution agreement in CONTRIBUTING.md.
 
-Sans cette ligne, la contribution ne pourra pas être intégrée.
+Without this line, the contribution cannot be merged.
 
-*(Ce texte est un modèle simple : il mérite une relecture par un juriste avant toute exploitation commerciale.)*
+*(This text is a simple template: it deserves a review by a lawyer before any commercial use.)*

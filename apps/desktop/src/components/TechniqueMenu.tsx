@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { currentNote, setNoteEffect, type BendType, type EditorState, type SlideType } from '@guitar-lab/core';
 import { getEditor, useApp, useEditor } from '../app/store';
 import { player } from '../audio/player';
+import { tl } from '@guitar-lab/core';
 
 export function Popover({ label, active, title, children, align = 'left' }: { label: ReactNode; active: boolean; title: string; children: (close: () => void) => ReactNode; align?: 'left' | 'right' }) {
   const [open, setOpen] = useState(false);
@@ -52,30 +53,30 @@ export function Popover({ label, active, title, children, align = 'left' }: { la
 
 const BEND_TYPES: Array<[BendType, string, string]> = [
   ['bend', 'Bend', '↗'],
-  ['bend-release', 'Bend + release', '↗↘'],
+  ['bend-release', tl('Bend + release'), '↗↘'],
   ['pre-bend', 'Pre-bend', '↑'],
-  ['pre-bend-release', 'Pre-bend + release', '↑↘'],
+  ['pre-bend-release', tl('Pre-bend + release'), '↑↘'],
 ];
 
 const BEND_AMOUNTS: Array<[number, string]> = [
-  [0.5, '¼ ton'],
-  [1, '½ ton'],
-  [2, '1 ton'],
-  [3, '1½ ton'],
-  [4, '2 tons'],
+  [0.5, tl('¼ ton')],
+  [1, tl('½ ton')],
+  [2, tl('1 ton')],
+  [3, tl('1½ ton')],
+  [4, tl('2 tons')],
 ];
 
 const SLIDES: Array<[SlideType, string, string]> = [
-  ['legato', 'Vers la note suivante, lié', 'Le doigt glisse, la note d’arrivée n’est pas rejouée.'],
-  ['shift', 'Vers la note suivante, rejoué', 'Le doigt glisse, la note d’arrivée est rejouée.'],
-  ['in-below', 'Entrée par le bas', 'Arrive sur la note en glissant depuis plus grave.'],
-  ['in-above', 'Entrée par le haut', 'Arrive sur la note en glissant depuis plus aigu.'],
-  ['out-down', 'Sortie vers le bas', 'Après la note, glisse vers le grave.'],
-  ['out-up', 'Sortie vers le haut', 'Après la note, glisse vers l’aigu.'],
+  ['legato', tl('Vers la note suivante, lié'), tl('Le doigt glisse, la note d’arrivée n’est pas rejouée.')],
+  ['shift', tl('Vers la note suivante, rejoué'), tl('Le doigt glisse, la note d’arrivée est rejouée.')],
+  ['in-below', tl('Entrée par le bas'), tl('Arrive sur la note en glissant depuis plus grave.')],
+  ['in-above', tl('Entrée par le haut'), tl('Arrive sur la note en glissant depuis plus aigu.')],
+  ['out-down', tl('Sortie vers le bas'), tl('Après la note, glisse vers le grave.')],
+  ['out-up', tl('Sortie vers le haut'), tl('Après la note, glisse vers l’aigu.')],
 ];
 
 function NoNote() {
-  return <p className="tech-empty">Place le curseur sur une note pour régler cette technique.</p>;
+  return <p className="tech-empty">{tl('Place le curseur sur une note pour régler cette technique.')}</p>;
 }
 
 /** Modifie la note et la fait entendre avec son nouvel effet. */
@@ -92,14 +93,14 @@ export function BendMenu() {
   const amount = bend?.semitones ?? 2;
   const label = bend ? `Bend ${BEND_AMOUNTS.find(([v]) => v === bend.semitones)?.[1] ?? ''}` : 'Bend';
   return (
-    <Popover label={label} active={!!bend} title="Bend : type et amplitude — raccourci B (1 ton)">
+    <Popover label={label} active={!!bend} title={tl('Bend : type et amplitude — raccourci B (1 ton)')}>
       {() =>
         !hasNote ? (
           <NoNote />
         ) : (
           <>
             <div className="tech-row">
-              <span className="tech-label">Type</span>
+              <span className="tech-label">{tl('Type')}</span>
               {BEND_TYPES.map(([t, l, g]) => (
                 <button
                   key={t}
@@ -112,7 +113,7 @@ export function BendMenu() {
               ))}
             </div>
             <div className="tech-row">
-              <span className="tech-label">Hauteur</span>
+              <span className="tech-label">{tl('Hauteur')}</span>
               {BEND_AMOUNTS.map(([v, l]) => (
                 <button
                   key={v}
@@ -126,8 +127,7 @@ export function BendMenu() {
             </div>
             {bend && (
               <button type="button" className="ghost small tech-remove" onClick={() => editNote((st) => setNoteEffect(st, 'bend', undefined))}>
-                Retirer le bend
-              </button>
+                {tl('Retirer le bend')}</button>
             )}
           </>
         )
@@ -141,7 +141,7 @@ export function SlideMenu() {
   const slide = currentNote(s)?.effects.slide;
   const hasNote = !!currentNote(s);
   return (
-    <Popover label="Slide" active={!!slide} title="Slide : direction — raccourci S (vers la note suivante)">
+    <Popover label={tl('Slide')} active={!!slide} title={tl('Slide : direction — raccourci S (vers la note suivante)')}>
       {(close) =>
         !hasNote ? (
           <NoNote />
@@ -176,8 +176,7 @@ export function SlideMenu() {
                   close();
                 }}
               >
-                Retirer le slide
-              </button>
+                {tl('Retirer le slide')}</button>
             )}
           </>
         )

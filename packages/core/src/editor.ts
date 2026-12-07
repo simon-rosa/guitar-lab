@@ -21,6 +21,7 @@ import {
 } from './model';
 import { cloneBeatsWithNewIds, createBar, createBeat, createMasterBar, createNote, createTrack, uid, type TrackOptions } from './factory';
 import { barCapacityTicks, barPlaybackTicks, beatTicks, PPQ, ticksToDurations, voiceFillStatus, voiceTicks } from './timing';
+import { tl } from './i18n';
 
 export interface Cursor {
   track: number;
@@ -840,7 +841,7 @@ export function addComment(s: EditorState, barIndex: number, text: string, autho
   return withSong(s, (song) => {
     const mb = song.masterBars[barIndex];
     if (!mb.id) mb.id = uid('mb');
-    (song.comments ??= []).push({ id: uid('c'), barId: mb.id, trackId, author: author.trim() || 'Moi', text: t, at: Date.now() });
+    (song.comments ??= []).push({ id: uid('c'), barId: mb.id, trackId, author: author.trim() || tl('Moi'), text: t, at: Date.now() });
   });
 }
 
@@ -849,7 +850,7 @@ export function replyToComment(s: EditorState, id: string, text: string, author:
   if (!t) return s;
   return withSong(s, (song) => {
     const c = song.comments?.find((x) => x.id === id);
-    if (c) (c.replies ??= []).push({ author: author.trim() || 'Moi', text: t, at: Date.now() });
+    if (c) (c.replies ??= []).push({ author: author.trim() || tl('Moi'), text: t, at: Date.now() });
   });
 }
 

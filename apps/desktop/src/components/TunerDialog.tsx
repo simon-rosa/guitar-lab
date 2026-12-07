@@ -4,6 +4,7 @@ import { practice_tuner } from '@guitar-lab/features';
 import { pitchName } from '@guitar-lab/core';
 import { useEditor } from '../app/store';
 import { Modal } from './Modal';
+import { tl } from '@guitar-lab/core';
 
 export function TunerDialog() {
   const s = useEditor();
@@ -54,13 +55,13 @@ export function TunerDialog() {
   const inTune = reading && Math.abs(cents) <= 3;
 
   return (
-    <Modal title="Accordeur">
+    <Modal title={tl('Accordeur')}>
       {error ? (
         <p className="error">{error}</p>
       ) : (
         <div className="tuner">
           <div className={`tuner-note${inTune ? ' in-tune' : ''}`}>{reading?.name ?? '—'}</div>
-          <div className="tuner-meter" aria-label={`Écart ${cents} cents`}>
+          <div className="tuner-meter" aria-label={tl('Écart {0} cents', [cents])}>
             <div className="tuner-scale">
               {[-50, -25, 0, 25, 50].map((c) => <span key={c} style={{ left: `${50 + c}%` }}>{c > 0 ? `+${c}` : c}</span>)}
             </div>
@@ -68,13 +69,11 @@ export function TunerDialog() {
           </div>
           <p className="hint">
             {reading
-              ? `${reading.freq.toFixed(1)} Hz · corde la plus proche : ${reading.string} (${pitchName(tuning[reading.string - 1])}, ${reading.stringCents > 0 ? '+' : ''}${reading.stringCents} cents)`
-              : 'Jouez une corde à vide…'}
+              ? tl('{0} Hz · corde la plus proche : {1} ({2}, {3}{4} cents)', [reading.freq.toFixed(1), reading.string, pitchName(tuning[reading.string - 1]), reading.stringCents > 0 ? '+' : '', reading.stringCents])
+              : tl('Jouez une corde à vide…')}
           </p>
           <label className="inline">
-            La de référence
-            <input type="number" min={415} max={466} value={a4} onChange={(e) => setA4(Number(e.target.value))} /> Hz
-          </label>
+            {tl('La de référence')}<input type="number" min={415} max={466} value={a4} onChange={(e) => setA4(Number(e.target.value))} /> {' '}{tl('Hz')}</label>
         </div>
       )}
     </Modal>

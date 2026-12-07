@@ -10,6 +10,7 @@ import { useApp, useEditor } from '../app/store';
 import { FretPicker } from './FretPicker';
 import { ContextMenu } from './ContextMenu';
 import { FOCUS_COMMENT_EVENT } from './CommentsPanel';
+import { tl } from '@guitar-lab/core';
 
 interface Rect {
   x: number;
@@ -133,7 +134,7 @@ export function ScoreView({ scrollRef, pane = 0 }: { scrollRef: React.RefObject<
         const label = r && r.w < 130 ? `${formatBeats(info.used)}/${info.total}` : info.text;
         const over = info.status === 'overfull';
         const title = over
-          ? `${info.text} : jouée en entier, la mesure suivante attend. Clic droit pour la passer en une autre signature ou reporter le surplus.`
+          ? tl('{0} : jouée en entier, la mesure suivante attend. Clic droit pour la passer en une autre signature ou reporter le surplus.', [info.text])
           : `${info.text} · ${info.detail}`;
         if (r) out.push({ ...r, labelTop: r.top - 22, key: `${ti}-${bi}`, over, label, title });
       });
@@ -179,17 +180,17 @@ export function ScoreView({ scrollRef, pane = 0 }: { scrollRef: React.RefObject<
     const track = Number(tracksKey.split(',')[0]);
     // Index de la nouvelle mesure ; « avant la mesure N » = « après la mesure N-1 » (−1 : tout au début).
     const at = side === 'after' ? bar + 1 : bar;
-    const pos = side === 'after' ? `après la mesure ${bar + 1}` : `avant la mesure ${bar + 1}`;
+    const pos = side === 'after' ? tl('après la mesure {0}', [bar + 1]) : tl('avant la mesure {0}', [bar + 1]);
     if (where === 'all') {
       // Toutes les pistes : une mesure vide s'insère partout, la suite se décale partout.
       app.edit((st) => setCursor(side === 'after' ? insertBarAfter(st, bar) : insertBarBefore(st, bar), { track, bar: at, beat: 0 }));
-      app.notify(`Mesure ajoutée ${pos} dans toutes les pistes. Ctrl+Z pour annuler.`);
+      app.notify(tl('Mesure ajoutée {0} dans toutes les pistes. Ctrl+Z pour annuler.', [pos]));
     } else {
       // Dans la piste affichée seulement : ses mesures suivantes se décalent, les autres pistes
       // ne bougent pas (elles reçoivent une mesure vide à la fin).
       app.edit((st) => setCursor(insertBarInTrack(st, track, at - 1), { track, bar: at, beat: 0 }));
-      const name = app.history.present.song.tracks[track]?.name ?? 'cette piste';
-      app.notify(`Mesure ajoutée ${pos} dans « ${name} » seulement. Ctrl+Z pour annuler.`);
+      const name = app.history.present.song.tracks[track]?.name ?? tl('cette piste');
+      app.notify(tl('Mesure ajoutée {0} dans « {1} » seulement. Ctrl+Z pour annuler.', [pos, name]));
     }
   };
   const removeBar = (bar: number, where: 'all' | 'track') => {
@@ -199,13 +200,13 @@ export function ScoreView({ scrollRef, pane = 0 }: { scrollRef: React.RefObject<
     if (where === 'all') {
       const last = app.history.present.song.masterBars.length === 1;
       app.edit((st) => deleteBars(st, bar));
-      app.notify(last ? 'Mesure vidée (il en faut au moins une). Ctrl+Z pour annuler.' : `Mesure ${bar + 1} supprimée dans toutes les pistes. Ctrl+Z pour annuler.`);
+      app.notify(last ? tl('Mesure vidée (il en faut au moins une). Ctrl+Z pour annuler.') : tl('Mesure {0} supprimée dans toutes les pistes. Ctrl+Z pour annuler.', [bar + 1]));
     } else {
       // Dans la piste affichée seulement : ses mesures suivantes reculent, les autres pistes ne bougent pas.
       const track = Number(tracksKey.split(',')[0]);
       app.edit((st) => setCursor(deleteBarInTrack(st, track, bar), { track, bar: Math.min(bar, st.song.masterBars.length - 1), beat: 0 }));
-      const name = app.history.present.song.tracks[track]?.name ?? 'cette piste';
-      app.notify(`Mesure ${bar + 1} supprimée dans « ${name} » seulement. Ctrl+Z pour annuler.`);
+      const name = app.history.present.song.tracks[track]?.name ?? tl('cette piste');
+      app.notify(tl('Mesure {0} supprimée dans « {1} » seulement. Ctrl+Z pour annuler.', [bar + 1, name]));
     }
   };
 
@@ -258,8 +259,8 @@ export function ScoreView({ scrollRef, pane = 0 }: { scrollRef: React.RefObject<
         st.edit((x) => moveBars(x, d.from, d.to, d.dest!));
         st.notify(
           count === 1
-            ? `Mesure ${d.from + 1} déplacée en position ${newStart + 1}. Ctrl+Z pour annuler.`
-            : `Mesures ${d.from + 1} à ${d.to + 1} déplacées en position ${newStart + 1}. Ctrl+Z pour annuler.`,
+            ? tl('Mesure {0} déplacée en position {1}. Ctrl+Z pour annuler.', [d.from + 1, newStart + 1])
+            : tl('Mesures {0} à {1} déplacées en position {2}. Ctrl+Z pour annuler.', [d.from + 1, d.to + 1, newStart + 1]),
         );
       }
     };
@@ -426,14 +427,12 @@ export function ScoreView({ scrollRef, pane = 0 }: { scrollRef: React.RefObject<
     <div className="score-scroll" ref={scrollRef}>
       {renderError && pane === 0 && (
         <div className="render-error" role="alert">
-          <strong>Le rendu a échoué.</strong> Le document est intact ; annulez la dernière action (Ctrl+Z) ou signalez ce message :
-          <pre>{renderError}</pre>
+          <strong>{tl('Le rendu a échoué.')}</strong> {' '}{tl('Le document est intact ; annulez la dernière action (Ctrl+Z) ou signalez ce message :')}<pre>{renderError}</pre>
         </div>
       )}
       {isEmpty && !pickerOpen && pane === 0 && (
         <div className="empty-hint" role="note">
-          <strong>Pour commencer :</strong> cliquez sur une corde de la tablature, puis choisissez la frette. Vous pouvez aussi taper la frette au clavier (0 à 24).
-        </div>
+          <strong>{tl('Pour commencer :')}</strong> {' '}{tl('cliquez sur une corde de la tablature, puis choisissez la frette. Vous pouvez aussi taper la frette au clavier (0 à 24).')}</div>
       )}
       <div className={`score-wrap${dragging ? ' dragging' : ''}`} ref={wrapRef} onMouseDown={onMouseDown} onDoubleClick={onDoubleClick} onContextMenu={onContextMenu}>
         <div ref={hostRef} className="score-host" />
@@ -462,35 +461,35 @@ export function ScoreView({ scrollRef, pane = 0 }: { scrollRef: React.RefObject<
                     <div className="bar-add-group" role="group" aria-label={label}>
                       <div className="bar-add-sub">{label}</div>
                       <button type="button" role="menuitem" onClick={() => addBar(addMenu.bar, 'all', side)}>
-                        <strong>{multi ? 'Dans toutes les pistes' : label}</strong>
-                        <span>tout le morceau se décale</span>
+                        <strong>{multi ? tl('Dans toutes les pistes') : label}</strong>
+                        <span>{tl('tout le morceau se décale')}</span>
                       </button>
                       {multi && (
                         <button type="button" role="menuitem" onClick={() => addBar(addMenu.bar, 'track', side)}>
-                          <strong>Dans « {name} » seulement</strong>
-                          <span>les autres pistes ne bougent pas</span>
+                          <strong>{tl('Dans « {0} » seulement', [name])}</strong>
+                          <span>{tl('les autres pistes ne bougent pas')}</span>
                         </button>
                       )}
                     </div>
                   );
                   return (
                     <>
-                      <div className="bar-add-title">Ajouter une mesure vide</div>
-                      {group('after', `Après la mesure ${n}`)}
-                      {group('before', `Avant la mesure ${n}`)}
+                      <div className="bar-add-title">{tl('Ajouter une mesure vide')}</div>
+                      {group('after', tl('Après la mesure {0}', [n]))}
+                      {group('before', tl('Avant la mesure {0}', [n]))}
                     </>
                   );
                 }
                 return (
                   <>
-                    <div className="bar-add-title">{`Supprimer la mesure ${n}`}</div>
+                    <div className="bar-add-title">{tl('Supprimer la mesure {0}', [n])}</div>
                     <button type="button" role="menuitem" onClick={() => removeBar(addMenu.bar, 'all')}>
-                      <strong>Dans toutes les pistes</strong>
-                      <span>tout le morceau recule d’une mesure</span>
+                      <strong>{tl('Dans toutes les pistes')}</strong>
+                      <span>{tl('tout le morceau recule d’une mesure')}</span>
                     </button>
                     <button type="button" role="menuitem" onClick={() => removeBar(addMenu.bar, 'track')}>
-                      <strong>Dans « {name} » seulement</strong>
-                      <span>les autres pistes ne bougent pas</span>
+                      <strong>{tl('Dans « {0} » seulement', [name])}</strong>
+                      <span>{tl('les autres pistes ne bougent pas')}</span>
                     </button>
                   </>
                 );
@@ -508,8 +507,8 @@ export function ScoreView({ scrollRef, pane = 0 }: { scrollRef: React.RefObject<
                   type="button"
                   className="bar-tool add"
                   style={{ left, top: r.staffY + space / 2 - size / 2, width: size, height: size, fontSize: Math.round(size * 1.25) }}
-                  title={`Ajouter une mesure vide avant ou après la mesure ${r.bar + 1}`}
-                  aria-label={`Ajouter une mesure avant ou après la mesure ${r.bar + 1}`}
+                  title={tl('Ajouter une mesure vide avant ou après la mesure {0}', [r.bar + 1])}
+                  aria-label={tl('Ajouter une mesure avant ou après la mesure {0}', [r.bar + 1])}
                   aria-haspopup="menu"
                   onClick={() =>
                     setAddMenu((m) => (m?.bar === r.bar && m.kind === 'add' ? null : { kind: 'add', bar: r.bar, left, top: r.staffY + space / 2 + size / 2 + 4 }))
@@ -521,8 +520,8 @@ export function ScoreView({ scrollRef, pane = 0 }: { scrollRef: React.RefObject<
                   type="button"
                   className="bar-tool"
                   style={{ left, top: r.staffY + r.staffH - space / 2 - size / 2, width: size, height: size, fontSize: Math.round(size * 1.25) }}
-                  title={`Supprimer la mesure ${r.bar + 1}`}
-                  aria-label={`Supprimer la mesure ${r.bar + 1}`}
+                  title={tl('Supprimer la mesure {0}', [r.bar + 1])}
+                  aria-label={tl('Supprimer la mesure {0}', [r.bar + 1])}
                   aria-haspopup={editor.song.tracks.length > 1 ? 'menu' : undefined}
                   onClick={() => {
                     if (editor.song.tracks.length <= 1) removeBar(r.bar, 'all');
@@ -540,7 +539,7 @@ export function ScoreView({ scrollRef, pane = 0 }: { scrollRef: React.RefObject<
                     className="bar-comment"
                     style={{ left: r.x + r.w - 50, top: r.top - 21 }}
                     title={commented.get(r.bar)!.map((c) => `${c.author} : ${c.text}`).join('\n')}
-                    aria-label={`${commented.get(r.bar)!.length} commentaire(s) sur la mesure ${r.bar + 1}`}
+                    aria-label={tl('{0} commentaire(s) sur la mesure {1}', [commented.get(r.bar)!.length, r.bar + 1])}
                     onClick={() => window.dispatchEvent(new CustomEvent(FOCUS_COMMENT_EVENT, { detail: { bar: r.bar } }))}
                   >
                     💬{commented.get(r.bar)!.length > 1 ? commented.get(r.bar)!.length : ''}
@@ -550,8 +549,8 @@ export function ScoreView({ scrollRef, pane = 0 }: { scrollRef: React.RefObject<
                   type="button"
                   className={`bar-grip${barDrag && r.bar >= barDrag.from && r.bar <= barDrag.to ? ' dragging' : ''}`}
                   style={{ left: r.x + r.w - 22, top: r.top - 21 }}
-                  title={`Glisser pour déplacer la mesure ${r.bar + 1} (ou les mesures sélectionnées)`}
-                  aria-label={`Déplacer la mesure ${r.bar + 1}`}
+                  title={tl('Glisser pour déplacer la mesure {0} (ou les mesures sélectionnées)', [r.bar + 1])}
+                  aria-label={tl('Déplacer la mesure {0}', [r.bar + 1])}
                   onMouseDown={(e) => startBarDrag(e, r.bar)}
                 >
                   ⠿

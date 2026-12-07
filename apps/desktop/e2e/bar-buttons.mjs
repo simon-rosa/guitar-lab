@@ -3,7 +3,7 @@
 // Prérequis : npm run dev (port 1420), Chrome, et « npm i -D playwright ».
 import { chromium } from 'playwright';
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const page = await browser.newPage({ locale: 'fr-FR', viewport: { width: 1440, height: 900 } });
 const logs = []; page.on('pageerror', (e) => logs.push(e.message));
 await page.goto('http://localhost:1420/');
 await page.evaluate(() => { localStorage.clear(); localStorage.setItem('guitar-lab:prefs', JSON.stringify({ welcomeDone: true })); }); await page.reload();

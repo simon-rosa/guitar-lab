@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useApp } from '../app/store';
 import { Icon } from './Icon';
+import { tl } from '@guitar-lab/core';
 
 export function Modal({ title, children, footer, wide }: { title: string; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
   const close = () => useApp.getState().openDialog(null);
@@ -17,7 +18,7 @@ export function Modal({ title, children, footer, wide }: { title: string; childr
       <div className={`modal${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
         <header>
           <h2>{title}</h2>
-          <button type="button" className="modal-close" aria-label="Fermer" title="Fermer (Échap)" onClick={close}>
+          <button type="button" className="modal-close" aria-label={tl('Fermer')} title={tl('Fermer (Échap)')} onClick={close}>
             <Icon name="close" size={16} />
           </button>
         </header>

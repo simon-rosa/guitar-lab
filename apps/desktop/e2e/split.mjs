@@ -2,7 +2,7 @@
 // lecture (son dans le volet gauche, mesure jouée surlignée à droite), fermeture sans recharger les sons.
 import { chromium } from 'playwright';
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
-const page = await browser.newPage({ viewport: { width: 1600, height: 950 } });
+const page = await browser.newPage({ locale: 'fr-FR', viewport: { width: 1600, height: 950 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 await page.goto('http://localhost:1420/');

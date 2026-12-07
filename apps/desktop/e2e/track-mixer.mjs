@@ -1,7 +1,7 @@
 // Pistes : muet, solo et volume à 0 puis rétablis après une modification — le son doit revenir.
 import { chromium } from 'playwright';
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const page = await browser.newPage({ locale: 'fr-FR', viewport: { width: 1440, height: 900 } });
 const ok = (c, l) => { console.log(c ? '✓' : '✗', l); if (!c) process.exitCode = 1; };
 await page.addInitScript(() => { localStorage.setItem('guitar-lab:prefs', JSON.stringify({ welcomeDone: true })); });
 await page.goto('http://localhost:1420/');

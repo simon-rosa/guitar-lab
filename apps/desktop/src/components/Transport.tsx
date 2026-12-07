@@ -8,6 +8,7 @@ import { runAction } from '../app/actions';
 import { useApp, useEditor } from '../app/store';
 import { durationName } from './durations';
 import { Icon } from './Icon';
+import { tl } from '@guitar-lab/core';
 
 /** Champ de tempo : on peut taper librement, la valeur est validée à la sortie ou sur Entrée. */
 function TempoInput({ value }: { value: number }) {
@@ -24,7 +25,7 @@ function TempoInput({ value }: { value: number }) {
       min={20}
       max={400}
       value={text}
-      aria-label="Tempo du morceau (BPM)"
+      aria-label={tl('Tempo du morceau (BPM)')}
       onChange={(e) => setText(e.target.value)}
       onBlur={commit}
       onKeyDown={(e) => {
@@ -55,8 +56,8 @@ function ReverbControl({ value, type }: { value: number; type: ReverbType }) {
       <select
         className="reverb-type"
         value={type}
-        title={`Type de réverbération : ${info?.hint ?? ''}`}
-        aria-label="Type de réverbération"
+        title={tl('Type de réverbération : {0}', [info?.hint ?? ''])}
+        aria-label={tl('Type de réverbération')}
         onChange={(e) => {
           const t = e.target.value as ReverbType;
           // La grande salle « ballade 80s » se règle d'emblée assez présente.
@@ -70,9 +71,8 @@ function ReverbControl({ value, type }: { value: number; type: ReverbType }) {
           <option key={r.id} value={r.id} title={r.hint}>{r.label}</option>
         ))}
       </select>
-      <label className="speed" title="Quantité de réverbération (0 % : aucune)">
-        Réverb
-        <input
+      <label className="speed" title={tl('Quantité de réverbération (0 % : aucune)')}>
+        {tl('Réverb')}<input
           type="range"
           min={0}
           max={1}
@@ -102,7 +102,7 @@ function TimeDisplay() {
   const t = useApp(useShallow((st) => ({ ready: st.player.ready, cur: Math.floor(st.player.currentTime / 1000), end: Math.floor(st.player.endTime / 1000), loading: st.player.loadingSoundFont })));
   return (
     <span className="time">
-      {t.ready ? `${fmt(t.cur * 1000)} / ${fmt(t.end * 1000)}` : t.loading > 0 ? `Sons… ${Math.round(t.loading * 100)} %` : 'Chargement des sons…'}
+      {t.ready ? `${fmt(t.cur * 1000)} / ${fmt(t.end * 1000)}` : t.loading > 0 ? tl('Sons… {0} %', [Math.round(t.loading * 100)]) : tl('Chargement des sons…')}
     </span>
   );
 }
@@ -122,36 +122,33 @@ export function Transport() {
   return (
     <footer className="transport">
       <div className="transport-controls">
-        <button type="button" className="tool" title="Retour au début" aria-label="Retour au début" onClick={() => player.stop()} disabled={!p.ready}><Icon name="start" /></button>
-        <button type="button" className="tool play" title="Lecture / pause (Espace)" aria-label={p.playing ? 'Pause' : 'Lecture'} onClick={() => runAction('play.toggle')} disabled={!p.ready}>
+        <button type="button" className="tool" title={tl('Retour au début')} aria-label={tl('Retour au début')} onClick={() => player.stop()} disabled={!p.ready}><Icon name="start" /></button>
+        <button type="button" className="tool play" title={tl('Lecture / pause (Espace)')} aria-label={p.playing ? 'Pause' : tl('Lecture')} onClick={() => runAction('play.toggle')} disabled={!p.ready}>
           <Icon name={p.playing ? 'pause' : 'play'} size={20} />
         </button>
-        <button type="button" className="tool" title="Lire depuis le curseur (Maj+Espace)" aria-label="Lire depuis le curseur" onClick={() => runAction('play.fromCursor')} disabled={!p.ready}>
+        <button type="button" className="tool" title={tl('Lire depuis le curseur (Maj+Espace)')} aria-label={tl('Lire depuis le curseur')} onClick={() => runAction('play.fromCursor')} disabled={!p.ready}>
           <Icon name="playFrom" />
         </button>
         <button
           type="button"
           className={`tool${p.looping ? ' active' : ''}`}
-          title="Boucler la sélection ou la mesure (Ctrl+L)"
-          aria-label="Boucle"
+          title={tl('Boucler la sélection ou la mesure (Ctrl+L)')}
+          aria-label={tl('Boucle')}
           aria-pressed={p.looping}
           onClick={() => runAction('play.loop')}
           disabled={!p.ready}
         >
           <Icon name="loop" />
         </button>
-        <label className="check compact" title="Accélère de 5 % à chaque tour de boucle jusqu'à 100 %">
+        <label className="check compact" title={tl('Accélère de 5 % à chaque tour de boucle jusqu\'à 100 %')}>
           <input type="checkbox" checked={p.progressiveLoop} onChange={(e) => useApp.getState().setPlayer({ progressiveLoop: e.target.checked })} />
-          +5 %/tour
-        </label>
-        <label className="tempo" title="Tempo du morceau en battements par minute (noires par minute)">
+          {tl('+5 %/tour')}</label>
+        <label className="tempo" title={tl('Tempo du morceau en battements par minute (noires par minute)')}>
           ♩ =
           <TempoInput value={s.song.tempo} />
-          BPM
-        </label>
-        <label className="speed" title="Ralentir ou accélérer la lecture sans changer le morceau">
-          Vitesse
-          <input
+          {tl('BPM')}</label>
+        <label className="speed" title={tl('Ralentir ou accélérer la lecture sans changer le morceau')}>
+          {tl('Vitesse')}<input
             type="range"
             min={0.25}
             max={2}
@@ -163,25 +160,25 @@ export function Transport() {
           <output>{Math.round(p.speed * 100)} %</output>
         </label>
         <ReverbControl value={s.song.reverb ?? DEFAULT_REVERB} type={s.song.reverbType ?? 'hall'} />
-        <button type="button" className={`tool${p.metronome ? ' active' : ''}`} title="Métronome" aria-label="Métronome" aria-pressed={p.metronome} onClick={() => player.setMetronome(!p.metronome)}>
+        <button type="button" className={`tool${p.metronome ? ' active' : ''}`} title={tl('Métronome')} aria-label={tl('Métronome')} aria-pressed={p.metronome} onClick={() => player.setMetronome(!p.metronome)}>
           <Icon name="metronome" />
         </button>
-        <button type="button" className={`tool${p.countIn ? ' active' : ''}`} title="Décompte avant lecture" aria-pressed={p.countIn} onClick={() => player.setCountIn(!p.countIn)}>
+        <button type="button" className={`tool${p.countIn ? ' active' : ''}`} title={tl('Décompte avant lecture')} aria-pressed={p.countIn} onClick={() => player.setCountIn(!p.countIn)}>
           1-2-3
         </button>
         <TimeDisplay />
       </div>
       <div className="status" aria-live="polite">
-        <span>Mesure {s.cursor.bar + 1}/{s.song.masterBars.length}</span>
-        <span>Temps {s.cursor.beat + 1}</span>
-        <span>Corde {s.cursor.string}</span>
-        <span>Voix {s.cursor.voice + 1}</span>
+        <span>{tl('Mesure {0}/{1}', [s.cursor.bar + 1, s.song.masterBars.length])}</span>
+        <span>{tl('Temps {0}', [s.cursor.beat + 1])}</span>
+        <span>{tl('Corde {0}', [s.cursor.string])}</span>
+        <span>{tl('Voix {0}', [s.cursor.voice + 1])}</span>
         <span>{durationName(beat?.duration ?? s.inputDuration)}</span>
-        <span>{mb.timeSignature.join('/')}{tempo !== s.song.tempo ? ` · ♩ = ${tempo} ici` : ''}</span>
+        <span>{mb.timeSignature.join('/')}{tempo !== s.song.tempo ? tl(' · ♩ = {0} ici', [tempo]) : ''}</span>
         <span className={`fill ${fill}`} title={fillInfo.detail}>
-          {fill === 'empty' ? 'mesure vide' : fill === 'full' ? `${fillInfo.text} ✓` : fill === 'overfull' ? `${fillInfo.text}, jouée en entier` : `${fillInfo.text} · ${fillInfo.detail}`}
+          {fill === 'empty' ? tl('mesure vide') : fill === 'full' ? `${fillInfo.text} ✓` : fill === 'overfull' ? tl('{0}, jouée en entier', [fillInfo.text]) : `${fillInfo.text} · ${fillInfo.detail}`}
         </span>
-        {s.anchor && <span className="sel">Sélection</span>}
+        {s.anchor && <span className="sel">{tl('Sélection')}</span>}
       </div>
     </footer>
   );

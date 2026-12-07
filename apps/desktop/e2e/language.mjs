@@ -1,0 +1,21 @@
+// Sélecteur de langue : anglais par défaut hors France, bascule via Affichage → Langue.
+import { chromium } from 'playwright';
+const URL = process.env.URL || 'http://localhost:1420/';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+let ok = true;
+const check = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) ok = false; };
+const page = await browser.newPage({ locale: 'en-US', viewport: { width: 1440, height: 900 } });
+await page.goto(URL);
+await page.waitForSelector('.menubar');
+check((await page.locator('.menubar').innerText()).includes('View'), 'menu en anglais (View)');
+check((await page.evaluate(() => document.documentElement.lang)) === 'en', 'html lang=en');
+await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+await page.getByRole('button', { name: 'View' }).click();
+await page.getByText('Français', { exact: true }).click();
+await page.waitForSelector('.menubar');
+check((await page.locator('.menubar').innerText()).includes('Affichage'), 'après bascule : français');
+await page.reload();
+await page.waitForSelector('.menubar');
+check((await page.locator('.menubar').innerText()).includes('Affichage'), 'choix mémorisé');
+await browser.close();
+process.exit(ok ? 0 : 1);

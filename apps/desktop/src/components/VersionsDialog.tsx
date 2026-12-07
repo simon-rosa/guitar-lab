@@ -5,16 +5,17 @@ import { addVersion, listVersions, loadVersion, onVersionsChange, relativeDate, 
 import { openFromLibrary } from '../app/files';
 import { getEditor, useApp } from '../app/store';
 import { Modal } from './Modal';
+import { tl, getLang } from '@guitar-lab/core';
 
 const KIND_LABEL: Record<VersionEntry['kind'], string> = {
-  save: 'Enregistrement',
-  auto: 'Automatique',
-  import: 'Fichier ouvert',
-  restore: 'Avant restauration',
-  named: 'Version nommée',
+  save: tl('Enregistrement'),
+  auto: tl('Automatique'),
+  import: tl('Fichier ouvert'),
+  restore: tl('Avant restauration'),
+  named: tl('Version nommée'),
 };
 
-const fullDate = (t: number) => new Date(t).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const fullDate = (t: number) => new Date(t).toLocaleString(getLang() === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 export function VersionsDialog() {
   const libraryId = useApp((s) => s.libraryId);
@@ -36,16 +37,16 @@ export function VersionsDialog() {
     const song = await loadVersion(v.vid);
     if (!song || !libraryId) return;
     // L'état actuel est gardé avant d'être remplacé : on peut toujours revenir en arrière.
-    await addVersion(libraryId, getEditor().song, 'restore', `Avant la restauration de la version du ${fullDate(v.at)}`);
+    await addVersion(libraryId, getEditor().song, 'restore', tl('Avant la restauration de la version du {0}', [fullDate(v.at)]));
     useApp.getState().edit((st) => replaceSong(st, song));
-    useApp.getState().notify(`Version du ${fullDate(v.at)} restaurée. Ctrl+Z pour annuler.`);
+    useApp.getState().notify(tl('Version du {0} restaurée. Ctrl+Z pour annuler.', [fullDate(v.at)]));
     useApp.getState().openDialog(null);
   };
 
   const openCopy = async (v: VersionEntry) => {
     const song = await loadVersion(v.vid);
     if (!song) return;
-    song.meta.title = `${song.meta.title || 'Sans titre'} (version du ${fullDate(v.at)})`;
+    song.meta.title = tl('{0} (version du {1})', [song.meta.title || tl('Sans titre'), fullDate(v.at)]);
     const id = await saveToLibrary(song, null);
     useApp.getState().openDialog(null);
     await openFromLibrary(id);
@@ -53,20 +54,18 @@ export function VersionsDialog() {
 
   const saveNamed = async () => {
     if (!libraryId) return;
-    await addVersion(libraryId, getEditor().song, 'named', newLabel.trim() || `Version du ${fullDate(Date.now())}`);
+    await addVersion(libraryId, getEditor().song, 'named', newLabel.trim() || tl('Version du {0}', [fullDate(Date.now())]));
     setNewLabel('');
   };
 
   return (
-    <Modal title="Historique des versions" wide>
+    <Modal title={tl('Historique des versions')} wide>
       {!libraryId ? (
-        <p className="hint">Enregistrez d’abord le morceau (Ctrl+S) : son historique commence au premier enregistrement.</p>
+        <p className="hint">{tl('Enregistrez d’abord le morceau (Ctrl+S) : son historique commence au premier enregistrement.')}</p>
       ) : (
         <div className="versions">
           <p className="hint">
-            Une version est gardée à chaque enregistrement et toutes les 5 minutes de travail. Restaurer garde d’abord l’état actuel :
-            rien n’est jamais perdu. L’historique reste sur cet ordinateur.
-          </p>
+            {tl('Une version est gardée à chaque enregistrement et toutes les 5 minutes de travail. Restaurer garde d’abord l’état actuel : rien n’est jamais perdu. L’historique reste sur cet ordinateur.')}</p>
           <form
             className="versions-new"
             onSubmit={(e) => {
@@ -74,13 +73,13 @@ export function VersionsDialog() {
               void saveNamed();
             }}
           >
-            <input value={newLabel} onChange={(e) => setNewLabel(e.target.value)} placeholder="Nom de la version (ex. « avant le solo »)" aria-label="Nom de la nouvelle version" />
-            <button type="submit">Garder une version de l’état actuel</button>
+            <input value={newLabel} onChange={(e) => setNewLabel(e.target.value)} placeholder={tl('Nom de la version (ex. « avant le solo »)')} aria-label={tl('Nom de la nouvelle version')} />
+            <button type="submit">{tl('Garder une version de l’état actuel')}</button>
           </form>
           {versions === null ? (
-            <p className="hint">Chargement…</p>
+            <p className="hint">{tl('Chargement…')}</p>
           ) : versions.length === 0 ? (
-            <p className="hint">Aucune version pour l’instant.</p>
+            <p className="hint">{tl('Aucune version pour l’instant.')}</p>
           ) : (
             <ul className="versions-list">
               {versions.map((v) => {
@@ -96,21 +95,17 @@ export function VersionsDialog() {
                             setEditing(null);
                           }}
                         >
-                          <input autoFocus value={label} onChange={(e) => setLabel(e.target.value)} onBlur={() => { void renameVersion(v.vid, label); setEditing(null); }} aria-label="Nom de la version" />
+                          <input autoFocus value={label} onChange={(e) => setLabel(e.target.value)} onBlur={() => { void renameVersion(v.vid, label); setEditing(null); }} aria-label={tl('Nom de la version')} />
                         </form>
                       ) : (
                         <strong title={fullDate(v.at)}>{v.label ?? relativeDate(v.at)}</strong>
                       )}
-                      <span className="v-meta">
-                        {v.label ? `${relativeDate(v.at)} · ` : ''}
-                        {KIND_LABEL[v.kind]} · {v.bars} mesure{v.bars > 1 ? 's' : ''} · {v.notes} note{v.notes > 1 ? 's' : ''}
-                        {diff !== 0 ? ` (${diff > 0 ? '+' : ''}${diff} par rapport à maintenant)` : ' (autant que maintenant)'}
-                      </span>
+                      <span className="v-meta">{tl('{0}{1} · {2} mesure{3} · {4} note{5}{6}', [v.label ? `${relativeDate(v.at)} · ` : '', KIND_LABEL[v.kind], v.bars, v.bars > 1 ? 's' : '', v.notes, v.notes > 1 ? 's' : '', diff !== 0 ? tl(' ({0}{1} par rapport à maintenant)', [diff > 0 ? '+' : '', diff]) : tl(' (autant que maintenant)')])}</span>
                     </div>
                     <div className="v-actions">
-                      <button type="button" className="ghost small" onClick={() => { setEditing(v.vid); setLabel(v.label ?? ''); }}>Nommer</button>
-                      <button type="button" className="ghost small" onClick={() => void openCopy(v)}>Ouvrir une copie</button>
-                      <button type="button" className="small" onClick={() => void restore(v)}>Restaurer</button>
+                      <button type="button" className="ghost small" onClick={() => { setEditing(v.vid); setLabel(v.label ?? ''); }}>{tl('Nommer')}</button>
+                      <button type="button" className="ghost small" onClick={() => void openCopy(v)}>{tl('Ouvrir une copie')}</button>
+                      <button type="button" className="small" onClick={() => void restore(v)}>{tl('Restaurer')}</button>
                     </div>
                   </li>
                 );

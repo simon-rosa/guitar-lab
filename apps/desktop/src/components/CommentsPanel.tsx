@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { addComment, commentBarIndex, deleteComment, editComment, replyToComment, setCommentResolved, setCursor, type SongComment } from '@guitar-lab/core';
 import { relativeDate } from '../app/library';
 import { askConfirm, useApp, useEditor } from '../app/store';
+import { tl } from '@guitar-lab/core';
 
 /** Ouvre le formulaire de nouveau commentaire sur une mesure (menu du clic droit, bulles de la partition). */
 export const NEW_COMMENT_EVENT = 'guitarlab:new-comment';
@@ -50,7 +51,7 @@ export function CommentsPanel() {
   }, []);
 
   const who = () => {
-    const n = name.trim() || 'Moi';
+    const n = name.trim() || tl('Moi');
     if (n !== author) useApp.getState().setPrefs({ authorName: n });
     return n;
   };
@@ -67,8 +68,8 @@ export function CommentsPanel() {
 
   const item = ({ c, bar }: { c: SongComment; bar: number }) => (
     <li key={c.id} data-bar={bar} className={`comment${c.resolved ? ' resolved' : ''}${focus === bar ? ' focus' : ''}`}>
-      <button type="button" className="comment-bar" onClick={() => go(bar)} title={bar >= 0 ? `Aller à la mesure ${bar + 1}` : 'Cette mesure a été supprimée'}>
-        {bar >= 0 ? `m. ${bar + 1}` : 'mesure supprimée'}
+      <button type="button" className="comment-bar" onClick={() => go(bar)} title={bar >= 0 ? tl('Aller à la mesure {0}', [bar + 1]) : tl('Cette mesure a été supprimée')}>
+        {bar >= 0 ? `m. ${bar + 1}` : tl('mesure supprimée')}
       </button>
       <div className="comment-body">
         <div className="comment-head">
@@ -82,10 +83,10 @@ export function CommentsPanel() {
               setEditing(null);
             }}
           >
-            <textarea rows={2} autoFocus value={editing.text} onChange={(e) => setEditing({ id: c.id, text: e.target.value })} aria-label="Modifier le commentaire" />
+            <textarea rows={2} autoFocus value={editing.text} onChange={(e) => setEditing({ id: c.id, text: e.target.value })} aria-label={tl('Modifier le commentaire')} />
             <div className="comment-actions">
-              <button type="submit" className="small">OK</button>
-              <button type="button" className="ghost small" onClick={() => setEditing(null)}>Annuler</button>
+              <button type="submit" className="small">{tl('OK')}</button>
+              <button type="button" className="ghost small" onClick={() => setEditing(null)}>{tl('Annuler')}</button>
             </div>
           </form>
         ) : (
@@ -105,25 +106,24 @@ export function CommentsPanel() {
               setReply(null);
             }}
           >
-            <textarea rows={2} autoFocus value={reply.text} onChange={(e) => setReply({ id: c.id, text: e.target.value })} placeholder="Votre réponse…" aria-label="Réponse" />
+            <textarea rows={2} autoFocus value={reply.text} onChange={(e) => setReply({ id: c.id, text: e.target.value })} placeholder={tl('Votre réponse…')} aria-label={tl('Réponse')} />
             <div className="comment-actions">
-              <button type="submit" className="small" disabled={!reply.text.trim()}>Répondre</button>
-              <button type="button" className="ghost small" onClick={() => setReply(null)}>Annuler</button>
+              <button type="submit" className="small" disabled={!reply.text.trim()}>{tl('Répondre')}</button>
+              <button type="button" className="ghost small" onClick={() => setReply(null)}>{tl('Annuler')}</button>
             </div>
           </form>
         ) : (
           editing?.id !== c.id && (
             <div className="comment-actions">
-              <button type="button" className="ghost small" onClick={() => setReply({ id: c.id, text: '' })}>Répondre</button>
-              <button type="button" className="ghost small" onClick={() => edit((st) => setCommentResolved(st, c.id, !c.resolved))}>{c.resolved ? 'Rouvrir' : 'Résolu ✓'}</button>
-              <button type="button" className="ghost small" onClick={() => setEditing({ id: c.id, text: c.text })}>Modifier</button>
+              <button type="button" className="ghost small" onClick={() => setReply({ id: c.id, text: '' })}>{tl('Répondre')}</button>
+              <button type="button" className="ghost small" onClick={() => edit((st) => setCommentResolved(st, c.id, !c.resolved))}>{c.resolved ? tl('Rouvrir') : tl('Résolu ✓')}</button>
+              <button type="button" className="ghost small" onClick={() => setEditing({ id: c.id, text: c.text })}>{tl('Modifier')}</button>
               <button
                 type="button"
                 className="ghost small danger"
-                onClick={async () => (await askConfirm('Supprimer ce commentaire et ses réponses ?', 'Supprimer', true)) && edit((st) => deleteComment(st, c.id))}
+                onClick={async () => (await askConfirm(tl('Supprimer ce commentaire et ses réponses ?'), tl('Supprimer'), true)) && edit((st) => deleteComment(st, c.id))}
               >
-                Supprimer
-              </button>
+                {tl('Supprimer')}</button>
             </div>
           )
         )}
@@ -134,10 +134,9 @@ export function CommentsPanel() {
   return (
     <section className="panel comments-panel" aria-labelledby="comments-title" ref={ref}>
       <header className="panel-head">
-        <h2 id="comments-title">Commentaires{open.length ? ` (${open.length})` : ''}</h2>
-        <button type="button" className="ghost small" onClick={() => setDraft({ bar: s.cursor.bar, text: '' })} title={`Commenter la mesure ${s.cursor.bar + 1} (celle du curseur)`}>
-          + Commenter
-        </button>
+        <h2 id="comments-title">{tl('Commentaires{0}', [open.length ? ` (${open.length})` : ''])}</h2>
+        <button type="button" className="ghost small" onClick={() => setDraft({ bar: s.cursor.bar, text: '' })} title={tl('Commenter la mesure {0} (celle du curseur)', [s.cursor.bar + 1])}>
+          {tl('+ Commenter')}</button>
       </header>
       {draft && (
         <form
@@ -147,7 +146,7 @@ export function CommentsPanel() {
             submit();
           }}
         >
-          <label className="hint">Mesure {draft.bar + 1}</label>
+          <label className="hint">{tl('Mesure {0}', [draft.bar + 1])}</label>
           <textarea
             rows={3}
             autoFocus
@@ -157,24 +156,24 @@ export function CommentsPanel() {
               if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submit();
               if (e.key === 'Escape') setDraft(null);
             }}
-            placeholder="« Ici on ralentit ? », « solo à doubler »…"
-            aria-label={`Commentaire sur la mesure ${draft.bar + 1}`}
+            placeholder={tl('« Ici on ralentit ? », « solo à doubler »…')}
+            aria-label={tl('Commentaire sur la mesure {0}', [draft.bar + 1])}
           />
           <div className="comment-actions">
-            <input className="comment-author" value={name} onChange={(e) => setName(e.target.value)} placeholder="Votre nom" aria-label="Votre nom" />
-            <button type="submit" className="small primary" disabled={!draft.text.trim()}>Ajouter</button>
-            <button type="button" className="ghost small" onClick={() => setDraft(null)}>Annuler</button>
+            <input className="comment-author" value={name} onChange={(e) => setName(e.target.value)} placeholder={tl('Votre nom')} aria-label={tl('Votre nom')} />
+            <button type="submit" className="small primary" disabled={!draft.text.trim()}>{tl('Ajouter')}</button>
+            <button type="button" className="ghost small" onClick={() => setDraft(null)}>{tl('Annuler')}</button>
           </div>
         </form>
       )}
       {comments.length === 0 && !draft ? (
-        <p className="hint">Aucun commentaire. Clic droit sur une mesure → « Commenter la mesure », ou le bouton ci-dessus. Ils sont enregistrés dans le fichier du morceau.</p>
+        <p className="hint">{tl('Aucun commentaire. Clic droit sur une mesure → « Commenter la mesure », ou le bouton ci-dessus. Ils sont enregistrés dans le fichier du morceau.')}</p>
       ) : (
         <>
           <ul className="comment-list">{shown.map(item)}</ul>
           {comments.length > open.length && (
             <label className="check small">
-              <input type="checkbox" checked={showResolved} onChange={(e) => setShowResolved(e.target.checked)} /> Afficher les résolus ({comments.length - open.length})
+              <input type="checkbox" checked={showResolved} onChange={(e) => setShowResolved(e.target.checked)} /> {' '}{tl('Afficher les résolus ({0})', [comments.length - open.length])}
             </label>
           )}
         </>

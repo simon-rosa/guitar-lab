@@ -1,6 +1,7 @@
 /** Confirmation dans l'interface (window.confirm est bloqué dans l'aperçu web). */
 import { useEffect, useRef } from 'react';
 import { useApp } from '../app/store';
+import { tl } from '@guitar-lab/core';
 
 export function ConfirmDialog() {
   const req = useApp((s) => s.confirmRequest);
@@ -13,7 +14,7 @@ export function ConfirmDialog() {
         className="modal confirm"
         role="alertdialog"
         aria-modal="true"
-        aria-label="Confirmation"
+        aria-label={tl('Confirmation')}
         onKeyDown={(e) => {
           if (e.key === 'Escape') req.resolve(false);
         }}
@@ -23,8 +24,7 @@ export function ConfirmDialog() {
         </div>
         <footer>
           <button type="button" className="ghost" onClick={() => req.resolve(false)}>
-            Annuler
-          </button>
+            {tl('Annuler')}</button>
           <button type="button" ref={okRef} className={req.danger ? 'primary danger' : 'primary'} onClick={() => req.resolve(true)}>
             {req.confirmLabel}
           </button>

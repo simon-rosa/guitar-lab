@@ -2,7 +2,7 @@
 import { chromium } from 'playwright';
 const mode = process.argv[2];
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const page = await browser.newPage({ locale: 'fr-FR', viewport: { width: 1440, height: 900 } });
 await page.addInitScript((mode) => {
   localStorage.setItem('guitar-lab:prefs', JSON.stringify({ welcomeDone: true })); localStorage.removeItem('guitar-lab:basic-sounds');
   const AC = window.AudioContext; window.AudioContext = class extends AC { constructor(o) { super({ ...(o || {}), sampleRate: 48000 }); } };

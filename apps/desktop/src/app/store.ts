@@ -19,6 +19,7 @@ import {
   type History,
   type Keymap,
 } from '@guitar-lab/core';
+import { tl } from '@guitar-lab/core';
 
 export type Theme = 'light' | 'dark' | 'stage';
 export type LayoutMode = 'page' | 'horizontal';
@@ -155,7 +156,7 @@ function savePrefs(p: Prefs) {
 }
 
 export function demoState(): EditorState {
-  return createEditorState(createSong({ title: 'Nouveau morceau', bars: 8, tempo: 120 }));
+  return createEditorState(createSong({ title: tl('Nouveau morceau'), bars: 8, tempo: 120 }));
 }
 
 let toastId = 0;
@@ -237,7 +238,7 @@ export const useEditor = () => useApp((s) => s.history.present);
 export const getEditor = () => useApp.getState().history.present;
 
 /** Confirmation dans l'interface. Renvoie true si l'utilisateur accepte. */
-export function askConfirm(message: string, confirmLabel = 'Continuer', danger = false): Promise<boolean> {
+export function askConfirm(message: string, confirmLabel = tl('Continuer'), danger = false): Promise<boolean> {
   return new Promise((resolve) => {
     useApp.setState({
       confirmRequest: {

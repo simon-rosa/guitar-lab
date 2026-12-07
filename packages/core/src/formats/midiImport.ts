@@ -17,6 +17,7 @@ import { GM_PROGRAMS, INSTRUMENT_PRESETS, instrumentKindFromProgram, TRACK_COLOR
 import { ALL_TUNINGS } from '../pitch';
 import { createBar, createMasterBar, createTrack, uid } from '../factory';
 import { barCapacityTicks, PPQ, ticksToDurations } from '../timing';
+import { tl } from '../i18n';
 
 // ---------------------------------------------------------------------------
 // 1. Lecture du fichier
@@ -61,7 +62,7 @@ class Reader {
     return this.pos >= this.b.length;
   }
   u8() {
-    if (this.pos >= this.b.length) throw new Error('fichier MIDI tronqué');
+    if (this.pos >= this.b.length) throw new Error(tl('fichier MIDI tronqué'));
     return this.b[this.pos++];
   }
   u16() {
@@ -114,7 +115,7 @@ function findMThd(bytes: Uint8Array): number {
 
 export function parseMidi(bytes: Uint8Array): ParsedMidi {
   const start = findMThd(bytes);
-  if (start < 0) throw new Error('ce n’est pas un fichier MIDI (en-tête MThd absent)');
+  if (start < 0) throw new Error(tl('ce n’est pas un fichier MIDI (en-tête MThd absent)'));
   const r = new Reader(bytes);
   r.pos = start + 4;
   const headerLen = r.u32();
@@ -394,7 +395,7 @@ interface Segment {
 
 export function importMidiReport(bytes: Uint8Array, opts: { title?: string } = {}): MidiImportReport {
   const midi = parseMidi(bytes);
-  if (midi.notes.length === 0) throw new Error('le fichier MIDI ne contient aucune note');
+  if (midi.notes.length === 0) throw new Error(tl('le fichier MIDI ne contient aucune note'));
 
   trimLeadingSilence(midi);
 
@@ -682,7 +683,7 @@ export function importMidiReport(bytes: Uint8Array, opts: { title?: string } = {
     if (pan !== undefined) t.pan = Math.round(((pan - 64) / 63) * 100) / 100;
     const name = midi.trackNames[raw[0].track];
     const multi = (channelsPerTrack.get(raw[0].track)?.size ?? 1) > 1 && midi.format === 1;
-    const fallback = isDrums ? 'Batterie' : INSTRUMENT_PRESETS.find((p) => p.id === presetId && p.program === program)?.name ?? GM_PROGRAMS[program];
+    const fallback = isDrums ? tl('Batterie') : INSTRUMENT_PRESETS.find((p) => p.id === presetId && p.program === program)?.name ?? GM_PROGRAMS[program];
     t.name = (name && midi.format === 1 ? (multi ? `${name} (${fallback})` : name) : fallback).slice(0, 60);
     tracks.push(t);
   }
@@ -691,7 +692,7 @@ export function importMidiReport(bytes: Uint8Array, opts: { title?: string } = {
   const conductorName = midi.format === 1 && !midi.notes.some((n) => n.track === 0) ? midi.trackNames[0] : midi.format === 0 ? midi.trackNames[0] : undefined;
   const song: Song = {
     formatVersion: FORMAT_VERSION,
-    meta: { title: conductorName || opts.title || 'Sans titre', artist: '', copyright: midi.copyright || undefined },
+    meta: { title: conductorName || opts.title || tl('Sans titre'), artist: '', copyright: midi.copyright || undefined },
     tempo: songTempo,
     masterBars,
     tracks,

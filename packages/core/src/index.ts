@@ -13,3 +13,4 @@ export * from './formats/midi';
 export * from './chords';
 export * from './assemble';
 export * from './formats/midiImport';
+export * from './i18n';

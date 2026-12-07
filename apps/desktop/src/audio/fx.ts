@@ -1,3 +1,4 @@
+import { tl } from '@guitar-lab/core';
 /**
  * Effets de sortie de la lecture : léger compresseur et mesures de niveau.
  * (La réverbération, réglable piste par piste, est calculée dans le synthétiseur :
@@ -173,7 +174,7 @@ export function audioContextsInfo(): string[] {
   const out: string[] = [];
   chains.forEach((c) => {
     const ctx = c.ctx as AudioContext;
-    out.push(`${ctx.state}, ${ctx.sampleRate} Hz${'baseLatency' in ctx ? `, latence ${Math.round((ctx.baseLatency ?? 0) * 1000)} ms` : ''}${c.bypassed ? ', effets contournés' : ''}`);
+    out.push(`${ctx.state}, ${ctx.sampleRate} Hz${'baseLatency' in ctx ? tl(', latence {0} ms', [Math.round((ctx.baseLatency ?? 0) * 1000)]) : ''}${c.bypassed ? tl(', effets contournés') : ''}`);
   });
   return out;
 }

@@ -11,6 +11,7 @@ import { completeBars } from '@guitar-lab/core';
 import { useShallow } from 'zustand/react/shallow';
 import { getEditor, useApp, type DialogId } from '../app/store';
 import { isPreview, isTauri } from '../app/platform';
+import { getLang, setLang, tl } from '@guitar-lab/core';
 
 interface Item {
   label: string;
@@ -87,7 +88,7 @@ export function MenuBar({ right }: { right?: ReactNode }) {
       midiStop.current();
       midiStop.current = null;
       setMidiOn(false);
-      return st.notify('Saisie MIDI désactivée.');
+      return st.notify(tl('Saisie MIDI désactivée.'));
     }
     try {
       const { stop, inputs } = await input_midi_input.listenMidiInputs((e) => {
@@ -98,7 +99,7 @@ export function MenuBar({ right }: { right?: ReactNode }) {
       });
       midiStop.current = stop;
       setMidiOn(true);
-      st.notify(inputs.length ? `Saisie MIDI active : ${inputs.join(', ')}.` : 'Saisie MIDI active, mais aucun périphérique n’est branché.');
+      st.notify(inputs.length ? tl('Saisie MIDI active : {0}.', [inputs.join(', ')]) : tl('Saisie MIDI active, mais aucun périphérique n’est branché.'));
     } catch (e) {
       st.notify((e as Error).message, 'error');
     }
@@ -109,90 +110,94 @@ export function MenuBar({ right }: { right?: ReactNode }) {
   const libraryId = useApp((x) => x.libraryId);
   const recent = (library ?? []).filter((e) => e.id !== libraryId).slice(0, 5);
   const recentItems: Item[] = recent.length
-    ? [sep, { label: 'Récents', heading: true }, ...recent.map((e) => ({ label: e.title, run: () => void openFromLibrary(e.id) }))]
+    ? [sep, { label: tl('Récents'), heading: true }, ...recent.map((e) => ({ label: e.title, run: () => void openFromLibrary(e.id) }))]
     : [];
 
   return (
-    <nav className="menubar" aria-label="Menus">
+    <nav className="menubar" aria-label={tl('Menus')}>
       <span className="brand" aria-hidden>
-        <BrandMark /> <span className="brand-name">Guitar Lab</span>
+        <BrandMark /> <span className="brand-name">{tl('Guitar Lab')}</span>
       </span>
       <Menu
-        label="Fichier"
+        label={tl('Fichier')}
         items={[
-          { label: 'Nouveau', run: newSong, action: 'file.new' },
-          { label: 'Mes morceaux…', action: 'file.library' },
-          { label: 'Importer un fichier… (Guitar Pro, MIDI, MusicXML…)', action: 'file.open' },
-          { label: 'Assembler avec un autre morceau…', run: open('assemble') },
+          { label: tl('Nouveau'), run: newSong, action: 'file.new' },
+          { label: tl('Mes morceaux…'), action: 'file.library' },
+          { label: tl('Importer un fichier… (Guitar Pro, MIDI, MusicXML…)'), action: 'file.open' },
+          { label: tl('Assembler avec un autre morceau…'), run: open('assemble') },
           ...recentItems,
           sep,
-          { label: 'Enregistrer (dans Mes morceaux)', action: 'file.save' },
-          { label: isPreview() ? 'Télécharger une copie (.glab)' : 'Enregistrer sous… (fichier .glab)', run: () => void saveFileCopy(true) },
-          { label: 'Historique des versions…', run: open('versions') },
-          { label: 'Partager…', run: open('share') },
+          { label: tl('Enregistrer (dans Mes morceaux)'), action: 'file.save' },
+          { label: isPreview() ? tl('Télécharger une copie (.glab)') : tl('Enregistrer sous… (fichier .glab)'), run: () => void saveFileCopy(true) },
+          { label: tl('Historique des versions…'), run: open('versions') },
+          { label: tl('Partager…'), run: open('share') },
           sep,
-          { label: 'Exporter en audio (MP3 / WAV)…', action: 'file.exportAudio' },
-          { label: 'Exporter en Guitar Pro (.gp)', run: () => void exportAs('gp') },
-          { label: 'Exporter en MIDI (.mid)', run: () => void exportAs('midi') },
-          { label: 'Exporter en tablature texte (.txt)', run: () => void exportAs('ascii') },
-          { label: 'Imprimer / PDF', action: 'file.print' },
+          { label: tl('Exporter en audio (MP3 / WAV)…'), action: 'file.exportAudio' },
+          { label: tl('Exporter en Guitar Pro (.gp)'), run: () => void exportAs('gp') },
+          { label: tl('Exporter en MIDI (.mid)'), run: () => void exportAs('midi') },
+          { label: tl('Exporter en tablature texte (.txt)'), run: () => void exportAs('ascii') },
+          { label: tl('Imprimer / PDF'), action: 'file.print' },
         ]}
       />
       <Menu
-        label="Édition"
+        label={tl('Édition')}
         items={[
-          { label: 'Annuler', action: 'edit.undo' },
-          { label: 'Rétablir', action: 'edit.redo' },
+          { label: tl('Annuler'), action: 'edit.undo' },
+          { label: tl('Rétablir'), action: 'edit.redo' },
           sep,
-          { label: 'Couper', action: 'edit.cut' },
-          { label: 'Copier', action: 'edit.copy' },
-          { label: 'Coller', action: 'edit.paste' },
-          { label: 'Sélectionner la mesure', action: 'edit.selectAllBar' },
+          { label: tl('Couper'), action: 'edit.cut' },
+          { label: tl('Copier'), action: 'edit.copy' },
+          { label: tl('Coller'), action: 'edit.paste' },
+          { label: tl('Sélectionner la mesure'), action: 'edit.selectAllBar' },
           sep,
-          { label: 'Insérer une mesure', action: 'bar.insert' },
-          { label: 'Supprimer la mesure', action: 'bar.delete' },
-          { label: 'Compléter la mesure avec des silences', action: 'bar.fill' },
-          { label: 'Propriétés de la mesure…', run: open('bar') },
+          { label: tl('Insérer une mesure'), action: 'bar.insert' },
+          { label: tl('Supprimer la mesure'), action: 'bar.delete' },
+          { label: tl('Compléter la mesure avec des silences'), action: 'bar.fill' },
+          { label: tl('Propriétés de la mesure…'), run: open('bar') },
           sep,
-          { label: 'Transposer la sélection +½ ton', action: 'transpose.up' },
-          { label: 'Transposer la sélection −½ ton', action: 'transpose.down' },
-          { label: 'Morceau : titre, tempo, transposition…', run: open('song') },
-          { label: 'Piste : accordage, capo, son…', run: open('track') },
+          { label: tl('Transposer la sélection +½ ton'), action: 'transpose.up' },
+          { label: tl('Transposer la sélection −½ ton'), action: 'transpose.down' },
+          { label: tl('Morceau : titre, tempo, transposition…'), run: open('song') },
+          { label: tl('Piste : accordage, capo, son…'), run: open('track') },
         ]}
       />
       <Menu
-        label="Affichage"
+        label={tl('Affichage')}
         items={[
-          { label: 'Thème clair', checked: st.theme === 'light', run: () => st.setPrefs({ theme: 'light' }) },
-          { label: 'Thème sombre', checked: st.theme === 'dark', run: () => st.setPrefs({ theme: 'dark' }) },
-          { label: 'Thème scène', checked: st.theme === 'stage', run: () => st.setPrefs({ theme: 'stage' }) },
+          { label: tl('Thème clair'), checked: st.theme === 'light', run: () => st.setPrefs({ theme: 'light' }) },
+          { label: tl('Thème sombre'), checked: st.theme === 'dark', run: () => st.setPrefs({ theme: 'dark' }) },
+          { label: tl('Thème scène'), checked: st.theme === 'stage', run: () => st.setPrefs({ theme: 'stage' }) },
           sep,
-          { label: 'Page', checked: st.layout === 'page', run: () => st.setPrefs({ layout: 'page' }) },
-          { label: 'Parchemin horizontal', checked: st.layout === 'horizontal', run: () => st.setPrefs({ layout: 'horizontal' }) },
-          { label: 'Tablature seule', checked: st.notation === 'tab', run: () => st.setPrefs({ notation: 'tab' }) },
-          { label: 'Tablature + partition', checked: st.notation === 'both', run: () => st.setPrefs({ notation: 'both' }) },
-          { label: 'Partition seule', checked: st.notation === 'score', run: () => st.setPrefs({ notation: 'score' }) },
+          { label: tl('Page'), checked: st.layout === 'page', run: () => st.setPrefs({ layout: 'page' }) },
+          { label: tl('Parchemin horizontal'), checked: st.layout === 'horizontal', run: () => st.setPrefs({ layout: 'horizontal' }) },
+          { label: tl('Tablature seule'), checked: st.notation === 'tab', run: () => st.setPrefs({ notation: 'tab' }) },
+          { label: tl('Tablature + partition'), checked: st.notation === 'both', run: () => st.setPrefs({ notation: 'both' }) },
+          { label: tl('Partition seule'), checked: st.notation === 'score', run: () => st.setPrefs({ notation: 'score' }) },
           sep,
-          { label: 'Toutes les pistes (conducteur)', checked: st.showAllTracks, run: () => st.setPrefs({ showAllTracks: !st.showAllTracks }) },
-          { label: 'Écran partagé (deux pistes côte à côte)', action: 'view.split', checked: st.splitOn },
-          { label: 'Manche virtuel', checked: st.showFretboard, run: () => st.setPrefs({ showFretboard: !st.showFretboard }) },
-          { label: 'Signaler les mesures plus longues que leur signature', checked: st.showLongBars, run: () => st.setPrefs({ showLongBars: !st.showLongBars }) },
+          { label: tl('Toutes les pistes (conducteur)'), checked: st.showAllTracks, run: () => st.setPrefs({ showAllTracks: !st.showAllTracks }) },
+          { label: tl('Écran partagé (deux pistes côte à côte)'), action: 'view.split', checked: st.splitOn },
+          { label: tl('Manche virtuel'), checked: st.showFretboard, run: () => st.setPrefs({ showFretboard: !st.showFretboard }) },
+          { label: tl('Signaler les mesures plus longues que leur signature'), checked: st.showLongBars, run: () => st.setPrefs({ showLongBars: !st.showLongBars }) },
           sep,
-          { label: 'Zoom avant', action: 'view.zoomIn' },
-          { label: 'Zoom arrière', action: 'view.zoomOut' },
-          { label: 'Palette de commandes', action: 'view.commandPalette' },
+          { label: tl('Zoom avant'), action: 'view.zoomIn' },
+          { label: tl('Zoom arrière'), action: 'view.zoomOut' },
+          { label: tl('Palette de commandes'), action: 'view.commandPalette' },
+          sep,
+          { label: tl('Langue'), heading: true },
+          { label: 'Français', checked: getLang() === 'fr', run: () => setLang('fr') },
+          { label: 'English', checked: getLang() === 'en', run: () => setLang('en') },
         ]}
       />
       <Menu
-        label="Outils"
+        label={tl('Outils')}
         items={[
-          { label: 'Entendre chaque note en l’écrivant', checked: st.auditionNotes, run: () => st.setPrefs({ auditionNotes: !st.auditionNotes }) },
-          { label: 'Sélecteur de cases : au clic', checked: st.pickerMode === 'click', run: () => st.setPrefs({ pickerMode: 'click' }) },
-          { label: 'Sélecteur de cases : au double-clic', checked: st.pickerMode === 'double', run: () => st.setPrefs({ pickerMode: 'double' }) },
-          { label: 'Sélecteur de cases : jamais (clavier et manche)', checked: st.pickerMode === 'never', run: () => { st.setPrefs({ pickerMode: 'never' }); useApp.getState().setPicker(false); } },
+          { label: tl('Entendre chaque note en l’écrivant'), checked: st.auditionNotes, run: () => st.setPrefs({ auditionNotes: !st.auditionNotes }) },
+          { label: tl('Sélecteur de cases : au clic'), checked: st.pickerMode === 'click', run: () => st.setPrefs({ pickerMode: 'click' }) },
+          { label: tl('Sélecteur de cases : au double-clic'), checked: st.pickerMode === 'double', run: () => st.setPrefs({ pickerMode: 'double' }) },
+          { label: tl('Sélecteur de cases : jamais (clavier et manche)'), checked: st.pickerMode === 'never', run: () => { st.setPrefs({ pickerMode: 'never' }); useApp.getState().setPicker(false); } },
           sep,
           {
-            label: 'Compléter les mesures avec des silences',
+            label: tl('Compléter les mesures avec des silences'),
             checked: st.autoRests,
             run: () => {
               st.setPrefs({ autoRests: !st.autoRests });
@@ -200,28 +205,28 @@ export function MenuBar({ right }: { right?: ReactNode }) {
               if (!st.autoRests) useApp.getState().edit((x) => completeBars(x));
             },
           },
-          { label: 'Accordeur', run: open('tuner') },
-          { label: 'Transcrire un enregistrement (micro ou fichier)…', run: open('transcribe') },
-          { label: 'Saisie MIDI (clavier / guitare MIDI)', checked: midiOn, run: () => void toggleMidi() },
-          { label: 'Raccourcis clavier…', run: open('shortcuts') },
+          { label: tl('Accordeur'), run: open('tuner') },
+          { label: tl('Transcrire un enregistrement (micro ou fichier)…'), run: open('transcribe') },
+          { label: tl('Saisie MIDI (clavier / guitare MIDI)'), checked: midiOn, run: () => void toggleMidi() },
+          { label: tl('Raccourcis clavier…'), run: open('shortcuts') },
         ]}
       />
       <Menu
-        label="Aide"
+        label={tl('Aide')}
         items={[
-          { label: 'Guide de démarrage et aide-mémoire', action: 'view.help' },
-          { label: 'Raccourcis clavier…', run: open('shortcuts') },
-          { label: 'Feuille de route des fonctionnalités', run: open('roadmap') },
-          { label: 'Diagnostic du son…', run: open('soundDiag') },
-          { label: 'À propos de Guitar Lab', run: open('about') },
+          { label: tl('Guide de démarrage et aide-mémoire'), action: 'view.help' },
+          { label: tl('Raccourcis clavier…'), run: open('shortcuts') },
+          { label: tl('Feuille de route des fonctionnalités'), run: open('roadmap') },
+          { label: tl('Diagnostic du son…'), run: open('soundDiag') },
+          { label: tl('À propos de Guitar Lab'), run: open('about') },
         ]}
       />
       <div className="menubar-right">
         {right}
         {isPreview() ? (
-          <span className="env-badge preview" title="Version de test en ligne. Les exports Guitar Pro/MIDI, l’impression et le micro sont réservés à l’app desktop.">Aperçu</span>
+          <span className="env-badge preview" title={tl('Version de test en ligne. Les exports Guitar Pro/MIDI, l’impression et le micro sont réservés à l’app desktop.')}>{tl('Aperçu')}</span>
         ) : (
-          !isTauri() && <span className="env-badge" title="Lancez « npm run tauri dev » pour l’app desktop">Web</span>
+          !isTauri() && <span className="env-badge" title={tl('Lancez « npm run tauri dev » pour l’app desktop')}>{tl('Web')}</span>
         )}
       </div>
     </nav>

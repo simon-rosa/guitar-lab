@@ -12,9 +12,10 @@ import {
 } from '@guitar-lab/core';
 import { useApp, useEditor } from '../app/store';
 import { Field, Modal } from './Modal';
+import { tl } from '@guitar-lab/core';
 
 const KINDS: Array<[InstrumentKind, string]> = [
-  ['guitar', 'Guitare'], ['bass', 'Basse'], ['drums', 'Batterie'], ['keys', 'Clavier'], ['synth', 'Synthé'], ['voice', 'Voix'], ['strings', 'Cordes'], ['brass', 'Vents'], ['other', 'Autre'],
+  ['guitar', tl('Guitare')], ['bass', tl('Basse')], ['drums', tl('Batterie')], ['keys', tl('Clavier')], ['synth', tl('Synthé')], ['voice', tl('Voix')], ['strings', tl('Cordes')], ['brass', tl('Vents')], ['other', tl('Autre')],
 ];
 
 export function TrackDialog() {
@@ -47,7 +48,7 @@ export function TrackDialog() {
     } catch (e) {
       return setError((e as Error).message);
     }
-    if (tuning.length < 1 || tuning.length > 10) return setError('Entre 1 et 10 cordes.');
+    if (tuning.length < 1 || tuning.length > 10) return setError(tl('Entre 1 et 10 cordes.'));
     const { edit, openDialog } = useApp.getState();
     edit((st) => {
       let next = updateTrack(st, index, { name: name || t.name, kind, program, color, capo, showTablature: showTab, showStandard: showStd, channel: kind === 'drums' ? 10 : t.channel === 10 ? 1 : t.channel });
@@ -59,23 +60,23 @@ export function TrackDialog() {
 
   return (
     <Modal
-      title="Réglages de la piste"
+      title={tl('Réglages de la piste')}
       footer={
         <>
-          <button type="button" className="ghost" onClick={() => useApp.getState().openDialog(null)}>Annuler</button>
-          <button type="button" className="primary" onClick={apply}>Appliquer</button>
+          <button type="button" className="ghost" onClick={() => useApp.getState().openDialog(null)}>{tl('Annuler')}</button>
+          <button type="button" className="primary" onClick={apply}>{tl('Appliquer')}</button>
         </>
       }
     >
       <div className="grid-2">
-        <Field label="Nom"><input type="text" value={name} onChange={(e) => setName(e.target.value)} /></Field>
-        <Field label="Couleur"><input type="color" value={color} onChange={(e) => setColor(e.target.value)} /></Field>
-        <Field label="Type">
+        <Field label={tl('Nom')}><input type="text" value={name} onChange={(e) => setName(e.target.value)} /></Field>
+        <Field label={tl('Couleur')}><input type="color" value={color} onChange={(e) => setColor(e.target.value)} /></Field>
+        <Field label={tl('Type')}>
           <select value={kind} onChange={(e) => setKind(e.target.value as InstrumentKind)}>
             {KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
         </Field>
-        <Field label="Son (General MIDI)">
+        <Field label={tl('Son (General MIDI)')}>
           <select value={program} onChange={(e) => setProgram(Number(e.target.value))} disabled={kind === 'drums'}>
             {GM_PROGRAMS.map((p, i) => <option key={i} value={i}>{i + 1}. {p}</option>)}
           </select>
@@ -84,7 +85,7 @@ export function TrackDialog() {
       {kind !== 'drums' && (
         <>
           <div className="grid-2">
-            <Field label="Accordage prédéfini">
+            <Field label={tl('Accordage prédéfini')}>
               <select
                 value={preset}
                 onChange={(e) => {
@@ -92,18 +93,18 @@ export function TrackDialog() {
                   if (p) setTuningText(p.pitches.map((x) => pitchName(x)).join(' '));
                 }}
               >
-                <option value="custom">Personnalisé</option>
+                <option value="custom">{tl('Personnalisé')}</option>
                 {ALL_TUNINGS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
             </Field>
-            <Field label="Capodastre">
+            <Field label={tl('Capodastre')}>
               <input type="number" min={0} max={24} value={capo} onChange={(e) => setCapo(Number(e.target.value))} />
             </Field>
           </div>
-          <Field label="Accordage (corde aiguë → grave)" hint="Notation anglo-saxonne avec octave : E4 B3 G3 D3 A2 E2. De 1 à 10 cordes.">
+          <Field label={tl('Accordage (corde aiguë → grave)')} hint="Notation anglo-saxonne avec octave : E4 B3 G3 D3 A2 E2. De 1 à 10 cordes.">
             <input type="text" value={tuningText} onChange={(e) => { setTuningText(e.target.value); setError(null); }} />
           </Field>
-          <label className="check"><input type="checkbox" checked={keepPitch} onChange={(e) => setKeepPitch(e.target.checked)} /> Garder la hauteur des notes (recalculer les frettes)</label>
+          <label className="check"><input type="checkbox" checked={keepPitch} onChange={(e) => setKeepPitch(e.target.checked)} /> {' '}{tl('Garder la hauteur des notes (recalculer les frettes)')}</label>
         </>
       )}
       {error && <p className="error">{error}</p>}

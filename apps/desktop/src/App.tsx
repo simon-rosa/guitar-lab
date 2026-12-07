@@ -29,6 +29,7 @@ import { ShareDialog } from './components/ShareDialog';
 import { AssembleDialog } from './components/AssembleDialog';
 import { Transport } from './components/Transport';
 import { TunerDialog } from './components/TunerDialog';
+import { tl } from '@guitar-lab/core';
 
 function Toast() {
   const toast = useApp((s) => s.toast);
@@ -48,17 +49,12 @@ function Toast() {
 function About() {
   const s = featureStats().all;
   return (
-    <Modal title="Guitar Lab">
-      <p>Éditeur de tablatures et partitions pour guitaristes, bassistes et musiciens professionnels.</p>
+    <Modal title={tl('Guitar Lab')}>
+      <p>{tl('Éditeur de tablatures et partitions pour guitaristes, bassistes et musiciens professionnels.')}</p>
+      <p className="hint">{tl('Version {0} · {1} fonctionnalités faites, {2} partielles, {3} en squelette sur {4}. Rendu et lecture : alphaTab (MPL-2.0), police Bravura (SIL OFL), sons SONiVOX.', [__APP_VERSION__, s.done, s.partial, s.skeleton, s.total])}</p>
       <p className="hint">
-        Version {__APP_VERSION__} · {s.done} fonctionnalités faites, {s.partial} partielles, {s.skeleton} en squelette sur {s.total}.
-        Rendu et lecture : alphaTab (MPL-2.0), police Bravura (SIL OFL), sons SONiVOX.
-      </p>
-      <p className="hint">
-        Logiciel libre sous licence GNU AGPL v3 : vous pouvez lire, modifier et partager le code source (
-        <a href="https://github.com/simon-rosa/guitar-lab" target="_blank" rel="noreferrer">github.com/simon-rosa/guitar-lab</a>
-        ). Copyright © 2026 Simon Rosa.
-      </p>
+        {tl('Logiciel libre sous licence GNU AGPL v3 : vous pouvez lire, modifier et partager le code source (')}<a href="https://github.com/simon-rosa/guitar-lab" target="_blank" rel="noreferrer">{tl('github.com/simon-rosa/guitar-lab')}</a>
+        {tl('). Copyright © 2026 Simon Rosa.')}</p>
     </Modal>
   );
 }
@@ -94,17 +90,17 @@ export function App() {
   }, [theme]);
 
   useEffect(() => {
-    document.title = `${dirty ? '• ' : ''}${title} — Guitar Lab`;
+    document.title = tl('{0}{1} — Guitar Lab', [dirty ? '• ' : '', title]);
   }, [dirty, title]);
 
   return (
     <div className={`app${playing ? ' playing' : ''}`}>
       <MenuBar
         right={
-          <button type="button" className="doc-title" onClick={() => useApp.getState().openDialog('song')} title="Informations du morceau">
+          <button type="button" className="doc-title" onClick={() => useApp.getState().openDialog('song')} title={tl('Informations du morceau')}>
             {title}
             {fileName && <span className="file">{fileName}</span>}
-            {dirty && <span className="dirty" aria-label="modifications non enregistrées">●</span>}
+            {dirty && <span className="dirty" aria-label={tl('modifications non enregistrées')}>●</span>}
           </button>
         }
       />

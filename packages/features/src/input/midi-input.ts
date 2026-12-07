@@ -1,3 +1,4 @@
+import { tl } from '@guitar-lab/core';
 /**
  * Saisie MIDI pas à pas : chaque note jouée sur un clavier ou une guitare MIDI
  * est placée sur le manche puis écrite au curseur.
@@ -41,7 +42,7 @@ export function guitarChannelPosition(e: MidiNoteEvent, tuning: number[], capo: 
 /** Écoute toutes les entrées MIDI (Web MIDI). Renvoie une fonction d'arrêt. */
 export async function listenMidiInputs(onNote: (e: MidiNoteEvent) => void): Promise<{ stop: () => void; inputs: string[] }> {
   const nav = globalThis.navigator as Navigator & { requestMIDIAccess?: () => Promise<MIDIAccess> };
-  if (!nav?.requestMIDIAccess) throw new Error('Le MIDI n’est pas disponible dans ce navigateur.');
+  if (!nav?.requestMIDIAccess) throw new Error(tl('Le MIDI n’est pas disponible dans ce navigateur.'));
   const access = await nav.requestMIDIAccess();
   const handler = (msg: MIDIMessageEvent) => {
     const d = msg.data;

@@ -17,12 +17,13 @@ import { zipSingle } from '../audio/audioExport';
 import { askConfirm, demoState, getEditor, useApp } from './store';
 import { isPreview, isTauri, openFile, safeFileName, saveFile } from './platform';
 import { addVersion, loadFromLibrary, saveToLibrary } from './library';
+import { tl } from '@guitar-lab/core';
 
 const MIDI_EXTENSIONS = ['mid', 'midi', 'kar', 'rmi'];
 const ALL_OPENABLE = [NATIVE_EXTENSION, 'json', ...SUPPORTED_IMPORT_EXTENSIONS, ...MIDI_EXTENSIONS, 'txt'];
 
 async function confirmDiscard(): Promise<boolean> {
-  return !useApp.getState().dirty || askConfirm('Le morceau en cours a des modifications non enregistrées. Les abandonner ?', 'Abandonner', true);
+  return !useApp.getState().dirty || askConfirm(tl('Le morceau en cours a des modifications non enregistrées. Les abandonner ?'), tl('Abandonner'), true);
 }
 
 export async function newSong() {
@@ -33,12 +34,12 @@ export async function newSong() {
 
 /** Fichiers que Guitar Lab sait lire (pour les boîtes de dialogue d'ouverture). */
 export const OPEN_FILTERS = [
-  { name: 'Partitions', extensions: ALL_OPENABLE },
-  { name: 'Guitar Lab', extensions: [NATIVE_EXTENSION, 'json'] },
-  { name: 'Guitar Pro', extensions: ['gp3', 'gp4', 'gp5', 'gpx', 'gp'] },
-  { name: 'MusicXML', extensions: ['musicxml', 'xml', 'mxl'] },
-  { name: 'MIDI', extensions: MIDI_EXTENSIONS },
-  { name: 'Tablature texte', extensions: ['txt'] },
+  { name: tl('Partitions'), extensions: ALL_OPENABLE },
+  { name: tl('Guitar Lab'), extensions: [NATIVE_EXTENSION, 'json'] },
+  { name: tl('Guitar Pro'), extensions: ['gp3', 'gp4', 'gp5', 'gpx', 'gp'] },
+  { name: tl('MusicXML'), extensions: ['musicxml', 'xml', 'mxl'] },
+  { name: tl('MIDI'), extensions: MIDI_EXTENSIONS },
+  { name: tl('Tablature texte'), extensions: ['txt'] },
 ];
 
 /** Remarque sur le dernier import (notes MIDI ignorées ou déplacées), à ajouter au message. */
@@ -53,9 +54,9 @@ export function songFromFile(name: string, bytes: Uint8Array) {
     const r = importMidiReport(bytes, { title: name.replace(/\.[^.]+$/, '') });
     song = r.song;
     const notes: string[] = [];
-    if (r.dropped) notes.push(`${r.dropped} note${r.dropped > 1 ? 's' : ''} sans corde libre ignorée${r.dropped > 1 ? 's' : ''}`);
-    if (r.transposed) notes.push(`${r.transposed} note${r.transposed > 1 ? 's' : ''} déplacée${r.transposed > 1 ? 's' : ''} d’une octave`);
-    lastImportNote = notes.length ? ` MIDI : ${notes.join(', ')}.` : '';
+    if (r.dropped) notes.push(tl('{0} note{1} sans corde libre ignorée{2}', [r.dropped, r.dropped > 1 ? 's' : '', r.dropped > 1 ? 's' : '']));
+    if (r.transposed) notes.push(tl('{0} note{1} déplacée{2} d’une octave', [r.transposed, r.transposed > 1 ? 's' : '', r.transposed > 1 ? 's' : '']));
+    lastImportNote = notes.length ? tl(' MIDI : {0}.', [notes.join(', ')]) : '';
   } else if (ext === NATIVE_EXTENSION || ext === 'json') song = deserializeSong(new TextDecoder().decode(bytes));
   else if (ext === 'txt') song = importAsciiTab(new TextDecoder().decode(bytes), { title: name.replace(/\.txt$/i, '') });
   else song = importScoreFile(bytes);
@@ -67,7 +68,7 @@ export function songFromFile(name: string, bytes: Uint8Array) {
 /** Message compréhensible pour un fichier illisible. */
 export function readableError(e: unknown): string {
   const msg = (e as Error).message ?? '';
-  return /exceeded|unexpected|unsupported|invalid|not supported|no importer/i.test(msg) ? 'le fichier est endommagé ou dans un format non reconnu' : msg;
+  return /exceeded|unexpected|unsupported|invalid|not supported|no importer/i.test(msg) ? tl('le fichier est endommagé ou dans un format non reconnu') : msg;
 }
 
 export async function openAny() {
@@ -83,12 +84,12 @@ export async function openAny() {
     const libraryId = await saveToLibrary(song, null, file.path ?? file.name);
     void addVersion(libraryId, song, 'import');
     app.loadDocument(createEditorState(song), ext === NATIVE_EXTENSION || ext === 'json' ? file.name : null, libraryId);
-    app.notify(`« ${song.meta.title} » ouvert (${song.tracks.length} piste${song.tracks.length > 1 ? 's' : ''}, ${song.masterBars.length} mesures).${lastImportNote}`);
+    app.notify(tl('« {0} » ouvert ({1} piste{2}, {3} mesures).{4}', [song.meta.title, song.tracks.length, song.tracks.length > 1 ? 's' : '', song.masterBars.length, lastImportNote]));
   } catch (e) {
     const msg = (e as Error).message ?? '';
     // Messages techniques d'alphaTab → explication compréhensible.
-    const reason = /exceeded|unexpected|unsupported|invalid|not supported|no importer/i.test(msg) ? 'le fichier est endommagé ou dans un format non reconnu' : msg;
-    app.notify(`Impossible d’ouvrir ${file.name} : ${reason}.`, 'error');
+    const reason = /exceeded|unexpected|unsupported|invalid|not supported|no importer/i.test(msg) ? tl('le fichier est endommagé ou dans un format non reconnu') : msg;
+    app.notify(tl('Impossible d’ouvrir {0} : {1}.', [file.name, reason]), 'error');
   }
 }
 
@@ -98,7 +99,7 @@ export async function importAsciiFromText(text: string) {
   try {
     const song = importAsciiTab(text);
     app.loadDocument(createEditorState(song), null, await saveToLibrary(song, null));
-    app.notify(`Tablature importée : ${song.masterBars.length} mesures.`);
+    app.notify(tl('Tablature importée : {0} mesures.', [song.masterBars.length]));
   } catch (e) {
     app.notify((e as Error).message, 'error');
   }
@@ -116,7 +117,7 @@ export async function saveSong(saveAs = false) {
     app.setLibraryId(id);
     app.markSaved();
     void addVersion(id, song, 'save');
-    app.notify(`« ${song.meta.title || 'Sans titre'} » enregistré dans Mes morceaux.`);
+    app.notify(tl('« {0} » enregistré dans Mes morceaux.', [song.meta.title || tl('Sans titre')]));
     return;
   }
   await saveFileCopy(saveAs);
@@ -128,7 +129,7 @@ export async function openFromLibrary(id: string) {
   const song = await loadFromLibrary(id);
   const app = useApp.getState();
   if (!song) {
-    app.notify('Ce morceau est introuvable dans la bibliothèque.', 'error');
+    app.notify(tl('Ce morceau est introuvable dans la bibliothèque.'), 'error');
     return false;
   }
   player.stop();
@@ -143,13 +144,13 @@ export async function saveFileCopy(saveAs = true) {
   // Dans l'aperçu web, seuls certains formats peuvent être téléchargés : le .glab (JSON) devient .glab.json.
   const ext = isPreview() ? `${NATIVE_EXTENSION}.json` : NATIVE_EXTENSION;
   const name = !saveAs && app.fileName?.endsWith(ext) ? app.fileName : `${safeFileName(song.meta.title)}.${ext}`;
-  const saved = await saveFile(name, serializeSong(song, true), [{ name: 'Guitar Lab', extensions: [NATIVE_EXTENSION] }], 'application/json');
+  const saved = await saveFile(name, serializeSong(song, true), [{ name: tl('Guitar Lab'), extensions: [NATIVE_EXTENSION] }], 'application/json');
   if (saved) {
     const id = await saveToLibrary(song, app.libraryId, saved);
     app.setLibraryId(id);
     app.markSaved(saved);
     void addVersion(id, song, 'save');
-    app.notify(isPreview() ? 'Copie téléchargée et morceau gardé dans Mes morceaux.' : 'Morceau enregistré.');
+    app.notify(isPreview() ? tl('Copie téléchargée et morceau gardé dans Mes morceaux.') : tl('Morceau enregistré.'));
   }
 }
 
@@ -159,14 +160,14 @@ export async function exportAs(kind: 'gp' | 'midi' | 'ascii') {
   const base = safeFileName(song.meta.title);
   // L'aperçu web n'autorise pas ces extensions en téléchargement : le fichier y est livré dans un .zip.
   const deliver = (name: string, data: Uint8Array, filters: Parameters<typeof saveFile>[2], mime?: string) =>
-    isPreview() ? saveFile(`${name}.zip`, zipSingle(name, data), [{ name: 'Archive', extensions: ['zip'] }], 'application/zip') : saveFile(name, data, filters, mime);
+    isPreview() ? saveFile(`${name}.zip`, zipSingle(name, data), [{ name: tl('Archive'), extensions: ['zip'] }], 'application/zip') : saveFile(name, data, filters, mime);
   try {
-    if (kind === 'gp') await deliver(`${base}.gp`, exportGp(song), [{ name: 'Guitar Pro 7/8', extensions: ['gp'] }]);
-    if (kind === 'midi') await deliver(`${base}.mid`, exportMidi(song), [{ name: 'MIDI', extensions: ['mid'] }], 'audio/midi');
+    if (kind === 'gp') await deliver(`${base}.gp`, exportGp(song), [{ name: tl('Guitar Pro 7/8'), extensions: ['gp'] }]);
+    if (kind === 'midi') await deliver(`${base}.mid`, exportMidi(song), [{ name: tl('MIDI'), extensions: ['mid'] }], 'audio/midi');
     if (kind === 'ascii')
-      await saveFile(`${base}.txt`, exportAsciiTab(song, { track: getEditor().cursor.track }), [{ name: 'Texte', extensions: ['txt'] }], 'text/plain');
+      await saveFile(`${base}.txt`, exportAsciiTab(song, { track: getEditor().cursor.track }), [{ name: tl('Texte'), extensions: ['txt'] }], 'text/plain');
   } catch (e) {
-    app.notify(`Export impossible : ${(e as Error).message}`, 'error');
+    app.notify(tl('Export impossible : {0}', [(e as Error).message]), 'error');
   }
 }
 
@@ -176,23 +177,23 @@ export async function exportAs(kind: 'gp' | 'midi' | 'ascii') {
  */
 export async function mergeCommentsFromFile() {
   const app = useApp.getState();
-  const file = await openFile([{ name: 'Guitar Lab', extensions: [NATIVE_EXTENSION, 'json'] }]);
+  const file = await openFile([{ name: tl('Guitar Lab'), extensions: [NATIVE_EXTENSION, 'json'] }]);
   if (!file) return;
   let other;
   try {
     other = deserializeSong(new TextDecoder().decode(file.bytes));
   } catch (e) {
-    app.notify(`Fichier illisible : ${(e as Error).message}`, 'error');
+    app.notify(tl('Fichier illisible : {0}', [(e as Error).message]), 'error');
     return;
   }
   const mine = getEditor().song;
   const shared = (other.comments ?? []).some((c) => (mine.comments ?? []).some((x) => x.id === c.id));
   if (!other.comments?.length) {
-    app.notify('Ce fichier ne contient aucun commentaire.');
+    app.notify(tl('Ce fichier ne contient aucun commentaire.'));
     return;
   }
   if (!shared && other.meta.title !== mine.meta.title) {
-    const ok = await askConfirm(`« ${file.name} » semble être un autre morceau (« ${other.meta.title || 'Sans titre'} »). Ajouter quand même ses commentaires, mesure par mesure ?`, 'Ajouter');
+    const ok = await askConfirm(tl('« {0} » semble être un autre morceau (« {1} »). Ajouter quand même ses commentaires, mesure par mesure ?', [file.name, other.meta.title || tl('Sans titre')]), tl('Ajouter'));
     if (!ok) return;
   }
   let added = 0;
@@ -203,5 +204,5 @@ export async function mergeCommentsFromFile() {
     replies = r.replies;
     return r.state;
   });
-  app.notify(added + replies ? `${added} commentaire(s) et ${replies} réponse(s) ajoutés depuis « ${file.name} ».` : 'Rien de nouveau : tous ces commentaires sont déjà là.');
+  app.notify(added + replies ? tl('{0} commentaire(s) et {1} réponse(s) ajoutés depuis « {2} ».', [added, replies, file.name]) : tl('Rien de nouveau : tous ces commentaires sont déjà là.'));
 }

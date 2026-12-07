@@ -6,6 +6,7 @@
 import type { Beat, Direction, Finger, MasterBar, Note, Song, Track } from '../model';
 import { pitchName } from '../pitch';
 import { barCapacityTicks, ticksToDurations, tupletDenominator } from '../timing';
+import { tl } from '../i18n';
 
 const q = (s: string) => `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 

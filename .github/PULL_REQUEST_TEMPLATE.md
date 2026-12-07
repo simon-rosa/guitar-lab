@@ -1,14 +1,14 @@
-## Ce qui change
+## What changes
 
-<!-- Décrivez le changement et sa raison. Joignez une capture si l'interface change. -->
+<!-- Describe the change and the reason for it. Attach a screenshot if the interface changes. -->
 
-## Vérifications
+## Checks
 
-- [ ] `npx tsc -p tsconfig.json` passe
-- [ ] `npx vitest run` passe
-- [ ] Aide intégrée et README à jour si besoin
-- [ ] Nouvelle dépendance ajoutée à `THIRD_PARTY_LICENSES.md`
+- [ ] `npx tsc -p tsconfig.json` passes
+- [ ] `npx vitest run` passes
+- [ ] Built-in help and README updated if needed
+- [ ] New dependency added to `THIRD_PARTY_LICENSES.md`
 
-## Accord de contribution
+## Contribution agreement
 
-J'accepte l'accord de contribution de CONTRIBUTING.md.
+I accept the contribution agreement in CONTRIBUTING.md.

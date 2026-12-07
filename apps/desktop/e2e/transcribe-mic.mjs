@@ -1,7 +1,7 @@
 // Transcription au micro (micro simulé par Chrome qui joue /tmp/mic.wav) : décompte, enregistrement, notes.
 import { chromium } from 'playwright';
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-audio-capture=/tmp/mic.wav%noloop'] });
-const page = await browser.newPage({ viewport: { width: 1366, height: 860 } });
+const page = await browser.newPage({ locale: 'fr-FR', viewport: { width: 1366, height: 860 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });

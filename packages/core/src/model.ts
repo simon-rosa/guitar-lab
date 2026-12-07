@@ -1,3 +1,4 @@
+import { tl } from './i18n';
 /**
  * Modèle de données de Guitar Lab.
  *
@@ -129,22 +130,22 @@ export interface Repeat {
 export type ReverbType = 'room' | 'studio' | 'hall' | 'ballad' | 'cathedral';
 
 export const REVERB_TYPES: Array<{ id: ReverbType; label: string; hint: string }> = [
-  { id: 'room', label: 'Pièce', hint: 'Courte (≈ 0,9 s), son proche et sec' },
-  { id: 'studio', label: 'Studio', hint: 'Moyenne (≈ 1,6 s), discrète' },
-  { id: 'hall', label: 'Salle', hint: 'Ample (≈ 2,2 s), réglage d’origine' },
-  { id: 'ballad', label: 'Grande salle — ballade 80s', hint: 'Très ample (≈ 4 s), brillante, avec pré-délai : solos et arpèges type « Don’t Cry »' },
-  { id: 'cathedral', label: 'Cathédrale', hint: 'Immense (≈ 6,5 s), pour les nappes et ambiances' },
+  { id: 'room', label: tl('Pièce'), hint: tl('Courte (≈ 0,9 s), son proche et sec') },
+  { id: 'studio', label: tl('Studio'), hint: tl('Moyenne (≈ 1,6 s), discrète') },
+  { id: 'hall', label: tl('Salle'), hint: tl('Ample (≈ 2,2 s), réglage d’origine') },
+  { id: 'ballad', label: tl('Grande salle — ballade 80s'), hint: tl('Très ample (≈ 4 s), brillante, avec pré-délai : solos et arpèges type « Don’t Cry »') },
+  { id: 'cathedral', label: tl('Cathédrale'), hint: tl('Immense (≈ 6,5 s), pour les nappes et ambiances') },
 ];
 
 /** Simulation d'ampli d'une piste ('off' : le son de l'instrument tel quel). */
 export type AmpType = 'off' | 'clean' | 'crunch' | 'lead' | 'metal';
 
 export const AMP_TYPES: Array<{ id: AmpType; label: string; hint: string }> = [
-  { id: 'off', label: 'Sans ampli', hint: 'Le son de l’instrument tel quel' },
-  { id: 'clean', label: 'Clean', hint: 'Son clair et rond, à peine chaud quand on attaque fort' },
-  { id: 'crunch', label: 'Crunch', hint: 'Rock classique : légèrement saturé, réagit à la force de jeu' },
-  { id: 'lead', label: 'Lead', hint: 'Solo : saturation chaude et chantante, médiums en avant, long sustain' },
-  { id: 'metal', label: 'Métal', hint: 'Très saturé et serré, médiums creusés, graves précis' },
+  { id: 'off', label: tl('Sans ampli'), hint: tl('Le son de l’instrument tel quel') },
+  { id: 'clean', label: tl('Clean'), hint: tl('Son clair et rond, à peine chaud quand on attaque fort') },
+  { id: 'crunch', label: tl('Crunch'), hint: tl('Rock classique : légèrement saturé, réagit à la force de jeu') },
+  { id: 'lead', label: tl('Lead'), hint: tl('Solo : saturation chaude et chantante, médiums en avant, long sustain') },
+  { id: 'metal', label: tl('Métal'), hint: tl('Très saturé et serré, médiums creusés, graves précis') },
 ];
 
 /** Programmes déjà saturés : avec un ampli, on repart d'un son clair. */

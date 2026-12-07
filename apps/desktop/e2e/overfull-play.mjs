@@ -2,7 +2,7 @@
 // la mesure suivante attend, la signature affichée ne change pas, l'export MIDI suit.
 import { chromium } from 'playwright';
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
-const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+const page = await browser.newPage({ locale: 'fr-FR', viewport: { width: 1400, height: 900 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 const ok = (c, m, d) => console.log(`${c ? '✓' : '✗'} ${m}${d !== undefined ? ' ' + JSON.stringify(d) : ''}`);

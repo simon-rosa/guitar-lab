@@ -22,6 +22,7 @@ import { getEditor, useApp, useEditor } from '../app/store';
 import { player } from '../audio/player';
 import { DURATION_INFO } from './durations';
 import { Modal } from './Modal';
+import { tl } from '@guitar-lab/core';
 
 const ROOT_LABELS: Record<ChordRoot, string> = {
   C: 'Do · C', 'C#': 'Do♯ · C♯', D: 'Ré · D', Eb: 'Mi♭ · E♭', E: 'Mi · E', F: 'Fa · F',
@@ -93,29 +94,29 @@ export function ChordDialog() {
     const before = getEditor().cursor;
     edit((st) => setDuration(applyChord(st, v.frets, showName ? name : undefined), duration));
     player.auditionBeat({ ...getEditor().cursor });
-    setLast(`${name} posé en mesure ${before.bar + 1}, temps ${before.beat + 1}.`);
+    setLast(tl('{0} posé en mesure {1}, temps {2}.', [name, before.bar + 1, before.beat + 1]));
     if (advance) edit((st) => moveRightFree(st));
   };
 
   return (
     <Modal
-      title="Insérer un accord"
+      title={tl('Insérer un accord')}
       wide
       footer={
         <>
-          <span className="chord-status" aria-live="polite">{last ?? 'Clique un doigté pour le poser au curseur.'}</span>
-          <button type="button" className="primary" onClick={() => useApp.getState().openDialog(null)}>Terminé</button>
+          <span className="chord-status" aria-live="polite">{last ?? tl('Clique un doigté pour le poser au curseur.')}</span>
+          <button type="button" className="primary" onClick={() => useApp.getState().openDialog(null)}>{tl('Terminé')}</button>
         </>
       }
     >
-      <div className="chord-roots" role="radiogroup" aria-label="Fondamentale">
+      <div className="chord-roots" role="radiogroup" aria-label={tl('Fondamentale')}>
         {CHORD_ROOTS.map((r) => (
           <button key={r} type="button" role="radio" aria-checked={root === r} className={`pill${root === r ? ' on' : ''}`} onClick={() => setRoot(r)}>
             {ROOT_LABELS[r]}
           </button>
         ))}
       </div>
-      <div className="chord-qualities" role="radiogroup" aria-label="Type d’accord">
+      <div className="chord-qualities" role="radiogroup" aria-label={tl('Type d’accord')}>
         {CHORD_QUALITIES.map((q) => (
           <button key={q.id} type="button" role="radio" aria-checked={qualityId === q.id} className={`pill${qualityId === q.id ? ' on' : ''}`} onClick={() => setQualityId(q.id)}>
             {q.label}
@@ -125,34 +126,33 @@ export function ChordDialog() {
       <h3 className="chord-title">
         {name}
         <span className="chord-sub">
-          {track.tuningName ?? `${track.tuning.length} cordes`}
+          {track.tuningName ?? tl('{0} cordes', [track.tuning.length])}
           {track.capo ? ` · capo ${track.capo}` : ''}
         </span>
       </h3>
       {voicings.length === 0 ? (
-        <p className="muted">Aucun doigté jouable trouvé pour cet accordage.</p>
+        <p className="muted">{tl('Aucun doigté jouable trouvé pour cet accordage.')}</p>
       ) : (
         <div className="chord-grid">
           {voicings.map((v, i) => (
-            <button key={v.frets.join(',')} type="button" className="chord-card" title={`Poser ${name} (${voicingLabel(v.frets)})`} onClick={() => insert(v)}>
+            <button key={v.frets.join(',')} type="button" className="chord-card" title={tl('Poser {0} ({1})', [name, voicingLabel(v.frets)])} onClick={() => insert(v)}>
               <Diagram v={v} strings={track.tuning.length} />
               <span className="chord-label">{voicingLabel(v.frets)}</span>
-              {i === 0 && <span className="chord-badge">le plus joué</span>}
+              {i === 0 && <span className="chord-badge">{tl('le plus joué')}</span>}
             </button>
           ))}
         </div>
       )}
       <div className="chord-options">
         <label className="field-inline">
-          Durée
-          <select value={duration} onChange={(e) => setDur(Number(e.target.value) as Duration)}>
+          {tl('Durée')}<select value={duration} onChange={(e) => setDur(Number(e.target.value) as Duration)}>
             {DURATION_INFO.filter((d) => d.d <= 16).map((d) => (
               <option key={d.d} value={d.d}>{d.label} ({d.beats})</option>
             ))}
           </select>
         </label>
-        <label className="check compact"><input type="checkbox" checked={showName} onChange={(e) => setShowName(e.target.checked)} /> Afficher le nom au-dessus</label>
-        <label className="check compact"><input type="checkbox" checked={advance} onChange={(e) => setAdvance(e.target.checked)} /> Avancer après chaque accord</label>
+        <label className="check compact"><input type="checkbox" checked={showName} onChange={(e) => setShowName(e.target.checked)} /> {' '}{tl('Afficher le nom au-dessus')}</label>
+        <label className="check compact"><input type="checkbox" checked={advance} onChange={(e) => setAdvance(e.target.checked)} /> {' '}{tl('Avancer après chaque accord')}</label>
       </div>
     </Modal>
   );

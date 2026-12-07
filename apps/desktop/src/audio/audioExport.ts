@@ -12,6 +12,7 @@ import type { Song } from '@guitar-lab/core';
 import { buildEffects } from './fx';
 import { DEFAULT_TRACK_VOLUME, player } from './player';
 import { DEFAULT_REVERB, reverbConfig, setExportReverb } from './synthReverb';
+import { tl } from '@guitar-lab/core';
 
 export type AudioFormat = 'wav' | 'mp3';
 
@@ -39,7 +40,7 @@ export interface RenderedAudio {
 /** Joue le morceau hors temps réel et renvoie le signal stéréo, effets compris. */
 export async function renderSong(opts: RenderOptions): Promise<RenderedAudio> {
   const api = player.api;
-  if (!api || !player.score) throw new Error('Le lecteur n’est pas prêt.');
+  if (!api || !player.score) throw new Error(tl('Le lecteur n’est pas prêt.'));
   const options = new alphaTab.synth.AudioExportOptions();
   options.sampleRate = SAMPLE_RATE;
   options.masterVolume = 1;
@@ -64,19 +65,19 @@ export async function renderSong(opts: RenderOptions): Promise<RenderedAudio> {
   let total = 0;
   try {
     for (;;) {
-      if (opts.signal?.aborted) throw new DOMException('Export annulé', 'AbortError');
+      if (opts.signal?.aborted) throw new DOMException(tl('Export annulé'), 'AbortError');
       const chunk = await exporter.render(1000);
       if (!chunk) break;
       chunks.push(chunk.samples);
       total += chunk.samples.length;
-      opts.onProgress?.(chunk.endTime ? (chunk.currentTime / chunk.endTime) * 0.8 : 0, 'Lecture du morceau…');
+      opts.onProgress?.(chunk.endTime ? (chunk.currentTime / chunk.endTime) * 0.8 : 0, tl('Lecture du morceau…'));
     }
   } finally {
     exporter.destroy();
   }
   // Échantillons entrelacés gauche / droite.
   const frames = Math.floor(total / 2);
-  if (frames === 0) throw new Error('Le morceau ne contient aucune note à faire entendre.');
+  if (frames === 0) throw new Error(tl('Le morceau ne contient aucune note à faire entendre.'));
   const offline = new OfflineAudioContext(2, frames, SAMPLE_RATE);
   const buf = offline.createBuffer(2, frames, SAMPLE_RATE);
   const l = buf.getChannelData(0);
@@ -89,7 +90,7 @@ export async function renderSong(opts: RenderOptions): Promise<RenderedAudio> {
       k++;
     }
   }
-  opts.onProgress?.(0.82, 'Finition…');
+  opts.onProgress?.(0.82, tl('Finition…'));
   const src = offline.createBufferSource();
   src.buffer = buf;
   const fx = buildEffects(offline);
@@ -102,7 +103,7 @@ export async function renderSong(opts: RenderOptions): Promise<RenderedAudio> {
   // Normalisation à -1 dBFS : un volume confortable sans saturation.
   let peak = 0;
   for (let i = 0; i < left.length; i++) peak = Math.max(peak, Math.abs(left[i]), Math.abs(right[i]));
-  if (peak === 0) throw new Error('Le morceau ne contient aucune note à faire entendre.');
+  if (peak === 0) throw new Error(tl('Le morceau ne contient aucune note à faire entendre.'));
   const gain = opts.normalize === false ? 1 : 0.891 / peak;
   for (let i = 0; i < left.length; i++) {
     left[i] *= gain;

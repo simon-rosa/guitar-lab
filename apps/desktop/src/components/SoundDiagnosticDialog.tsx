@@ -14,6 +14,7 @@ import { getEditor, useApp } from '../app/store';
 import { audioContextsInfo, effectsBypassed, measureOutput, probeEffects } from '../audio/fx';
 import { player } from '../audio/player';
 import { Modal } from './Modal';
+import { tl } from '@guitar-lab/core';
 
 interface Sample {
   t: number;
@@ -53,7 +54,7 @@ function runTest(label: string, program: number, bend: boolean): Promise<TestRes
 }
 
 const peak = (s: Sample[], k: 'input' | 'output') => s.reduce((m, x) => (Number.isNaN(x[k]) ? Number.NaN : Math.max(m, x[k])), 0);
-const fmtLevel = (v: number) => (Number.isNaN(v) ? 'signal corrompu (NaN)' : v < 0.002 ? `silence (${v.toFixed(4)})` : `${v.toFixed(3)}`);
+const fmtLevel = (v: number) => (Number.isNaN(v) ? tl('signal corrompu (NaN)') : v < 0.002 ? tl('silence ({0})', [v.toFixed(4)]) : `${v.toFixed(3)}`);
 /** Hauteur au démarrage de la note (première mesure audible) et une fois le bend terminé (0,4 s après). */
 function pitches(s: Sample[]): { start: number; held: number } {
   const first = s.find((x) => x.pitch > 0);
@@ -67,24 +68,24 @@ type Probe = Awaited<ReturnType<typeof probeEffects>>;
 function verdict(probe: Probe, simple: TestResult, bend: TestResult, song: TestResult | null): string[] {
   const out: string[] = [];
   if (probe && (Number.isNaN(probe.idleOut) || Number.isNaN(probe.idleIn))) {
-    out.push('AVANT le test, la sortie audio contenait déjà des valeurs invalides (NaN) : le son était bloqué en permanence, quoi que vous jouiez. C’est la cause du silence.');
+    out.push(tl('AVANT le test, la sortie audio contenait déjà des valeurs invalides (NaN) : le son était bloqué en permanence, quoi que vous jouiez. C’est la cause du silence.'));
   }
-  if (probe && Number.isNaN(probe.tone)) out.push('Un son pur envoyé dans la réverbération ressort invalide (NaN) : la chaîne d’effets est bloquée.');
-  else if (probe && probe.tone < 0.002) out.push('Un son pur envoyé dans la réverbération ne ressort pas : la chaîne d’effets coupe le son.');
+  if (probe && Number.isNaN(probe.tone)) out.push(tl('Un son pur envoyé dans la réverbération ressort invalide (NaN) : la chaîne d’effets est bloquée.'));
+  else if (probe && probe.tone < 0.002) out.push(tl('Un son pur envoyé dans la réverbération ne ressort pas : la chaîne d’effets coupe le son.'));
   const synthIn = peak(simple.samples, 'input');
-  if (simple.error) out.push(`Le lecteur refuse de jouer une note : ${simple.error}.`);
-  else if (Number.isNaN(synthIn)) out.push('Le synthétiseur produit des valeurs invalides (NaN) avec le son de votre piste.');
-  else if (synthIn < 0.002) out.push('Le synthétiseur ne produit aucun son avec le son de votre piste.');
+  if (simple.error) out.push(tl('Le lecteur refuse de jouer une note : {0}.', [simple.error]));
+  else if (Number.isNaN(synthIn)) out.push(tl('Le synthétiseur produit des valeurs invalides (NaN) avec le son de votre piste.'));
+  else if (synthIn < 0.002) out.push(tl('Le synthétiseur ne produit aucun son avec le son de votre piste.'));
   if (song && !song.error) {
     const sIn = peak(song.samples, 'input');
-    if (Number.isNaN(sIn)) out.push('La lecture de votre morceau produit des valeurs invalides (NaN).');
-    else if (sIn < 0.002) out.push('La lecture de votre morceau (début) ne produit aucun son au synthétiseur.');
+    if (Number.isNaN(sIn)) out.push(tl('La lecture de votre morceau produit des valeurs invalides (NaN).'));
+    else if (sIn < 0.002) out.push(tl('La lecture de votre morceau (début) ne produit aucun son au synthétiseur.'));
   }
   const { start: p0, held: p1 } = pitches(bend.samples);
-  if (!bend.error && peak(bend.samples, 'input') > 0.002 && !(p0 && p1 && p1 / p0 > 1.07)) out.push(`La hauteur ne monte pas pendant le bend (${p0 || '?'} Hz → ${p1 || '?'} Hz).`);
+  if (!bend.error && peak(bend.samples, 'input') > 0.002 && !(p0 && p1 && p1 / p0 > 1.07)) out.push(tl('La hauteur ne monte pas pendant le bend ({0} Hz → {1} Hz).', [p0 || '?', p1 || '?']));
   const outS = peak(simple.samples, 'output');
-  if (!out.length && outS > 0.002) out.push('Tout fonctionne dans l’application : le son, bend compris, est bien envoyé à Windows. Si vous n’entendez rien, il est coupé après l’application (périphérique de sortie, volume de « Guitar Lab » dans le mélangeur de Windows).');
-  if (!out.length) out.push('Résultat incomplet : copiez le rapport tel quel.');
+  if (!out.length && outS > 0.002) out.push(tl('Tout fonctionne dans l’application : le son, bend compris, est bien envoyé à Windows. Si vous n’entendez rien, il est coupé après l’application (périphérique de sortie, volume de « Guitar Lab » dans le mélangeur de Windows).'));
+  if (!out.length) out.push(tl('Résultat incomplet : copiez le rapport tel quel.'));
   return out;
 }
 
@@ -99,34 +100,34 @@ export function SoundDiagnosticDialog() {
     const st = useApp.getState();
     const track = getEditor().song.tracks[getEditor().cursor.track];
     const lines: string[] = [];
-    lines.push('=== Diagnostic du son — Guitar Lab ===');
+    lines.push(tl('=== Diagnostic du son — Guitar Lab ==='));
     lines.push(`Version : ${__APP_VERSION__}`);
-    lines.push(`Environnement : ${isTauri() ? 'application Windows / desktop' : isPreview() ? 'aperçu web' : 'navigateur'}`);
-    lines.push(`Navigateur intégré : ${navigator.userAgent}`);
-    lines.push(`Lecteur prêt : ${st.player.ready ? 'oui' : 'non'} · lecture en cours : ${st.player.playing ? 'oui' : 'non'}`);
-    lines.push(`Banque de base (SONiVOX) : ${player.soundStatus.base} · événements de chargement : ${player.soundStatus.loadedEvents}`);
-    lines.push(`Effets : ${effectsBypassed() ? 'contournés' : 'actifs'} · réverbération du morceau : ${Math.round((getEditor().song.reverb ?? 0.25) * 100)} %`);
+    lines.push(`Environnement : ${isTauri() ? tl('application Windows / desktop') : isPreview() ? tl('aperçu web') : 'navigateur'}`);
+    lines.push(tl('Navigateur intégré : {0}', [navigator.userAgent]));
+    lines.push(tl('Lecteur prêt : {0} · lecture en cours : {1}', [st.player.ready ? tl('oui') : tl('non'), st.player.playing ? tl('oui') : tl('non')]));
+    lines.push(tl('Banque de base (SONiVOX) : {0} · événements de chargement : {1}', [player.soundStatus.base, player.soundStatus.loadedEvents]));
+    lines.push(tl('Effets : {0} · réverbération du morceau : {1} %', [effectsBypassed() ? tl('contournés') : 'actifs', Math.round((getEditor().song.reverb ?? 0.25) * 100)]));
     lines.push(`Sortie : ${player.outputInfo()}`);
-    lines.push(`Piste courante : ${track.name} · son ${GM_PROGRAMS[track.program] ?? track.program} (${track.program}) · volume ${Math.round(track.volume * 100)} %${track.mute ? ' · MUETTE' : ''}${track.solo ? ' · solo' : ''}`);
-    lines.push(`Entendre les notes à la saisie : ${st.auditionNotes ? 'activé' : 'DÉSACTIVÉ'}`);
+    lines.push(tl('Piste courante : {0} · son {1} ({2}) · volume {3} %{4}{5}', [track.name, GM_PROGRAMS[track.program] ?? track.program, track.program, Math.round(track.volume * 100), track.mute ? tl(' · MUETTE') : '', track.solo ? tl(' · solo') : '']));
+    lines.push(tl('Entendre les notes à la saisie : {0}', [st.auditionNotes ? tl('activé') : tl('DÉSACTIVÉ')]));
     lines.push('');
 
     // 1. Avant toute note : la sortie est-elle déjà bloquée ? Les effets laissent-ils passer un son pur ?
     const probe = await probeEffects();
-    if (!probe) lines.push('Effets : aucune sortie audio ouverte avant le test (le son n’a pas encore été lancé dans cette séance).');
+    if (!probe) lines.push(tl('Effets : aucune sortie audio ouverte avant le test (le son n’a pas encore été lancé dans cette séance).'));
     else {
-      lines.push(`--- Avant le test (au repos)`);
-      lines.push(`  Entrée des effets : ${fmtLevel(probe.idleIn)} · sortie vers la carte son : ${fmtLevel(probe.idleOut)}`);
-      lines.push(`  Son pur 440 Hz injecté dans les effets → sortie : ${fmtLevel(probe.tone)}`);
+      lines.push(tl('--- Avant le test (au repos)'));
+      lines.push(tl('  Entrée des effets : {0} · sortie vers la carte son : {1}', [fmtLevel(probe.idleIn), fmtLevel(probe.idleOut)]));
+      lines.push(tl('  Son pur 440 Hz injecté dans les effets → sortie : {0}', [fmtLevel(probe.tone)]));
     }
     // 2. Notes de test avec le son de la piste (déjà préparé par le lecteur), puis le début du morceau.
     const program = track.kind === 'drums' ? 27 : track.program;
-    const simple = await runTest(`Note simple, son de la piste (${program}), corde 3 frette 7`, program, false);
-    const bend = await runTest(`Note avec bend d’un ton, son de la piste (${program})`, program, true);
+    const simple = await runTest(tl('Note simple, son de la piste ({0}), corde 3 frette 7', [program]), program, false);
+    const bend = await runTest(tl('Note avec bend d’un ton, son de la piste ({0})', [program]), program, true);
     const song = await measureDuring(
-      'Lecture du morceau depuis la mesure 1 (2 s)',
+      tl('Lecture du morceau depuis la mesure 1 (2 s)'),
       () => {
-        if (!st.player.ready) return 'lecteur pas prêt';
+        if (!st.player.ready) return tl('lecteur pas prêt');
         player.playFrom({ ...getEditor().cursor, bar: 0, beat: 0 });
         return null;
       },
@@ -139,20 +140,20 @@ export function SoundDiagnosticDialog() {
         lines.push(`  ✗ ${r.error}`);
         continue;
       }
-      lines.push(`  Niveau produit par le synthétiseur : ${fmtLevel(peak(r.samples, 'input'))}`);
-      lines.push(`  Niveau envoyé à la carte son     : ${fmtLevel(peak(r.samples, 'output'))}`);
+      lines.push(tl('  Niveau produit par le synthétiseur : {0}', [fmtLevel(peak(r.samples, 'input'))]));
+      lines.push(tl('  Niveau envoyé à la carte son     : {0}', [fmtLevel(peak(r.samples, 'output'))]));
       const p = pitches(r.samples);
-      lines.push(`  Hauteur au départ de la note : ${p.start || '—'} Hz · 0,4 s plus tard : ${p.held || '—'} Hz (sans bend ≈ 294 Hz, bend d’un ton ≈ 330 Hz)`);
-      lines.push(`  Mesures : ${r.samples.map((x) => `${x.t}ms:${Number.isNaN(x.output) ? 'NaN' : x.output.toFixed(3)}/${x.pitch}Hz`).join(' ')}`);
+      lines.push(tl('  Hauteur au départ de la note : {0} Hz · 0,4 s plus tard : {1} Hz (sans bend ≈ 294 Hz, bend d’un ton ≈ 330 Hz)', [p.start || '—', p.held || '—']));
+      lines.push(tl('  Mesures : {0}', [r.samples.map((x) => `${x.t}ms:${Number.isNaN(x.output) ? 'NaN' : x.output.toFixed(3)}/${x.pitch}Hz`).join(' ')]));
     }
     lines.push('');
-    lines.push(`Sorties audio après le test : ${audioContextsInfo().join(' | ') || 'aucune (le son n’a jamais été lancé)'}`);
+    lines.push(tl('Sorties audio après le test : {0}', [audioContextsInfo().join(' | ') || tl('aucune (le son n’a jamais été lancé)')]));
     for (const v of verdict(probe, simple, bend, song)) lines.push(`>>> ${v}`);
     lines.push('');
     const log = logEntries();
-    lines.push(`Journal (${log.length} entrées) :`);
-    for (const e of log.slice(-30)) lines.push(`  [${(e.t / 1000).toFixed(1)} s] ${e.level === 'error' ? 'ERREUR' : e.level === 'warn' ? 'alerte' : 'info'} : ${e.text}`);
-    if (!log.length) lines.push('  (aucune erreur ni alerte)');
+    lines.push(tl('Journal ({0} entrées) :', [log.length]));
+    for (const e of log.slice(-30)) lines.push(`  [${(e.t / 1000).toFixed(1)} s] ${e.level === 'error' ? tl('ERREUR') : e.level === 'warn' ? 'alerte' : 'info'} : ${e.text}`);
+    if (!log.length) lines.push(tl('  (aucune erreur ni alerte)'));
     setReport(lines.join('\n'));
     setRunning(false);
   };
@@ -171,26 +172,23 @@ export function SoundDiagnosticDialog() {
 
   return (
     <Modal
-      title="Diagnostic du son"
+      title={tl('Diagnostic du son')}
       wide
       footer={
         <>
           {report && (
             <button type="button" className="ghost" onClick={() => void copy()}>
-              {copied ? 'Rapport copié ✓' : 'Copier le rapport'}
+              {copied ? tl('Rapport copié ✓') : tl('Copier le rapport')}
             </button>
           )}
           <button type="button" className="primary" disabled={running} onClick={() => void run()}>
-            {running ? 'Test en cours… (8 s)' : report ? 'Relancer le test' : 'Lancer le test'}
+            {running ? tl('Test en cours… (8 s)') : report ? tl('Relancer le test') : tl('Lancer le test')}
           </button>
         </>
       }
     >
       <p className="muted">
-        Le test vérifie d’abord la sortie au repos et la réverbération (son pur), puis joue deux notes avec le son de votre piste
-        (simple, puis avec bend) et 2 secondes du début de votre morceau. Il mesure à chaque étape si le son est produit, s’il arrive
-        jusqu’à la carte son, et si sa hauteur monte pendant le bend. Ne touchez à rien pendant le test (environ 8 secondes). Rien n’est modifié.
-      </p>
+        {tl('Le test vérifie d’abord la sortie au repos et la réverbération (son pur), puis joue deux notes avec le son de votre piste (simple, puis avec bend) et 2 secondes du début de votre morceau. Il mesure à chaque étape si le son est produit, s’il arrive jusqu’à la carte son, et si sa hauteur monte pendant le bend. Ne touchez à rien pendant le test (environ 8 secondes). Rien n’est modifié.')}</p>
       {report && <textarea className="diag-report" readOnly value={report} rows={18} spellCheck={false} />}
     </Modal>
   );

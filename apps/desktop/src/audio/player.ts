@@ -10,6 +10,7 @@ import { useApp } from '../app/store';
 import { isPreview } from '../app/platform';
 import { bypassEffects, effectsBypassed, installOutputEffects, outputLevels } from './fx';
 import { DEFAULT_REVERB, reverbConfig, sendReverb } from './synthReverb';
+import { tl } from '@guitar-lab/core';
 
 installOutputEffects();
 
@@ -135,14 +136,14 @@ class Player {
     if (import.meta.env.DEV) (window as unknown as { __guitarLab: unknown }).__guitarLab = { player: this, alphaTab, store: useApp };
 
     if (isPreview()) void this.loadPreviewSoundFont(api);
-    this.soundStatus.base = isPreview() ? 'téléchargement (aperçu, base64)' : `téléchargement (${settings.player.soundFont})`;
+    this.soundStatus.base = isPreview() ? tl('téléchargement (aperçu, base64)') : tl('téléchargement ({0})', [settings.player.soundFont]);
     api.player?.soundFontLoadFailed?.on((e) => {
-      this.soundStatus.errors.push(`Banque de sons : ${(e as Error)?.message ?? e}`);
+      this.soundStatus.errors.push(tl('Banque de sons : {0}', [(e as Error)?.message ?? e]));
       console.error('Banque de sons non chargée', e);
     });
     api.soundFontLoaded.on(() => {
       this.soundStatus.loadedEvents++;
-      if (this.soundStatus.loadedEvents === 1) this.soundStatus.base = 'chargée';
+      if (this.soundStatus.loadedEvents === 1) this.soundStatus.base = tl('chargée');
       window.dispatchEvent(new CustomEvent('guitarlab:sounds-ready'));
     });
     api.soundFontLoad.on((e) => useApp.getState().setPlayer({ loadingSoundFont: e.total ? e.loaded / e.total : 0 }));
@@ -214,20 +215,20 @@ class Player {
       cbs.forEach((cb) => cb());
       window.dispatchEvent(new CustomEvent('guitarlab:rendered'));
     });
-    api.error.on((e) => useApp.getState().notify(`Rendu (volet droit) : ${e.message}`, 'error'));
+    api.error.on((e) => useApp.getState().notify(tl('Rendu (volet droit) : {0}', [e.message]), 'error'));
   }
 
   private async loadPreviewSoundFont(api: Api) {
     try {
       api.loadSoundFont(await fetchBank('soundfont/sonivox.sf2'), false);
     } catch (e) {
-      useApp.getState().notify(`Sons indisponibles : ${(e as Error).message}`, 'error');
+      useApp.getState().notify(tl('Sons indisponibles : {0}', [(e as Error).message]), 'error');
     }
   }
 
   /** État du chargement des sons, pour le diagnostic. */
   soundStatus = {
-    base: 'pas encore demandée',
+    base: tl('pas encore demandée'),
     loadedEvents: 0,
     errors: [] as string[],
   };
@@ -238,8 +239,8 @@ class Player {
    */
   playTestNote(program: number, bend: boolean): string | null {
     const api = this.api;
-    if (!api) return 'lecteur non créé';
-    if (!useApp.getState().player.ready) return 'lecteur pas prêt (sons non chargés)';
+    if (!api) return tl('lecteur non créé');
+    if (!useApp.getState().player.ready) return tl('lecteur pas prêt (sons non chargés)');
     this.unlockAudio();
     const song = createSong({ bars: 1 });
     const t = song.tracks[0];
@@ -248,11 +249,11 @@ class Player {
     try {
       const score = toAlphaTabScore(song);
       const note = score.tracks[0].staves[0].bars[0].voices[0].beats[0].notes[0];
-      if (bend && !note.hasBend) return 'le bend n’a pas été transmis au lecteur';
+      if (bend && !note.hasBend) return tl('le bend n’a pas été transmis au lecteur');
       api.playNote(note);
       return null;
     } catch (e) {
-      return `erreur : ${(e as Error).message}`;
+      return tl('erreur : {0}', [(e as Error).message]);
     }
   }
 
@@ -261,7 +262,7 @@ class Player {
     const api = this.api;
     const out = api?.player?.output as unknown as { context?: AudioContext } | undefined;
     const ctx = out?.context;
-    return `volume général ${Math.round((api?.masterVolume ?? 0) * 100)} %, sortie ${ctx ? `${ctx.state}, ${ctx.sampleRate} Hz` : 'non ouverte'}, mode ${api?.actualPlayerMode ?? '?'}`;
+    return tl('volume général {0} %, sortie {1}, mode {2}', [Math.round((api?.masterVolume ?? 0) * 100), ctx ? `${ctx.state}, ${ctx.sampleRate} Hz` : tl('non ouverte'), api?.actualPlayerMode ?? '?']);
   }
 
   destroy() {
@@ -434,12 +435,12 @@ class Player {
     const notify = useApp.getState().notify;
     if (!effectsBypassed() && (Number.isNaN(seen.output) || seen.input > AUDIBLE || Number.isNaN(seen.input))) {
       bypassEffects();
-      notify('Le son était bloqué par la réverbération : elle est désactivée pour cette séance.', 'error');
+      notify(tl('Le son était bloqué par la réverbération : elle est désactivée pour cette séance.'), 'error');
       return;
     }
     this.stopWatchdog();
     this.soundHealthy = true;
-    notify('Aucun son ne sort : vérifie le volume de l’ordinateur et la sortie audio du navigateur, puis recharge la page.', 'error');
+    notify(tl('Aucun son ne sort : vérifie le volume de l’ordinateur et la sortie audio du navigateur, puis recharge la page.'), 'error');
   }
 
   whenRendered(cb: () => void) {
@@ -642,7 +643,7 @@ class Player {
 
   print() {
     if (isPreview()) {
-      useApp.getState().notify('L’impression et l’export PDF sont disponibles dans l’application desktop.', 'error');
+      useApp.getState().notify(tl('L’impression et l’export PDF sont disponibles dans l’application desktop.'), 'error');
       return;
     }
     this.api?.print(undefined, { display: { scale: 0.9 } });

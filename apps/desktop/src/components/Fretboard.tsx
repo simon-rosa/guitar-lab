@@ -6,6 +6,7 @@ import { useMemo } from 'react';
 import { pitchName } from '@guitar-lab/core';
 import { writeNote } from '../app/actions';
 import { useApp, useEditor } from '../app/store';
+import { tl } from '@guitar-lab/core';
 
 const FRETS = 24;
 const INLAYS = [3, 5, 7, 9, 15, 17, 19, 21];
@@ -76,7 +77,7 @@ export function Fretboard() {
                 className="fb-hit"
                 onClick={() => click(si + 1, f)}
               >
-                <title>{`Corde ${si + 1}, frette ${f} (${pitchName(track.tuning[si] + track.capo + f)})`}</title>
+                <title>{tl('Corde {0}, frette {1} ({2})', [si + 1, f, pitchName(track.tuning[si] + track.capo + f)])}</title>
               </rect>
             );
           }),
@@ -88,11 +89,11 @@ export function Fretboard() {
     [track.tuning, track.capo, s.cursor.string, strings],
   );
 
-  if (track.kind === 'drums') return <div className="fretboard empty">Piste de batterie : saisissez la touche General MIDI au clavier (36 = grosse caisse, 38 = caisse claire, 42 = charleston).</div>;
+  if (track.kind === 'drums') return <div className="fretboard empty">{tl('Piste de batterie : saisissez la touche General MIDI au clavier (36 = grosse caisse, 38 = caisse claire, 42 = charleston).')}</div>;
 
   return (
-    <div className="fretboard" aria-label="Manche virtuel">
-      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Notes sur le manche">
+    <div className="fretboard" aria-label={tl('Manche virtuel')}>
+      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={tl('Notes sur le manche')}>
         {board}
         {notes.map((n) => {
           const f = n.fret + track.capo;

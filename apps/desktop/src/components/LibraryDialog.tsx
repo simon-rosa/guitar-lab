@@ -16,6 +16,7 @@ import {
   type LibraryEntry,
 } from '../app/library';
 import { Modal } from './Modal';
+import { tl, getLang } from '@guitar-lab/core';
 
 export function useLibrary(): LibraryEntry[] | null {
   const [items, setItems] = useState<LibraryEntry[] | null>(null);
@@ -70,15 +71,13 @@ export function LibraryDialog() {
 
   return (
     <Modal
-      title="Mes morceaux"
+      title={tl('Mes morceaux')}
       wide
       footer={
         <>
-          <span className="chord-status">
-            {items ? `${items.length} morceau${items.length > 1 ? 'x' : ''}` : 'Chargement…'} · enregistrés automatiquement sur cet appareil
-          </span>
-          <button type="button" className="ghost" onClick={() => void openAny().then(close)}>Importer un fichier…</button>
-          <button type="button" className="primary" onClick={() => void newSong().then(close)}>Nouveau morceau</button>
+          <span className="chord-status">{tl('{0} · enregistrés automatiquement sur cet appareil', [items ? tl('{0} morceau{1}', [items.length, items.length > 1 ? 'x' : '']) : tl('Chargement…')])}</span>
+          <button type="button" className="ghost" onClick={() => void openAny().then(close)}>{tl('Importer un fichier…')}</button>
+          <button type="button" className="primary" onClick={() => void newSong().then(close)}>{tl('Nouveau morceau')}</button>
         </>
       }
     >
@@ -86,15 +85,15 @@ export function LibraryDialog() {
         <input
           type="search"
           className="lib-search"
-          placeholder="Rechercher un titre, un artiste, un instrument…"
+          placeholder={tl('Rechercher un titre, un artiste, un instrument…')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          aria-label="Rechercher dans mes morceaux"
+          aria-label={tl('Rechercher dans mes morceaux')}
         />
-        <div className="segmented" role="radiogroup" aria-label="Filtre">
+        <div className="segmented" role="radiogroup" aria-label={tl('Filtre')}>
           {(['all', 'favorites'] as Filter[]).map((f) => (
             <button key={f} type="button" role="radio" aria-checked={filter === f} className={filter === f ? 'on' : ''} onClick={() => setFilter(f)}>
-              {f === 'all' ? 'Tous' : '★ Favoris'}
+              {f === 'all' ? tl('Tous') : tl('★ Favoris')}
             </button>
           ))}
         </div>
@@ -102,11 +101,11 @@ export function LibraryDialog() {
 
       {items && items.length === 0 ? (
         <div className="lib-empty">
-          <p><strong>Aucun morceau pour l’instant.</strong></p>
-          <p>Écrivez quelques notes : le morceau apparaîtra ici tout seul. Vous pouvez aussi importer un fichier Guitar Pro, MIDI, MusicXML ou une tablature texte.</p>
+          <p><strong>{tl('Aucun morceau pour l’instant.')}</strong></p>
+          <p>{tl('Écrivez quelques notes : le morceau apparaîtra ici tout seul. Vous pouvez aussi importer un fichier Guitar Pro, MIDI, MusicXML ou une tablature texte.')}</p>
         </div>
       ) : shown.length === 0 && items ? (
-        <p className="muted">Aucun morceau ne correspond.</p>
+        <p className="muted">{tl('Aucun morceau ne correspond.')}</p>
       ) : (
         <ul className="lib-list">
           {shown.map((e) => (
@@ -114,7 +113,7 @@ export function LibraryDialog() {
               <button
                 type="button"
                 className={`lib-fav${e.favorite ? ' on' : ''}`}
-                title={e.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+                title={e.favorite ? tl('Retirer des favoris') : tl('Ajouter aux favoris')}
                 aria-pressed={!!e.favorite}
                 onClick={() => void toggleFavorite(e.id)}
               >
@@ -125,7 +124,7 @@ export function LibraryDialog() {
                   className="lib-rename"
                   autoFocus
                   value={renaming.title}
-                  aria-label="Nouveau titre"
+                  aria-label={tl('Nouveau titre')}
                   onChange={(ev) => setRenaming({ id: e.id, title: ev.target.value })}
                   onBlur={() => void commitRename()}
                   onKeyDown={(ev) => {
@@ -137,31 +136,30 @@ export function LibraryDialog() {
                   }}
                 />
               ) : (
-                <button type="button" className="lib-main" onClick={() => void open(e.id)} title="Ouvrir">
+                <button type="button" className="lib-main" onClick={() => void open(e.id)} title={tl('Ouvrir')}>
                   <span className="lib-title">
                     {e.title}
-                    {e.id === currentId && <span className="lib-badge">ouvert</span>}
+                    {e.id === currentId && <span className="lib-badge">{tl('ouvert')}</span>}
                   </span>
                   <span className="lib-meta">
-                    {[e.artist, e.instruments.join(', '), `${e.bars} mesure${e.bars > 1 ? 's' : ''}`].filter(Boolean).join(' · ')}
+                    {[e.artist, e.instruments.join(', '), tl('{0} mesure{1}', [e.bars, e.bars > 1 ? 's' : ''])].filter(Boolean).join(' · ')}
                   </span>
                 </button>
               )}
-              <span className="lib-date" title={new Date(e.updatedAt).toLocaleString('fr-FR')}>{relativeDate(Math.max(e.updatedAt, e.openedAt))}</span>
+              <span className="lib-date" title={new Date(e.updatedAt).toLocaleString(getLang() === 'fr' ? 'fr-FR' : 'en-GB')}>{relativeDate(Math.max(e.updatedAt, e.openedAt))}</span>
               <span className="lib-actions">
-                <button type="button" className="ghost small" onClick={() => setRenaming({ id: e.id, title: e.title })}>Renommer</button>
-                <button type="button" className="ghost small" onClick={() => void duplicateInLibrary(e.id)}>Dupliquer</button>
+                <button type="button" className="ghost small" onClick={() => setRenaming({ id: e.id, title: e.title })}>{tl('Renommer')}</button>
+                <button type="button" className="ghost small" onClick={() => void duplicateInLibrary(e.id)}>{tl('Dupliquer')}</button>
                 <button
                   type="button"
                   className="ghost small danger"
                   onClick={async () => {
-                    if (!(await askConfirm(`Supprimer « ${e.title} » de Mes morceaux ? Cette action est définitive.`, 'Supprimer', true))) return;
+                    if (!(await askConfirm(tl('Supprimer « {0} » de Mes morceaux ? Cette action est définitive.', [e.title]), tl('Supprimer'), true))) return;
                     await deleteFromLibrary(e.id);
                     if (e.id === useApp.getState().libraryId) useApp.getState().setLibraryId(null);
                   }}
                 >
-                  Supprimer
-                </button>
+                  {tl('Supprimer')}</button>
               </span>
             </li>
           ))}

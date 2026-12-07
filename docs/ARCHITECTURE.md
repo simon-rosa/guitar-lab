@@ -1,69 +1,73 @@
 # Architecture
 
-## Principe
+## Principle
 
-Le **modèle Guitar Lab** (`packages/core/src/model.ts`) est la seule source de vérité. Tout le reste en dérive :
+The **Guitar Lab model** (`packages/core/src/model.ts`) is the single source of truth. Everything else derives from it:
 
 ```
-          saisie (clavier, souris, MIDI)
+          input (keyboard, mouse, MIDI)
                      │
                      ▼
-  EditorState { song, cursor, anchor }  ──►  historique (immer, annulation illimitée)
+  EditorState { song, cursor, anchor }  ──►  history (immer, unlimited undo)
                      │
          ┌───────────┼───────────────┬──────────────┐
          ▼           ▼               ▼              ▼
-     alphaTex     .glab (JSON)     MIDI (SMF)    tab ASCII
+     alphaTex     .glab (JSON)     MIDI (SMF)    ASCII tab
          │
          ▼
-  alphaTab Score ──► rendu SVG + synthé SoundFont + bornes cliquables
+  alphaTab Score ──► SVG rendering + SoundFont synth + clickable bounds
 ```
 
-- **Pourquoi alphaTex** : le modèle est converti en texte alphaTex puis analysé par alphaTab. Le couplage reste faible, la conversion est testée par aller-retour (`packages/alphatab-bridge/test`), et on peut remplacer le moteur de rendu sans toucher au modèle.
-- **Import** : alphaTab lit les fichiers GP3 à GP8, MusicXML et Capella. Ensuite `fromAlphaTabScore` convertit le résultat en `Song`.
-- **Immuabilité** : chaque modification produit un nouveau `Song` (immer). Les parties inchangées gardent leur identité. Le lecteur s'en sert pour ne pas redessiner quand seul le mixeur bouge, et l'historique ne coûte presque rien en mémoire.
+- **Why alphaTex**: the model is converted to alphaTex text and then parsed by alphaTab. Coupling stays loose, the conversion is tested by round trip (`packages/alphatab-bridge/test`), and the rendering engine can be replaced without touching the model.
+- **Import**: alphaTab reads GP3 to GP8, MusicXML and Capella files. `fromAlphaTabScore` then converts the result into a `Song`.
+- **Immutability**: each change produces a new `Song` (immer). Unchanged parts keep their identity. The player uses this to avoid redrawing when only the mixer moves, and the history costs almost nothing in memory.
 
-## Paquets
+## Packages
 
-| Paquet | Rôle | Dépend de |
+| Package | Role | Depends on |
 | --- | --- | --- |
-| `@guitar-lab/core` | Modèle, opérations d'édition pures, timing, accordages, raccourcis, formats | immer |
-| `@guitar-lab/alphatab-bridge` | Song ⇄ Score alphaTab, import/export Guitar Pro | core, alphaTab |
-| `@guitar-lab/features` | Registre des features ; modules V1/V2 | core |
-| `@guitar-lab/desktop` | Interface React, lecteur, fichiers ; backend Tauri | tous |
+| `@guitar-lab/core` | Model, pure editing operations, timing, tunings, shortcuts, formats, i18n | immer |
+| `@guitar-lab/alphatab-bridge` | Song ⇄ alphaTab Score, Guitar Pro import/export | core, alphaTab |
+| `@guitar-lab/features` | Feature registry; V1/V2 modules | core |
+| `@guitar-lab/desktop` | React interface, player, files; Tauri backend | all |
 
-## Conventions du modèle
+## Model conventions
 
-- Les cordes sont numérotées comme en tablature : **1 = la plus aiguë**. alphaTab utilise l'inverse, la passerelle convertit.
-- `tuning` liste les hauteurs MIDI de la corde 1 à la corde N.
-- Une note sonne à `tuning[corde-1] + capo + frette`. La frette est relative au capo.
-- `displayTranspose` = transposition d'écriture. Elle vaut 12 pour la guitare et la basse, qui s'écrivent une octave au-dessus du son réel.
-- Batterie : la « frette » porte la touche General MIDI (36 grosse caisse, 38 caisse claire, 42 charleston…).
-- Les propriétés communes à toutes les pistes pour une mesure (signature, tempo, reprises, sections) vivent dans `MasterBar`.
+- Strings are numbered as in tablature: **1 = the highest**. alphaTab uses the opposite; the bridge converts.
+- `tuning` lists the MIDI pitches from string 1 to string N.
+- A note sounds at `tuning[string-1] + capo + fret`. The fret is relative to the capo.
+- `displayTranspose` = written transposition. It is 12 for guitar and bass, which are written an octave above the real sound.
+- Drums: the "fret" carries the General MIDI key (36 bass drum, 38 snare, 42 hi-hat…).
+- Properties shared by all tracks for a bar (signature, tempo, repeats, sections) live in `MasterBar`.
+
+## Internationalisation
+
+French strings in the source code are the translation keys. `tl(fr, args?)` (`packages/core/src/i18n.ts`) returns the English text from `i18n-en.ts` when the language is English, and replaces `{0}`, `{1}`… with `args`. The language is read at startup (`localStorage`, then the browser language) and changing it reloads the app, so module-level constants are always consistent. Unknown texts fall back to French.
 
 ## Application (`apps/desktop/src`)
 
-| Dossier | Contenu |
+| Folder | Content |
 | --- | --- |
-| `app/store.ts` | État zustand : historique, préférences, état du lecteur |
-| `app/actions.ts` | Exécution des actions (raccourcis, menus, palette) |
-| `app/keyboard.ts` | Clavier global, saisie des chiffres, pédalier |
-| `app/files.ts`, `platform.ts` | Ouvrir / enregistrer / exporter (dialogues natifs sous Tauri, téléchargement dans le navigateur) |
-| `audio/player.ts` | Instance unique d'alphaTab : rendu, lecture, boucle, bornes du curseur |
-| `components/` | Barre d'outils, partition, pistes et mixeur, manche, transport, dialogues |
+| `app/store.ts` | zustand state: history, preferences, player state |
+| `app/actions.ts` | Action execution (shortcuts, menus, palette) |
+| `app/keyboard.ts` | Global keyboard, digit entry, pedal board |
+| `app/files.ts`, `platform.ts` | Open / save / export (native dialogs under Tauri, download in the browser) |
+| `audio/player.ts` | Single alphaTab instance: rendering, playback, loop, cursor bounds |
+| `components/` | Toolbar, score, tracks and mixer, fretboard, transport, dialogs |
 
-## Backend Rust (`apps/desktop/src-tauri`)
+## Rust backend (`apps/desktop/src-tauri`)
 
-Aujourd'hui il ne sert qu'aux fichiers (plugins `dialog` et `fs`). Les modules natifs sont déjà en place avec leurs commandes Tauri :
+Today it is only used for files (`dialog` and `fs` plugins). The native modules are already in place with their Tauri commands:
 
-- `audio/` : contrat du moteur basse latence (cpal), chaîne d'effets (gain et overdrive déjà prêts) ;
-- `plugins.rs` : scan des plugins VST3, CLAP et AU (opérationnel) ; leur hébergement reste à écrire ;
-- `midi.rs` : MIDI natif (midir), messages Program Change ;
-- `sync.rs` : MIDI Clock et Ableton Link.
+- `audio/`: contract of the low-latency engine (cpal), effects chain (gain and overdrive already working);
+- `plugins.rs`: VST3, CLAP and AU plugin scan (working); hosting them remains to be written;
+- `midi.rs`: native MIDI (midir), Program Change messages;
+- `sync.rs`: MIDI Clock and Ableton Link.
 
-## Ajouter une feature
+## Adding a feature
 
-1. Mettre la logique pure dans `packages/core` ou `packages/features`, avec ses tests.
-2. Brancher l'interface dans `apps/desktop`.
-3. Mettre à jour son statut dans `packages/features/src/registry.ts`, puis lancer `npm run docs:features`.
+1. Put the pure logic in `packages/core` or `packages/features`, with its tests.
+2. Wire the interface in `apps/desktop`.
+3. Update its status in `packages/features/src/registry.ts`, then run `npm run docs:features`.
 
-Le test `registre › pointe vers des fichiers qui existent` vérifie que chaque feature référence un fichier réel.
+The `registry › points to files that exist` test checks that each feature references a real file.

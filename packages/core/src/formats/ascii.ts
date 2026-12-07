@@ -12,6 +12,7 @@ import type { Beat, Duration, Note, Song } from '../model';
 import { createBeat, createNote, createSong, createTrack } from '../factory';
 import { parsePitch, pitchName } from '../pitch';
 import { barCapacityTicks, beatTicks, PPQ } from '../timing';
+import { tl } from '../i18n';
 
 function noteSymbol(n: Note): string {
   const e = n.effects;
@@ -46,7 +47,7 @@ export function exportAsciiTab(song: Song, opts: AsciiExportOptions = {}): strin
   const width = Math.max(...names.map((n) => n.length));
   const header: string[] = [];
   header.push(`${song.meta.title}${song.meta.artist ? ' — ' + song.meta.artist : ''}`);
-  header.push(`Accordage : ${t.tuning.map((p) => pitchName(p)).reverse().join(' ')}${t.capo ? ` · Capo ${t.capo}` : ''} · Tempo ${song.tempo}`);
+  header.push(tl('Accordage : {0}{1} · Tempo {2}', [t.tuning.map((p) => pitchName(p)).reverse().join(' '), t.capo ? ` · Capo ${t.capo}` : '', song.tempo]));
   const blocks: string[] = [];
   for (let start = 0; start < t.bars.length; start += perLine) {
     const rows = names.map((n) => n.padEnd(width) + '|');
@@ -97,15 +98,15 @@ export function importAsciiTab(text: string, opts: { columnsPerQuarter?: number;
     }
   }
   if (current.length) blocks.push(current);
-  if (blocks.length === 0) throw new Error('Aucune tablature ASCII reconnue.');
+  if (blocks.length === 0) throw new Error(tl('Aucune tablature ASCII reconnue.'));
   const stringCount = blocks[0].length;
   names = names.slice(0, stringCount);
 
   // Accordage : on déduit les octaves en partant de la corde grave (guitare : E2).
   const guessed = guessTuning(names);
-  const song = createSong({ title: opts.title ?? 'Tablature importée', bars: 0 });
+  const song = createSong({ title: opts.title ?? tl('Tablature importée'), bars: 0 });
   song.masterBars = [];
-  song.tracks = [createTrack(0, { name: 'Guitare', tuning: guessed })];
+  song.tracks = [createTrack(0, { name: tl('Guitare'), tuning: guessed })];
   const track = song.tracks[0];
 
   for (const block of blocks) {
@@ -165,7 +166,7 @@ export function importAsciiTab(text: string, opts: { columnsPerQuarter?: number;
       track.bars.push({ voices: [{ beats }] });
     }
   }
-  if (song.masterBars.length === 0) throw new Error('Aucune mesure reconnue dans la tablature.');
+  if (song.masterBars.length === 0) throw new Error(tl('Aucune mesure reconnue dans la tablature.'));
   return song;
 }
 

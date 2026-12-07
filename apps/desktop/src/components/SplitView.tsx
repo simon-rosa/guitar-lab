@@ -11,6 +11,7 @@ import { player, sidePlayer } from '../audio/player';
 import { useApp, useEditor } from '../app/store';
 import { toggleSplit } from '../app/actions';
 import { ScoreView } from './ScoreView';
+import { tl } from '@guitar-lab/core';
 
 type Engine = typeof player;
 
@@ -58,27 +59,27 @@ function PaneHeader({ pane }: { pane: 0 | 1 }) {
   };
   return (
     <div className="pane-head">
-      <span className="pane-side">{pane === 0 ? 'Gauche' : 'Droite'}</span>
-      <select value={current} onChange={(e) => choose(Number(e.target.value))} aria-label={`Piste du volet ${pane === 0 ? 'gauche' : 'droit'}`}>
+      <span className="pane-side">{pane === 0 ? tl('Gauche') : tl('Droite')}</span>
+      <select value={current} onChange={(e) => choose(Number(e.target.value))} aria-label={tl('Piste du volet {0}', [pane === 0 ? tl('gauche') : tl('droit')])}>
         {tracks.map((t, i) => (
           <option key={t.id} value={i}>
             {t.name}
           </option>
         ))}
       </select>
-      {pane === 0 && <span className="pane-note">lecture ici</span>}
+      {pane === 0 && <span className="pane-note">{tl('lecture ici')}</span>}
       {pane === 1 && (
         <>
           <button
             type="button"
             className={`pane-sync${split.sync ? ' on' : ''}`}
             aria-pressed={split.sync}
-            title={split.sync ? 'Les deux volets défilent ensemble (cliquer pour les détacher)' : 'Chaque volet défile seul (cliquer pour les synchroniser)'}
+            title={split.sync ? tl('Les deux volets défilent ensemble (cliquer pour les détacher)') : tl('Chaque volet défile seul (cliquer pour les synchroniser)')}
             onClick={() => useApp.getState().setSplit({ sync: !split.sync })}
           >
-            {split.sync ? '🔗 Synchronisés' : '⛓️‍💥 Libres'}
+            {split.sync ? tl('🔗 Synchronisés') : tl('⛓️‍💥 Libres')}
           </button>
-          <button type="button" className="pane-close" title="Fermer l’écran partagé (Ctrl+\)" aria-label="Fermer l’écran partagé" onClick={toggleSplit}>
+          <button type="button" className="pane-close" title={tl('Fermer l’écran partagé (Ctrl+\\)')} aria-label={tl('Fermer l’écran partagé')} onClick={toggleSplit}>
             ✕
           </button>
         </>

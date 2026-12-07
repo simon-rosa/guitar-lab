@@ -1,3 +1,4 @@
+import { tl, getLang } from './i18n';
 import type { Bar, Beat, Direction, Duration, MasterBar, Song, Tuplet, Voice } from './model';
 
 /** Résolution MIDI standard (ticks par noire). */
@@ -228,11 +229,11 @@ export function formatBeats(v: number): string {
   const match = FRACTIONS.find(([f]) => Math.abs(frac - f) < 0.01);
   if (match) return whole === 0 && match[1] ? match[1] : `${whole}${match[1]}`;
   if (Math.abs(frac - 1) < 0.01) return String(whole + 1);
-  return v.toFixed(1).replace('.', ',');
+  return v.toFixed(1).replace('.', getLang() === 'fr' ? ',' : '.');
 }
 
 /** Unité de compte selon la signature : « temps » en x/4, sinon la valeur de note (croches en 6/8…). */
-const UNIT_NAMES: Record<number, string> = { 1: 'rondes', 2: 'blanches', 4: 'temps', 8: 'croches', 16: 'doubles', 32: 'triples' };
+const UNIT_NAMES: Record<number, string> = { 1: tl('rondes'), 2: tl('blanches'), 4: tl('temps'), 8: tl('croches'), 16: tl('doubles'), 32: tl('triples') };
 
 export interface BarFillInfo {
   status: FillStatus;
@@ -263,6 +264,6 @@ export function barFillInfo(bar: Bar, mb: MasterBar): BarFillInfo {
   const unit = UNIT_NAMES[den] ?? `${den}e`;
   const diff = Math.abs(num - used);
   const detail =
-    status === 'incomplete' ? `il manque ${formatBeats(diff)} ${unit}` : status === 'overfull' ? `${formatBeats(diff)} ${unit} en trop` : '';
+    status === 'incomplete' ? `il manque ${formatBeats(diff)} ${unit}` : status === 'overfull' ? tl('{0} {1} en trop', [formatBeats(diff), unit]) : '';
   return { status, used, total: num, unit, text: `${formatBeats(used)} / ${num} ${unit}`, detail };
 }

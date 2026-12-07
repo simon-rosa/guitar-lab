@@ -4,6 +4,7 @@
  */
 import { FORMAT_VERSION, type Song } from '../model';
 import { createBar } from '../factory';
+import { tl } from '../i18n';
 
 export const NATIVE_EXTENSION = 'glab';
 export const NATIVE_MIME = 'application/vnd.guitarlab+json';
@@ -27,12 +28,12 @@ export function deserializeSong(text: string): Song {
   try {
     data = JSON.parse(text);
   } catch {
-    throw new NativeFormatError('Fichier illisible : ce n’est pas du JSON valide.');
+    throw new NativeFormatError(tl('Fichier illisible : ce n’est pas du JSON valide.'));
   }
   const file = data as Partial<NativeFile>;
-  if (file.app !== 'guitar-lab' || !file.song) throw new NativeFormatError('Ce fichier n’est pas un fichier Guitar Lab.');
+  if (file.app !== 'guitar-lab' || !file.song) throw new NativeFormatError(tl('Ce fichier n’est pas un fichier Guitar Lab.'));
   if ((file.formatVersion ?? 0) > FORMAT_VERSION)
-    throw new NativeFormatError('Ce fichier a été créé par une version plus récente de Guitar Lab.');
+    throw new NativeFormatError(tl('Ce fichier a été créé par une version plus récente de Guitar Lab.'));
   return migrate(normalize(file.song));
 }
 

@@ -1,3 +1,4 @@
+import { tl } from './i18n';
 /**
  * Bibliothèque d'accords : calcule les doigtés jouables d'un accord pour
  * n'importe quel accordage (standard, drop, open, 7 cordes, basse…).
@@ -21,24 +22,24 @@ export interface ChordQuality {
 }
 
 export const CHORD_QUALITIES: ChordQuality[] = [
-  { id: 'maj', suffix: '', label: 'Majeur', intervals: [0, 4, 7], optional: [7] },
-  { id: 'm', suffix: 'm', label: 'Mineur', intervals: [0, 3, 7], optional: [7] },
-  { id: '5', suffix: '5', label: 'Power chord', intervals: [0, 7] },
+  { id: 'maj', suffix: '', label: tl('Majeur'), intervals: [0, 4, 7], optional: [7] },
+  { id: 'm', suffix: 'm', label: tl('Mineur'), intervals: [0, 3, 7], optional: [7] },
+  { id: '5', suffix: '5', label: tl('Power chord'), intervals: [0, 7] },
   { id: '7', suffix: '7', label: '7', intervals: [0, 4, 7, 10], optional: [7] },
-  { id: 'maj7', suffix: 'maj7', label: 'Maj7', intervals: [0, 4, 7, 11], optional: [7] },
+  { id: 'maj7', suffix: 'maj7', label: tl('Maj7'), intervals: [0, 4, 7, 11], optional: [7] },
   { id: 'm7', suffix: 'm7', label: 'm7', intervals: [0, 3, 7, 10], optional: [7] },
-  { id: 'sus2', suffix: 'sus2', label: 'Sus2', intervals: [0, 2, 7] },
-  { id: 'sus4', suffix: 'sus4', label: 'Sus4', intervals: [0, 5, 7] },
+  { id: 'sus2', suffix: 'sus2', label: tl('Sus2'), intervals: [0, 2, 7] },
+  { id: 'sus4', suffix: 'sus4', label: tl('Sus4'), intervals: [0, 5, 7] },
   { id: '7sus4', suffix: '7sus4', label: '7sus4', intervals: [0, 5, 7, 10], optional: [7] },
-  { id: 'add9', suffix: 'add9', label: 'Add9', intervals: [0, 4, 7, 2], optional: [7] },
+  { id: 'add9', suffix: 'add9', label: tl('Add9'), intervals: [0, 4, 7, 2], optional: [7] },
   { id: '6', suffix: '6', label: '6', intervals: [0, 4, 7, 9], optional: [7] },
   { id: 'm6', suffix: 'm6', label: 'm6', intervals: [0, 3, 7, 9], optional: [7] },
   { id: '9', suffix: '9', label: '9', intervals: [0, 4, 7, 10, 2], optional: [7] },
   { id: 'm9', suffix: 'm9', label: 'm9', intervals: [0, 3, 7, 10, 2], optional: [7] },
-  { id: 'dim', suffix: 'dim', label: 'Diminué', intervals: [0, 3, 6] },
+  { id: 'dim', suffix: 'dim', label: tl('Diminué'), intervals: [0, 3, 6] },
   { id: 'dim7', suffix: 'dim7', label: 'dim7', intervals: [0, 3, 6, 9] },
   { id: 'm7b5', suffix: 'm7b5', label: 'm7♭5', intervals: [0, 3, 6, 10] },
-  { id: 'aug', suffix: 'aug', label: 'Augmenté', intervals: [0, 4, 8] },
+  { id: 'aug', suffix: 'aug', label: tl('Augmenté'), intervals: [0, 4, 8] },
 ];
 
 export interface ChordVoicing {

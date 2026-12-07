@@ -4,6 +4,7 @@
  * et d'ouverture, pour le retrouver sans chercher de fichier.
  */
 import { deserializeSong, serializeSong, uid, type Song } from '@guitar-lab/core';
+import { tl, getLang } from '@guitar-lab/core';
 
 export interface LibraryEntry {
   id: string;
@@ -83,12 +84,12 @@ async function getStored(id: string): Promise<StoredEntry | undefined> {
 }
 
 const KIND_NAMES: Record<string, string> = {
-  guitar: 'Guitare', bass: 'Basse', drums: 'Batterie', keys: 'Clavier', voice: 'Voix', strings: 'Cordes', brass: 'Cuivres', other: 'Autre',
+  guitar: tl('Guitare'), bass: tl('Basse'), drums: tl('Batterie'), keys: tl('Clavier'), voice: tl('Voix'), strings: tl('Cordes'), brass: tl('Cuivres'), other: tl('Autre'),
 };
 
 function summarize(song: Song): Pick<LibraryEntry, 'title' | 'artist' | 'tracks' | 'bars' | 'instruments'> {
   return {
-    title: song.meta.title || 'Sans titre',
+    title: song.meta.title || tl('Sans titre'),
     artist: song.meta.artist ?? '',
     tracks: song.tracks.length,
     bars: song.masterBars.length,
@@ -151,7 +152,7 @@ export async function duplicateInLibrary(id: string): Promise<string | null> {
   const e = await getStored(id);
   if (!e) return null;
   const song = deserializeSong(e.data);
-  song.meta.title = `${e.title} (copie)`;
+  song.meta.title = tl('{0} (copie)', [e.title]);
   return saveToLibrary(song, null);
 }
 
@@ -225,7 +226,7 @@ export async function addVersion(songId: string, song: Song, kind: VersionKind, 
     at: Date.now(),
     kind,
     label,
-    title: song.meta.title || 'Sans titre',
+    title: song.meta.title || tl('Sans titre'),
     bars: song.masterBars.length,
     tracks: song.tracks.length,
     notes: noteCount(song),
@@ -304,13 +305,13 @@ function notifyChange() {
 /** « il y a 5 min », « hier », « 12 nov. ». */
 export function relativeDate(t: number): string {
   const s = Math.round((Date.now() - t) / 1000);
-  if (s < 60) return 'à l’instant';
-  if (s < 3600) return `il y a ${Math.round(s / 60)} min`;
+  if (s < 60) return tl('à l’instant');
+  if (s < 3600) return tl('il y a {0} min', [Math.round(s / 60)]);
   const d = new Date(t);
   const today = new Date();
-  if (d.toDateString() === today.toDateString()) return `aujourd’hui, ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+  if (d.toDateString() === today.toDateString()) return tl('aujourd’hui, {0}', [d.toLocaleTimeString(getLang() === 'fr' ? 'fr-FR' : 'en-GB', { hour: '2-digit', minute: '2-digit' })]);
   const y = new Date(today);
   y.setDate(today.getDate() - 1);
-  if (d.toDateString() === y.toDateString()) return 'hier';
-  return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: d.getFullYear() === today.getFullYear() ? undefined : 'numeric' });
+  if (d.toDateString() === y.toDateString()) return tl('hier');
+  return d.toLocaleDateString(getLang() === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', year: d.getFullYear() === today.getFullYear() ? undefined : 'numeric' });
 }

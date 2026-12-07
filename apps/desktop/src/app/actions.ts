@@ -37,6 +37,7 @@ import {
 import { player } from '../audio/player';
 import { exportAs, newSong, openAny, saveSong } from './files';
 import { getEditor, useApp } from './store';
+import { tl } from '@guitar-lab/core';
 
 export function runAction(id: ActionId): void {
   const app = useApp.getState();
@@ -65,7 +66,7 @@ export function runAction(id: ActionId): void {
     case 'edit.copy': {
       const beats = copySelection(getEditor());
       app.setClipboard(beats);
-      return app.notify(`${beats.length} temps copié${beats.length > 1 ? 's' : ''}.`);
+      return app.notify(tl('{0} temps copié{1}.', [beats.length, beats.length > 1 ? 's' : '']));
     }
     case 'edit.cut': {
       app.setClipboard(copySelection(getEditor()));
@@ -73,7 +74,7 @@ export function runAction(id: ActionId): void {
     }
     case 'edit.paste': {
       const clip = useApp.getState().clipboard;
-      if (!clip.length) return app.notify('Le presse-papiers est vide.');
+      if (!clip.length) return app.notify(tl('Le presse-papiers est vide.'));
       return edit((s) => pasteBeats(s, clip));
     }
     case 'edit.selectAllBar':
@@ -111,7 +112,7 @@ export function runAction(id: ActionId): void {
     case 'bar.insert': {
       // Seule la piste courante se décale ; les autres reçoivent une mesure vide à la fin.
       edit((s) => moveBar(insertBarInTrack(s, s.cursor.track, s.cursor.bar), 1));
-      return getEditor().song.tracks.length > 1 ? app.notify('Mesure insérée dans cette piste seulement (les autres pistes ne bougent pas). Ctrl+Z pour annuler.') : undefined;
+      return getEditor().song.tracks.length > 1 ? app.notify(tl('Mesure insérée dans cette piste seulement (les autres pistes ne bougent pas). Ctrl+Z pour annuler.')) : undefined;
     }
     case 'bar.insertAll': return edit((s) => moveBar(insertBarAfter(s, s.cursor.bar), 1));
     // Avant la mesure du curseur : le curseur va sur la nouvelle mesure (même numéro).
@@ -124,7 +125,7 @@ export function runAction(id: ActionId): void {
       const from = s.anchor ? Math.min(s.anchor.bar, s.cursor.bar) : s.cursor.bar;
       const to = s.anchor ? Math.max(s.anchor.bar, s.cursor.bar) : s.cursor.bar;
       edit((st) => duplicateBars(st, from, to));
-      return app.notify(from === to ? `Mesure ${from + 1} dupliquée.` : `Mesures ${from + 1} à ${to + 1} dupliquées.`);
+      return app.notify(from === to ? tl('Mesure {0} dupliquée.', [from + 1]) : tl('Mesures {0} à {1} dupliquées.', [from + 1, to + 1]));
     }
     case 'bar.moveLeft':
     case 'bar.moveRight': {
@@ -132,11 +133,11 @@ export function runAction(id: ActionId): void {
       const from = s.anchor ? Math.min(s.anchor.bar, s.cursor.bar) : s.cursor.bar;
       const to = s.anchor ? Math.max(s.anchor.bar, s.cursor.bar) : s.cursor.bar;
       const left = id === 'bar.moveLeft';
-      if (left ? from === 0 : to === s.song.masterBars.length - 1) return app.notify(left ? 'C’est déjà la première mesure.' : 'C’est déjà la dernière mesure.');
+      if (left ? from === 0 : to === s.song.masterBars.length - 1) return app.notify(left ? tl('C’est déjà la première mesure.') : tl('C’est déjà la dernière mesure.'));
       return edit((st) => moveBars(st, from, to, left ? from - 1 : to + 2));
     }
     case 'edit.chord':
-      if (getEditor().song.tracks[getEditor().cursor.track].kind === 'drums') return app.notify('Les accords ne s’appliquent pas à la batterie.');
+      if (getEditor().song.tracks[getEditor().cursor.track].kind === 'drums') return app.notify(tl('Les accords ne s’appliquent pas à la batterie.'));
       return app.openDialog('chord');
     case 'voice.1':
     case 'voice.2':
@@ -153,7 +154,7 @@ export function runAction(id: ActionId): void {
       const from = s.anchor ?? { ...s.cursor, beat: 0 };
       const to = s.anchor ? s.cursor : { ...s.cursor, beat: Number.MAX_SAFE_INTEGER };
       player.setLoop(from, to);
-      return app.notify('Boucle activée sur la sélection.');
+      return app.notify(tl('Boucle activée sur la sélection.'));
     }
     case 'file.new': return void newSong();
     case 'file.open': return void openAny();
@@ -217,7 +218,7 @@ export function toggleSplit() {
   app.setSplit({ on: true, tracks: [left, right], focus: 0 });
   app.notify(
     n > 1
-      ? 'Écran partagé : choisissez la piste de chaque volet dans son en-tête. Ctrl+\\ pour fermer.'
-      : 'Écran partagé : la même piste dans les deux volets (ajoutez une piste pour en comparer deux).',
+      ? tl('Écran partagé : choisissez la piste de chaque volet dans son en-tête. Ctrl+\\ pour fermer.')
+      : tl('Écran partagé : la même piste dans les deux volets (ajoutez une piste pour en comparer deux).'),
   );
 }

@@ -1,3 +1,4 @@
+import { tl } from '@guitar-lab/core';
 /**
  * Journal technique de la séance (erreurs et avertissements), pour le diagnostic.
  * Installé au tout début du chargement : il voit aussi les erreurs du démarrage.
@@ -36,7 +37,7 @@ export function installDiagnosticsLog() {
     origWarn(...a);
   };
   window.addEventListener('error', (e) => push('error', [`${e.message} (${e.filename?.split('/').pop()}:${e.lineno})`]));
-  window.addEventListener('unhandledrejection', (e) => push('error', ['Promesse rejetée :', e.reason]));
+  window.addEventListener('unhandledrejection', (e) => push('error', [tl('Promesse rejetée :'), e.reason]));
 }
 
 export function logInfo(...parts: unknown[]) {

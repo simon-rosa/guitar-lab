@@ -12,6 +12,7 @@ import { Icon } from './Icon';
 import { keyLabel } from './keys';
 import { BendMenu, Popover, SlideMenu } from './TechniqueMenu';
 import { useEffect, useRef, useState } from 'react';
+import { tl } from '@guitar-lab/core';
 
 function useShortcut(id: ActionId): string {
   const keymap = useApp((s) => s.keymap);
@@ -24,7 +25,7 @@ function Btn({ action, label, children, active, className }: { action: ActionId;
     <button
       type="button"
       className={`tool${active ? ' active' : ''}${className ? ` ${className}` : ''}`}
-      title={key ? `${label} (raccourci : ${keyLabel(key)})` : label}
+      title={key ? tl('{0} (raccourci : {1})', [label, keyLabel(key)]) : label}
       aria-label={label}
       aria-pressed={active}
       onMouseDown={(e) => e.preventDefault()}
@@ -39,8 +40,8 @@ const TIME_SIGNATURES: Array<[number, number]> = [[4, 4], [3, 4], [2, 4], [6, 8]
 
 const NOTATION_MODES: Array<[NotationMode, string, string]> = [
   ['tab', 'Tab', 'Tab'],
-  ['both', 'Tab + partition', 'Tab+Part.'],
-  ['score', 'Partition', 'Part.'],
+  ['both', tl('Tab + partition'), tl('Tab+Part.')],
+  ['score', tl('Partition'), tl('Part.')],
 ];
 
 /**
@@ -67,13 +68,13 @@ function useCompactLevel(ref: React.RefObject<HTMLDivElement | null>): number {
 
 /** Techniques moins fréquentes : rangées dans « Autres ▾ » quand la place manque. */
 const RARE_TECHNIQUES: Array<{ action: ActionId; label: string; text: string }> = [
-  { action: 'note.harmonic', label: 'Harmonique naturelle', text: 'Harmonique' },
-  { action: 'note.ghost', label: 'Note fantôme', text: 'Fantôme' },
-  { action: 'note.accent', label: 'Accent', text: 'Accent' },
-  { action: 'note.staccato', label: 'Staccato', text: 'Staccato' },
-  { action: 'note.tap', label: 'Tapping', text: 'Tapping' },
-  { action: 'beat.pickDown', label: 'Coup de médiator descendant', text: 'Coup ↓' },
-  { action: 'beat.pickUp', label: 'Coup de médiator montant', text: 'Coup ↑' },
+  { action: 'note.harmonic', label: tl('Harmonique naturelle'), text: tl('Harmonique') },
+  { action: 'note.ghost', label: tl('Note fantôme'), text: tl('Fantôme') },
+  { action: 'note.accent', label: tl('Accent'), text: tl('Accent') },
+  { action: 'note.staccato', label: tl('Staccato'), text: tl('Staccato') },
+  { action: 'note.tap', label: tl('Tapping'), text: tl('Tapping') },
+  { action: 'beat.pickDown', label: tl('Coup de médiator descendant'), text: tl('Coup ↓') },
+  { action: 'beat.pickUp', label: tl('Coup de médiator montant'), text: tl('Coup ↑') },
 ];
 
 export function Toolbar() {
@@ -103,42 +104,42 @@ export function Toolbar() {
   const knownTs = TIME_SIGNATURES.some(([a, b]) => `${a}/${b}` === tsKey);
 
   return (
-    <div className={`toolbar compact-${level}`} role="toolbar" aria-label="Outils d’édition" ref={ref}>
+    <div className={`toolbar compact-${level}`} role="toolbar" aria-label={tl('Outils d’édition')} ref={ref}>
       <div className="toolbar-row">
         <div className="tool-group">
-          <button type="button" className="tool" title="Annuler — Ctrl+Z" aria-label="Annuler" disabled={!canUndo} onClick={() => runAction('edit.undo')}><Icon name="undo" /></button>
-          <button type="button" className="tool" title="Rétablir — Ctrl+Y" aria-label="Rétablir" disabled={!canRedo} onClick={() => runAction('edit.redo')}><Icon name="redo" /></button>
+          <button type="button" className="tool" title={tl('Annuler — Ctrl+Z')} aria-label={tl('Annuler')} disabled={!canUndo} onClick={() => runAction('edit.undo')}><Icon name="undo" /></button>
+          <button type="button" className="tool" title={tl('Rétablir — Ctrl+Y')} aria-label={tl('Rétablir')} disabled={!canRedo} onClick={() => runAction('edit.redo')}><Icon name="redo" /></button>
         </div>
 
-        <div className="tool-group" aria-label="Durée de la note">
-          <span className="group-label">Durée</span>
+        <div className="tool-group" aria-label={tl('Durée de la note')}>
+          <span className="group-label">{tl('Durée')}</span>
           {DURATION_INFO.filter((d) => d.d <= 32).map((d) => (
             <Btn key={d.d} action={`duration.${d.d}` as ActionId} label={`${d.label} (${d.beats})`} active={duration === d.d} className="duration">
               <span className="glyph smufl">{d.smufl}</span>
               <span className="name">{d.short}</span>
             </Btn>
           ))}
-          <Btn action="beat.dot" label="Pointée (×1,5)" active={!!beat?.dots} className="duration">
+          <Btn action="beat.dot" label={tl('Pointée (×1,5)')} active={!!beat?.dots} className="duration">
             <span className="glyph smufl g-dot">{beat?.dots === 2 ? SMUFL.dot + SMUFL.dot : SMUFL.dot}</span>
-            <span className="name">Pointée</span>
+            <span className="name">{tl('Pointée')}</span>
           </Btn>
-          <Btn action="beat.triplet" label="Triolet" active={beat?.tuplet === 3} className="duration">
+          <Btn action="beat.triplet" label={tl('Triolet')} active={beat?.tuplet === 3} className="duration">
             <span className="glyph smufl g-tuplet">{SMUFL.tuplet3}</span>
-            <span className="name">Triolet</span>
+            <span className="name">{tl('Triolet')}</span>
           </Btn>
-          <Btn action="edit.rest" label="Silence" active={!!beat && beat.notes.length === 0} className="duration">
+          <Btn action="edit.rest" label={tl('Silence')} active={!!beat && beat.notes.length === 0} className="duration">
             <span className="glyph smufl">{SMUFL.rest}</span>
-            <span className="name">Silence</span>
+            <span className="name">{tl('Silence')}</span>
           </Btn>
         </div>
 
-        <div className="tool-group" aria-label="Mesure">
-          <span className="group-label">Mesure</span>
+        <div className="tool-group" aria-label={tl('Mesure')}>
+          <span className="group-label">{tl('Mesure')}</span>
           <select
             className="ts-select"
             value={knownTs ? tsKey : 'autre'}
-            title="Signature rythmique, à partir de cette mesure"
-            aria-label="Signature rythmique"
+            title={tl('Signature rythmique, à partir de cette mesure')}
+            aria-label={tl('Signature rythmique')}
             onChange={(e) => {
               if (e.target.value === 'autre') return useApp.getState().openDialog('bar');
               const [a, b] = e.target.value.split('/').map(Number);
@@ -148,17 +149,16 @@ export function Toolbar() {
             {TIME_SIGNATURES.map(([a, b]) => (
               <option key={`${a}/${b}`} value={`${a}/${b}`}>{a}/{b}</option>
             ))}
-            <option value="autre">{knownTs ? 'Autre…' : `${tsKey} (autre…)`}</option>
+            <option value="autre">{knownTs ? tl('Autre…') : tl('{0} (autre…)', [tsKey])}</option>
           </select>
-          <Btn action="bar.insert" label="Insérer une mesure après celle-ci" className="text">+ Mesure</Btn>
-          <Btn action="bar.duplicate" label="Dupliquer la mesure (ou les mesures sélectionnées) juste après" className="text">Dupliquer</Btn>
-          <button type="button" className="tool text" title="Reprises, section, tempo, armure…" onClick={() => useApp.getState().openDialog('bar')}>
-            Plus…
-          </button>
+          <Btn action="bar.insert" label={tl('Insérer une mesure après celle-ci')} className="text">{tl('+ Mesure')}</Btn>
+          <Btn action="bar.duplicate" label={tl('Dupliquer la mesure (ou les mesures sélectionnées) juste après')} className="text">{tl('Dupliquer')}</Btn>
+          <button type="button" className="tool text" title={tl('Reprises, section, tempo, armure…')} onClick={() => useApp.getState().openDialog('bar')}>
+            {tl('Plus…')}</button>
         </div>
 
-        <div className="tool-group view-group" aria-label="Affichage">
-          <div className="segmented" role="radiogroup" aria-label="Portées affichées">
+        <div className="tool-group view-group" aria-label={tl('Affichage')}>
+          <div className="segmented" role="radiogroup" aria-label={tl('Portées affichées')}>
             {NOTATION_MODES.map(([mode, label, short]) => (
               <button
                 key={mode}
@@ -173,29 +173,29 @@ export function Toolbar() {
               </button>
             ))}
           </div>
-          <button type="button" className="tool" title="Zoom arrière — Ctrl+−" aria-label="Zoom arrière" onClick={() => runAction('view.zoomOut')}><Icon name="minus" size={16} /></button>
+          <button type="button" className="tool" title={tl('Zoom arrière — Ctrl+−')} aria-label={tl('Zoom arrière')} onClick={() => runAction('view.zoomOut')}><Icon name="minus" size={16} /></button>
           <span className="zoom-value">{Math.round(zoom * 100)} %</span>
-          <button type="button" className="tool" title="Zoom avant — Ctrl+=" aria-label="Zoom avant" onClick={() => runAction('view.zoomIn')}><Icon name="plus" size={16} /></button>
-          <button type="button" className="tool help-btn" title="Aide — F1" aria-label="Aide" onClick={() => useApp.getState().openDialog('help')}><Icon name="help" /></button>
+          <button type="button" className="tool" title={tl('Zoom avant — Ctrl+=')} aria-label={tl('Zoom avant')} onClick={() => runAction('view.zoomIn')}><Icon name="plus" size={16} /></button>
+          <button type="button" className="tool help-btn" title={tl('Aide — F1')} aria-label={tl('Aide')} onClick={() => useApp.getState().openDialog('help')}><Icon name="help" /></button>
         </div>
       </div>
 
-      <div className="toolbar-row techniques" aria-label="Techniques de jeu">
-        <Btn action="edit.chord" label="Insérer un accord depuis la bibliothèque" className="text accent-outline">Accord…</Btn>
-        <span className="group-label">Techniques</span>
-        <Btn action="note.hammer" label="Hammer-on / pull-off" active={!!fx.hammerPull} className="text">Hammer / Pull</Btn>
+      <div className="toolbar-row techniques" aria-label={tl('Techniques de jeu')}>
+        <Btn action="edit.chord" label={tl('Insérer un accord depuis la bibliothèque')} className="text accent-outline">{tl('Accord…')}</Btn>
+        <span className="group-label">{tl('Techniques')}</span>
+        <Btn action="note.hammer" label={tl('Hammer-on / pull-off')} active={!!fx.hammerPull} className="text">{tl('Hammer / Pull')}</Btn>
         <SlideMenu />
         <BendMenu />
-        <Btn action="note.vibrato" label="Vibrato" active={!!fx.vibrato} className="text">Vibrato</Btn>
-        <Btn action="note.palmMute" label="Palm mute" active={!!fx.palmMute} className="text">Palm mute</Btn>
-        <Btn action="note.dead" label="Note étouffée (x)" active={!!fx.dead} className="text">Étouffée ✕</Btn>
-        <Btn action="note.letRing" label="Laisser sonner" active={!!fx.letRing} className="text">Let ring</Btn>
+        <Btn action="note.vibrato" label={tl('Vibrato')} active={!!fx.vibrato} className="text">{tl('Vibrato')}</Btn>
+        <Btn action="note.palmMute" label={tl('Palm mute')} active={!!fx.palmMute} className="text">{tl('Palm mute')}</Btn>
+        <Btn action="note.dead" label={tl('Note étouffée (x)')} active={!!fx.dead} className="text">{tl('Étouffée ✕')}</Btn>
+        <Btn action="note.letRing" label={tl('Laisser sonner')} active={!!fx.letRing} className="text">{tl('Let ring')}</Btn>
         {level < 2 ? (
           RARE_TECHNIQUES.map((t) => (
             <Btn key={t.action} action={t.action} label={t.label} active={rareActive(t.action)} className="text">{t.text}</Btn>
           ))
         ) : (
-          <Popover label="Autres" active={RARE_TECHNIQUES.some((t) => rareActive(t.action))} title="Autres techniques" align="right">
+          <Popover label={tl('Autres')} active={RARE_TECHNIQUES.some((t) => rareActive(t.action))} title={tl('Autres techniques')} align="right">
             {(close) => (
               <div className="tech-list">
                 {RARE_TECHNIQUES.map((t) => (
@@ -221,9 +221,9 @@ export function Toolbar() {
         )}
         <span className="spacer" />
         <span className="voice-group">
-          <span className="group-label">Voix</span>
+          <span className="group-label">{tl('Voix')}</span>
           {[1, 2, 3, 4].map((v) => (
-            <Btn key={v} action={`voice.${v}` as ActionId} label={`Voix ${v} (plusieurs lignes mélodiques sur la même portée)`} active={s.cursor.voice === v - 1}>
+            <Btn key={v} action={`voice.${v}` as ActionId} label={tl('Voix {0} (plusieurs lignes mélodiques sur la même portée)', [v])} active={s.cursor.voice === v - 1}>
               {v}
             </Btn>
           ))}

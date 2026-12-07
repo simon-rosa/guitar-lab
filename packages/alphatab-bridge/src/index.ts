@@ -27,6 +27,7 @@ import {
   type Track,
   type Tuplet,
 } from '@guitar-lab/core';
+import { tl } from '@guitar-lab/core';
 
 export { alphaTab };
 
@@ -287,7 +288,7 @@ export function fromAlphaTabScore(score: ATScore): Song {
       : [];
     return {
       id: uid('t'),
-      name: t.name || `Piste ${ti + 1}`,
+      name: t.name || tl('Piste {0}', [ti + 1]),
       shortName: t.shortName || undefined,
       color: colorToHex(t.color, TRACK_COLORS[ti % TRACK_COLORS.length]),
       kind: instrumentKindFromProgram(pi.program, isPerc),
@@ -309,7 +310,7 @@ export function fromAlphaTabScore(score: ATScore): Song {
   return {
     formatVersion: FORMAT_VERSION,
     meta: {
-      title: score.title || 'Sans titre',
+      title: score.title || tl('Sans titre'),
       subtitle: score.subTitle || undefined,
       artist: score.artist || '',
       album: score.album || undefined,

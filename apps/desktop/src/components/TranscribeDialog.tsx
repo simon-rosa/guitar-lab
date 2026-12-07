@@ -9,6 +9,7 @@ import { practice_tuner, transcription as tr } from '@guitar-lab/features';
 import { getEditor, useApp } from '../app/store';
 import { isPreview } from '../app/platform';
 import { Modal } from './Modal';
+import { tl } from '@guitar-lab/core';
 
 type Phase = 'setup' | 'countin' | 'recording' | 'analyzing' | 'result';
 
@@ -165,7 +166,7 @@ export function TranscribeDialog() {
       }
       await analyze({ samples: mono, sampleRate: buf.sampleRate, downbeat: null, clicks: [], source: 'fichier', name: file.name });
     } catch (e) {
-      setError(`Impossible de lire ce fichier audio : ${(e as Error).message}`);
+      setError(tl('Impossible de lire ce fichier audio : {0}', [(e as Error).message]));
       setPhase('setup');
     }
   };
@@ -205,14 +206,14 @@ export function TranscribeDialog() {
       let x = st;
       let idx = cursor.track;
       if (target === 'new') {
-        x = addTrack(x, { name: `Transcription${take?.name ? ` (${take.name.replace(/\.[^.]+$/, '')})` : ''}`, presetId: track.kind === 'bass' ? 'bass-finger' : 'eg-clean', tuning: [...track.tuning] });
+        x = addTrack(x, { name: tl('Transcription{0}', [take?.name ? ` (${take.name.replace(/\.[^.]+$/, '')})` : '']), presetId: track.kind === 'bass' ? 'bass-finger' : 'eg-clean', tuning: [...track.tuning] });
         idx = x.song.tracks.length - 1;
       }
       x = placeBars(x, idx, cursor.bar, result.bars);
       if (useTempo) x = setSongTempo(x, tempo);
       return x;
     });
-    useApp.getState().notify(`${result.qn.length} notes écrites à partir de la mesure ${cursor.bar + 1}. Ctrl+Z pour annuler.`);
+    useApp.getState().notify(tl('{0} notes écrites à partir de la mesure {1}. Ctrl+Z pour annuler.', [result.qn.length, cursor.bar + 1]));
     useApp.getState().openDialog(null);
   };
 
@@ -221,100 +222,91 @@ export function TranscribeDialog() {
   const busy = phase === 'countin' || phase === 'recording';
   return (
     <Modal
-      title="Transcrire un enregistrement"
+      title={tl('Transcrire un enregistrement')}
       wide
       footer={
         phase === 'result' && result ? (
           <>
-            <button type="button" className="ghost" onClick={() => { setPhase('setup'); setNotes([]); setTake(null); }}>Recommencer</button>
-            <button type="button" className="primary" onClick={insert}>Écrire {result.qn.length} notes</button>
+            <button type="button" className="ghost" onClick={() => { setPhase('setup'); setNotes([]); setTake(null); }}>{tl('Recommencer')}</button>
+            <button type="button" className="primary" onClick={insert}>{tl('Écrire {0} notes', [result.qn.length])}</button>
           </>
         ) : undefined
       }
     >
       {!playable ? (
-        <p className="error">Sélectionnez d’abord une piste de guitare ou de basse : la transcription utilise son accordage.</p>
+        <p className="error">{tl('Sélectionnez d’abord une piste de guitare ou de basse : la transcription utilise son accordage.')}</p>
       ) : (
         <div className="transcribe">
           {error && <p className="error">{error}</p>}
           {(phase === 'setup' || busy) && (
             <>
-              <p className="hint">
-                Jouez une note à la fois (mélodie, solo, riff note par note). Guitar Lab détecte les notes, les cale sur le rythme
-                et choisit les cordes pour l’accordage de « {track.name} ». Les accords ne sont pas encore reconnus.
-              </p>
+              <p className="hint">{tl('Jouez une note à la fois (mélodie, solo, riff note par note). Guitar Lab détecte les notes, les cale sur le rythme et choisit les cordes pour l’accordage de « {0} ». Les accords ne sont pas encore reconnus.', [track.name])}</p>
               <div className="transcribe-sources">
                 <section>
-                  <h3>Jouer au micro</h3>
-                  <p className="hint">
-                    Décompte d’une mesure puis enregistrement à {tempo} BPM. Le métronome au casque évite qu’il soit capté par le micro.
-                  </p>
+                  <h3>{tl('Jouer au micro')}</h3>
+                  <p className="hint">{tl('Décompte d’une mesure puis enregistrement à {0} BPM. Le métronome au casque évite qu’il soit capté par le micro.', [tempo])}</p>
                   <label className="inline">
-                    Tempo <input type="number" min={40} max={240} value={tempo} disabled={busy} onChange={(e) => setTempo(Math.max(40, Math.min(240, Number(e.target.value) || songTempo)))} /> BPM
-                  </label>
+                    {tl('Tempo')}{' '}<input type="number" min={40} max={240} value={tempo} disabled={busy} onChange={(e) => setTempo(Math.max(40, Math.min(240, Number(e.target.value) || songTempo)))} /> {' '}{tl('BPM')}</label>
                   <label className="check">
-                    <input type="checkbox" checked={metronome} disabled={busy} onChange={(e) => setMetronome(e.target.checked)} /> Métronome pendant l’enregistrement
-                  </label>
-                  {isPreview() && <p className="hint">Dans l’aperçu en ligne, le micro peut être bloqué : utilisez l’app de bureau ou importez un fichier.</p>}
+                    <input type="checkbox" checked={metronome} disabled={busy} onChange={(e) => setMetronome(e.target.checked)} /> {' '}{tl('Métronome pendant l’enregistrement')}</label>
+                  {isPreview() && <p className="hint">{tl('Dans l’aperçu en ligne, le micro peut être bloqué : utilisez l’app de bureau ou importez un fichier.')}</p>}
                   {!busy ? (
-                    <button type="button" className="primary" onClick={() => void record()}>● Enregistrer</button>
+                    <button type="button" className="primary" onClick={() => void record()}>{tl('● Enregistrer')}</button>
                   ) : (
                     <div className="rec-live" aria-live="polite">
-                      <button type="button" className="danger" onClick={() => rec.current?.stop()}>■ Arrêter et transcrire</button>
-                      <span className="rec-state">{phase === 'countin' ? `Décompte… ${live.beat}` : `● ${live.seconds.toFixed(1)} s`}</span>
+                      <button type="button" className="danger" onClick={() => rec.current?.stop()}>{tl('■ Arrêter et transcrire')}</button>
+                      <span className="rec-state">{phase === 'countin' ? tl('Décompte… {0}', [live.beat]) : `● ${live.seconds.toFixed(1)} s`}</span>
                       <span className="rec-meter"><span style={{ width: `${Math.min(100, live.level * 140)}%` }} /></span>
                       <span className="rec-note">{live.note}</span>
                     </div>
                   )}
                 </section>
                 <section>
-                  <h3>Importer un enregistrement</h3>
-                  <p className="hint">WAV, MP3, OGG, M4A… d’une guitare seule (5 minutes au plus). La première note est placée sur le premier temps.</p>
-                  <button type="button" disabled={busy} onClick={() => fileInput.current?.click()}>Choisir un fichier…</button>
-                  <input ref={fileInput} type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac" hidden aria-label="Fichier audio à transcrire" onChange={(e) => e.target.files?.[0] && void openFile(e.target.files[0])} />
+                  <h3>{tl('Importer un enregistrement')}</h3>
+                  <p className="hint">{tl('WAV, MP3, OGG, M4A… d’une guitare seule (5 minutes au plus). La première note est placée sur le premier temps.')}</p>
+                  <button type="button" disabled={busy} onClick={() => fileInput.current?.click()}>{tl('Choisir un fichier…')}</button>
+                  <input ref={fileInput} type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac" hidden aria-label={tl('Fichier audio à transcrire')} onChange={(e) => e.target.files?.[0] && void openFile(e.target.files[0])} />
                 </section>
               </div>
             </>
           )}
-          {phase === 'analyzing' && <p className="hint">Analyse de l’enregistrement…</p>}
+          {phase === 'analyzing' && <p className="hint">{tl('Analyse de l’enregistrement…')}</p>}
           {phase === 'result' && (
             notes.length === 0 ? (
-              <p className="error">Aucune note détectée. Jouez plus fort ou plus près du micro, une note à la fois.</p>
+              <p className="error">{tl('Aucune note détectée. Jouez plus fort ou plus près du micro, une note à la fois.')}</p>
             ) : (
               result && (
                 <>
                   <p>
-                    <strong>{notes.length} notes</strong> détectées{take?.name ? ` dans « ${take.name} »` : ''} :{' '}
+                    <strong>{tl('{0} notes', [notes.length])}</strong> {' '}{take?.name ? tl('détectées dans « {0} » :', [take.name]) : tl('détectées :')}{' '}
                     <span className="hint">{notes.slice(0, 24).map((n) => tr.noteName(n.midi)).join(' · ')}{notes.length > 24 ? ' …' : ''}</span>
                   </p>
                   <PianoRoll notes={notes} tempo={tempo} offset={offset} beatsPerBar={mb.timeSignature[0]} />
                   <div className="transcribe-options">
                     <label className="inline">
-                      Tempo <input type="number" min={40} max={240} value={tempo} onChange={(e) => setTempo(Math.max(40, Math.min(240, Number(e.target.value) || tempo)))} /> BPM
-                    </label>
+                      {tl('Tempo')}{' '}<input type="number" min={40} max={240} value={tempo} onChange={(e) => setTempo(Math.max(40, Math.min(240, Number(e.target.value) || tempo)))} /> {' '}{tl('BPM')}</label>
                     <label className="inline">
-                      Rythme
-                      <select value={grid} onChange={(e) => setGrid(Number(e.target.value) as tr.Grid)}>
-                        <option value={16}>au plus fin : doubles croches</option>
-                        <option value={8}>au plus fin : croches</option>
+                      {tl('Rythme')}<select value={grid} onChange={(e) => setGrid(Number(e.target.value) as tr.Grid)}>
+                        <option value={16}>{tl('au plus fin : doubles croches')}</option>
+                        <option value={8}>{tl('au plus fin : croches')}</option>
                       </select>
                     </label>
                     {take?.source === 'fichier' && Math.abs(tempo - songTempo) > 1 && (
                       <label className="check">
-                        <input type="checkbox" checked={useTempo} onChange={(e) => setUseTempo(e.target.checked)} /> Mettre le morceau à {tempo} BPM (actuellement {songTempo})
+                        <input type="checkbox" checked={useTempo} onChange={(e) => setUseTempo(e.target.checked)} /> {' '}{tl('Mettre le morceau à {0} BPM (actuellement {1})', [tempo, songTempo])}
                       </label>
                     )}
                   </div>
                   <fieldset className="transcribe-target">
-                    <legend>Où écrire les notes</legend>
+                    <legend>{tl('Où écrire les notes')}</legend>
                     <label className="check">
-                      <input type="radio" name="target" checked={target === 'new'} onChange={() => setTarget('new')} /> Dans une nouvelle piste, à partir de la mesure {cursor.bar + 1}
+                      <input type="radio" name="target" checked={target === 'new'} onChange={() => setTarget('new')} /> {' '}{tl('Dans une nouvelle piste, à partir de la mesure {0}', [cursor.bar + 1])}
                     </label>
                     <label className="check">
-                      <input type="radio" name="target" checked={target === 'current'} onChange={() => setTarget('current')} /> Dans « {track.name} », à partir de la mesure {cursor.bar + 1} (remplace {result.bars.length} mesure{result.bars.length > 1 ? 's' : ''})
+                      <input type="radio" name="target" checked={target === 'current'} onChange={() => setTarget('current')} /> {' '}{tl('Dans « {0} », à partir de la mesure {1} (remplace {2} mesure(s))', [track.name, cursor.bar + 1, result.bars.length])}
                     </label>
                   </fieldset>
-                  {result.unplayable > 0 && <p className="hint">{result.unplayable} note(s) hors de portée de cet accordage seront remplacées par des silences.</p>}
+                  {result.unplayable > 0 && <p className="hint">{tl('{0} note(s) hors de portée de cet accordage seront remplacées par des silences.', [result.unplayable])}</p>}
                 </>
               )
             )
@@ -339,7 +331,7 @@ function PianoRoll({ notes, tempo, offset, beatsPerBar }: { notes: tr.DetectedNo
   const lines: Array<{ x: number; bar: boolean; n: number }> = [];
   for (let k = 0; offset + k * beat <= t1 && k < 2000; k++) if (offset + k * beat >= t0) lines.push({ x: x(offset + k * beat), bar: k % beatsPerBar === 0, n: k / beatsPerBar + 1 });
   return (
-    <svg className="piano-roll" viewBox={`0 0 ${W} ${H + 14}`} role="img" aria-label="Notes détectées dans le temps">
+    <svg className="piano-roll" viewBox={`0 0 ${W} ${H + 14}`} role="img" aria-label={tl('Notes détectées dans le temps')}>
       {lines.map((l, i) => (
         <g key={i}>
           <line x1={l.x} x2={l.x} y1={0} y2={H} className={l.bar ? 'bar' : 'beat'} />

@@ -10,6 +10,7 @@ import {
   type Song,
   type Track,
 } from './model';
+import { tl } from './i18n';
 
 let counter = 0;
 /** Identifiant court, unique dans la session (suffisant pour un document local). */
@@ -85,10 +86,10 @@ export function createSong(opts: { title?: string; artist?: string; bars?: numbe
   const bars = opts.bars ?? 4;
   return {
     formatVersion: FORMAT_VERSION,
-    meta: { title: opts.title ?? 'Nouveau morceau', artist: opts.artist ?? '' },
+    meta: { title: opts.title ?? tl('Nouveau morceau'), artist: opts.artist ?? '' },
     tempo: opts.tempo ?? 120,
     masterBars: Array.from({ length: bars }, () => createMasterBar()),
-    tracks: [createTrack(bars, { name: 'Guitare', index: 0 })],
+    tracks: [createTrack(bars, { name: tl('Guitare'), index: 0 })],
   };
 }
 

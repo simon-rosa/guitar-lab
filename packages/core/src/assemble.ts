@@ -12,6 +12,7 @@
 import { createBar, createMasterBar, uid } from './factory';
 import type { Bar, MasterBar, Note, Song, Track, Voice } from './model';
 import { tempoAtBars } from './timing';
+import { tl } from './i18n';
 
 export type SongKey = 'A' | 'B';
 
@@ -60,14 +61,14 @@ export function splitBlocks(song: Song, key: SongKey, by: 'sections' | 4 | 8 | '
   const n = song.masterBars.length;
   const range = (a: number, b: number) => (a === b ? `m. ${a + 1}` : `m. ${a + 1}–${b + 1}`);
   const make = (from: number, to: number, label: string): AssembleBlock => ({ id: uid('blk'), song: key, from, to, label, action: 'pick' });
-  if (by === 'whole' || n === 0) return [make(0, Math.max(0, n - 1), `${name} (entier, ${n} mesures)`)];
+  if (by === 'whole' || n === 0) return [make(0, Math.max(0, n - 1), tl('{0} (entier, {1} mesures)', [name, n]))];
   if (by === 'sections') {
     const starts = song.masterBars.map((mb, i) => (mb.section ? i : -1)).filter((i) => i >= 0);
     if (!starts.includes(0)) starts.unshift(0);
     return starts.map((s, k) => {
       const e = (starts[k + 1] ?? n) - 1;
       const sec = song.masterBars[s].section;
-      const title = sec ? [sec.marker, sec.text].filter(Boolean).join(' ') || 'Section' : 'Début';
+      const title = sec ? [sec.marker, sec.text].filter(Boolean).join(' ') || tl('Section') : tl('Début');
       return make(s, e, `${title} (${range(s, e)})`);
     });
   }

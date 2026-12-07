@@ -3,8 +3,9 @@ import { useState } from 'react';
 import { FEATURES, featureStats, type Priority, type Status } from '@guitar-lab/features';
 import { useApp } from '../app/store';
 import { Modal } from './Modal';
+import { tl } from '@guitar-lab/core';
 
-const STATUS_LABEL: Record<Status, string> = { done: 'Fait', partial: 'Partiel', skeleton: 'Squelette' };
+const STATUS_LABEL: Record<Status, string> = { done: tl('Fait'), partial: tl('Partiel'), skeleton: tl('Squelette') };
 
 export function RoadmapDialog() {
   const [priority, setPriority] = useState<Priority | 'all'>('all');
@@ -14,12 +15,12 @@ export function RoadmapDialog() {
   const families = [...new Set(list.map((f) => f.family))];
 
   return (
-    <Modal title="Feuille de route" wide footer={<button type="button" className="primary" onClick={() => useApp.getState().openDialog(null)}>Fermer</button>}>
+    <Modal title={tl('Feuille de route')} wide footer={<button type="button" className="primary" onClick={() => useApp.getState().openDialog(null)}>{tl('Fermer')}</button>}>
       <div className="roadmap-stats">
         {(['MVP', 'V1', 'V2'] as const).map((p) => (
           <div key={p} className="stat">
             <strong>{p}</strong>
-            <span>{stats[p].done} faites · {stats[p].partial} partielles · {stats[p].skeleton} squelettes</span>
+            <span>{tl('{0} faites · {1} partielles · {2} squelettes', [stats[p].done, stats[p].partial, stats[p].skeleton])}</span>
             <div className="bar">
               <div className="done" style={{ width: `${(stats[p].done / stats[p].total) * 100}%` }} />
               <div className="partial" style={{ width: `${(stats[p].partial / stats[p].total) * 100}%` }} />
@@ -28,23 +29,23 @@ export function RoadmapDialog() {
         ))}
       </div>
       <div className="inline filters">
-        <select value={priority} onChange={(e) => setPriority(e.target.value as Priority | 'all')} aria-label="Priorité">
-          <option value="all">Toutes priorités</option>
-          <option value="MVP">MVP</option>
+        <select value={priority} onChange={(e) => setPriority(e.target.value as Priority | 'all')} aria-label={tl('Priorité')}>
+          <option value="all">{tl('Toutes priorités')}</option>
+          <option value="MVP">{tl('MVP')}</option>
           <option value="V1">V1</option>
           <option value="V2">V2</option>
         </select>
-        <select value={status} onChange={(e) => setStatus(e.target.value as Status | 'all')} aria-label="État">
-          <option value="all">Tous états</option>
-          <option value="done">Fait</option>
-          <option value="partial">Partiel</option>
-          <option value="skeleton">Squelette</option>
+        <select value={status} onChange={(e) => setStatus(e.target.value as Status | 'all')} aria-label={tl('État')}>
+          <option value="all">{tl('Tous états')}</option>
+          <option value="done">{tl('Fait')}</option>
+          <option value="partial">{tl('Partiel')}</option>
+          <option value="skeleton">{tl('Squelette')}</option>
         </select>
-        <span className="hint">{list.length} features</span>
+        <span className="hint">{tl('{0} features', [list.length])}</span>
       </div>
       {families.map((fam) => (
         <section key={fam}>
-          <h3>{fam}</h3>
+          <h3>{tl(fam)}</h3>
           <table className="roadmap">
             <tbody>
               {list.filter((f) => f.family === fam).map((f) => (

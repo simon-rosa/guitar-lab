@@ -8,6 +8,7 @@ import { runAction } from '../app/actions';
 import { useApp, useEditor } from '../app/store';
 import { NEW_COMMENT_EVENT } from './CommentsPanel';
 import { keyLabel } from './keys';
+import { tl } from '@guitar-lab/core';
 
 interface Item {
   label: string;
@@ -63,45 +64,45 @@ export function ContextMenu({ x, y, onClose }: { x: number; y: number; onClose: 
   const longItems: Item[] = [];
   if (fitTs)
     longItems.push({
-      label: `Passer la mesure ${bi + 1} en ${fitTs.join('/')}`,
+      label: tl('Passer la mesure {0} en {1}', [bi + 1, fitTs.join('/')]),
       run: () => {
         useApp.getState().edit((st) => fitTimeSignatureToContent(st, bi));
-        useApp.getState().notify(`Mesure ${bi + 1} passée en ${fitTs.join('/')} ; la suivante garde sa signature.`);
+        useApp.getState().notify(tl('Mesure {0} passée en {1} ; la suivante garde sa signature.', [bi + 1, fitTs.join('/')]));
       },
     });
   if (longHere)
     longItems.push({
-      label: 'Reporter le surplus dans la mesure suivante (cette piste)',
+      label: tl('Reporter le surplus dans la mesure suivante (cette piste)'),
       run: () => useApp.getState().edit((st) => spillOverflow(st, st.cursor.track, bi)),
     });
 
   const groups: Item[][] = [
     ...(longItems.length ? [longItems] : []),
     [
-      { label: 'Insérer une note après (à droite)', action: 'edit.insertBeatAfter', disabled: !beat, primary: true },
-      { label: 'Insérer une note avant (à gauche)', action: 'edit.insertBeat' },
+      { label: tl('Insérer une note après (à droite)'), action: 'edit.insertBeatAfter', disabled: !beat, primary: true },
+      { label: tl('Insérer une note avant (à gauche)'), action: 'edit.insertBeat' },
     ],
     [
-      { label: note ? 'Effacer la note' : 'Supprimer ce temps', action: 'edit.delete', disabled: !beat },
-      { label: 'Transformer en silence', action: 'edit.rest', disabled: !beat },
+      { label: note ? tl('Effacer la note') : tl('Supprimer ce temps'), action: 'edit.delete', disabled: !beat },
+      { label: tl('Transformer en silence'), action: 'edit.rest', disabled: !beat },
     ],
     [
-      { label: 'Copier', action: 'edit.copy', disabled: !beat },
-      { label: 'Couper', action: 'edit.cut', disabled: !beat },
-      { label: 'Coller ici', action: 'edit.paste', disabled: clipboard.length === 0 },
+      { label: tl('Copier'), action: 'edit.copy', disabled: !beat },
+      { label: tl('Couper'), action: 'edit.cut', disabled: !beat },
+      { label: tl('Coller ici'), action: 'edit.paste', disabled: clipboard.length === 0 },
     ],
     [
-      { label: 'Insérer un accord…', action: 'edit.chord', disabled: drums },
-      { label: 'Insérer une mesure après (cette piste)', action: 'bar.insert' },
-      { label: 'Insérer une mesure après (toutes les pistes)', action: 'bar.insertAll' },
-      { label: 'Insérer une mesure avant (cette piste)', action: 'bar.insertBefore' },
-      { label: 'Insérer une mesure avant (toutes les pistes)', action: 'bar.insertBeforeAll' },
-      { label: 'Dupliquer la mesure', action: 'bar.duplicate' },
-      { label: 'Déplacer la mesure vers la gauche', action: 'bar.moveLeft', disabled: s.cursor.bar === 0 && !s.anchor },
-      { label: 'Déplacer la mesure vers la droite', action: 'bar.moveRight', disabled: s.cursor.bar === s.song.masterBars.length - 1 && !s.anchor },
-      { label: 'Propriétés de la mesure…', run: () => useApp.getState().openDialog('bar') },
+      { label: tl('Insérer un accord…'), action: 'edit.chord', disabled: drums },
+      { label: tl('Insérer une mesure après (cette piste)'), action: 'bar.insert' },
+      { label: tl('Insérer une mesure après (toutes les pistes)'), action: 'bar.insertAll' },
+      { label: tl('Insérer une mesure avant (cette piste)'), action: 'bar.insertBefore' },
+      { label: tl('Insérer une mesure avant (toutes les pistes)'), action: 'bar.insertBeforeAll' },
+      { label: tl('Dupliquer la mesure'), action: 'bar.duplicate' },
+      { label: tl('Déplacer la mesure vers la gauche'), action: 'bar.moveLeft', disabled: s.cursor.bar === 0 && !s.anchor },
+      { label: tl('Déplacer la mesure vers la droite'), action: 'bar.moveRight', disabled: s.cursor.bar === s.song.masterBars.length - 1 && !s.anchor },
+      { label: tl('Propriétés de la mesure…'), run: () => useApp.getState().openDialog('bar') },
     ],
-    [{ label: `Commenter la mesure ${s.cursor.bar + 1}…`, run: () => window.dispatchEvent(new CustomEvent(NEW_COMMENT_EVENT, { detail: { bar: s.cursor.bar } })) }],
+    [{ label: tl('Commenter la mesure {0}…', [s.cursor.bar + 1]), run: () => window.dispatchEvent(new CustomEvent(NEW_COMMENT_EVENT, { detail: { bar: s.cursor.bar } })) }],
   ];
 
   return (

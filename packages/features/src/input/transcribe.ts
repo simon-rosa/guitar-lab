@@ -12,6 +12,7 @@
  * apps/desktop/src/components/TranscribeDialog.tsx.
  */
 import { barCapacityTicks, createNote, PPQ, ticksToDurations, uid, type Bar, type Beat, type MasterBar, type Note } from '@guitar-lab/core';
+import { tl, getLang } from '@guitar-lab/core';
 
 /** Note détectée dans l'enregistrement. */
 export interface DetectedNote {
@@ -444,8 +445,8 @@ export function buildBars(notes: QuantizedNote[], positions: Array<Position | nu
   return bars;
 }
 
-/** Nom d'une note MIDI en notation française (« Mi4 »). */
+/** Nom d'une note MIDI : solfège en français (« Mi4 »), lettres en anglais (« E4 »). */
 export function noteName(midi: number): string {
-  const names = ['Do', 'Do♯', 'Ré', 'Ré♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'];
+  const names = getLang() === 'fr' ? ['Do', 'Do♯', 'Ré', 'Ré♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'] : ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
   return `${names[((midi % 12) + 12) % 12]}${Math.floor(midi / 12) - 1}`;
 }
