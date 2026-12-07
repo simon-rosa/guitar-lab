@@ -56,7 +56,7 @@ L'interface reprend les matériaux d'une guitare plutôt que les codes d'un logi
 - Durées dessinées avec la police de gravure Bravura, icônes au trait, raccourcis lisibles (`Ctrl+↑` plutôt que `Ctrl+ArrowUp`).
 - Ergonomie : cibles de 32 px et plus pour les gestes fréquents, contraste WCAG AA vérifié par axe dans les trois thèmes, focus clavier toujours visible, focus sur le premier champ à l'ouverture d'une fenêtre, animations coupées si le système le demande.
 
-### Depuis la v0.3 (version actuelle : 0.6.4)
+### Depuis la v0.3 (version actuelle : 0.6.5)
 
 **Écriture**
 - Sélecteur de cases compact (une barre sous la portée), ouvert au clic, au double-clic ou jamais.
@@ -122,3 +122,15 @@ docs/                     Cahier des charges, architecture, liste des features
 ```
 
 Voir [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Licence
+
+Guitar Lab est un logiciel libre, publié sous la **GNU Affero General Public License v3 (AGPL-3.0-or-later)**. Le texte complet est dans [`LICENSE`](LICENSE).
+
+- Vous pouvez l'utiliser, l'étudier, le modifier et le redistribuer, gratuitement.
+- Si vous modifiez Guitar Lab et le proposez à d'autres, y compris comme **service en ligne**, vous devez publier votre code modifié sous la même licence.
+- Les licences des composants tiers (alphaTab, polices, sons, bibliothèques) sont listées dans [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+- Pour contribuer, voir [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- Une licence commerciale distincte, sans l'obligation de publier votre code, peut être proposée à des entreprises : contactez l'auteur.
+
+Copyright © 2026 Simon Rosa.

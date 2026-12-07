@@ -54,6 +54,11 @@ function About() {
         Version {__APP_VERSION__} · {s.done} fonctionnalités faites, {s.partial} partielles, {s.skeleton} en squelette sur {s.total}.
         Rendu et lecture : alphaTab (MPL-2.0), police Bravura (SIL OFL), sons SONiVOX.
       </p>
+      <p className="hint">
+        Logiciel libre sous licence GNU AGPL v3 : vous pouvez lire, modifier et partager le code source (
+        <a href="https://github.com/simon-rosa/guitar-lab" target="_blank" rel="noreferrer">github.com/simon-rosa/guitar-lab</a>
+        ). Copyright © 2026 Simon Rosa.
+      </p>
     </Modal>
   );
 }
