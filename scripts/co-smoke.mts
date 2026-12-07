@@ -1,0 +1,15 @@
+import WebSocket from 'ws';
+import { CoSession } from '../packages/collab/src/session';
+import { createSong, createNote, uid } from '../packages/core/src/index';
+const room = 'testroom1234567890';
+let sa = createSong({ bars: 4 }), sb: any = null;
+const A = new CoSession({ server: 'ws://localhost:1299', room, user: { name: 'Alice', color: '#e55' }, getSong: () => sa, onRemoteSong: (s) => { sa = s; }, WebSocketPolyfill: WebSocket });
+await new Promise((r) => setTimeout(r, 500));
+const B = new CoSession({ server: 'ws://localhost:1299', room, user: { name: 'Bob', color: '#55e' }, getSong: () => createSong({ bars: 1 }), onRemoteSong: (s) => { sb = s; }, onPeers: (p) => console.log('peers B', p.map((x) => x.name)), WebSocketPolyfill: WebSocket });
+await new Promise((r) => setTimeout(r, 800));
+console.log('états B', [...(B as any).provider.awareness.getStates().entries()].map(([k,v]: any)=>k+':'+JSON.stringify(v))); console.log('Bob reçoit', sb?.masterBars.length, 'mesures');
+const s = structuredClone(sb); s.tracks[0].bars[2].voices[0].beats = [{ id: uid('b'), duration: 4, dots: 0, notes: [createNote(1, 7)], effects: {} }];
+B.pushLocal(s);
+await new Promise((r) => setTimeout(r, 500));
+console.log('Alice voit la note de Bob :', sa.tracks[0].bars[2].voices[0].beats[0]?.notes[0]?.fret);
+A.close(); B.close(); process.exit(0);

@@ -58,7 +58,7 @@ The interface borrows the materials of a guitar rather than the codes of notatio
 - Durations drawn with the Bravura engraving font, line icons, readable shortcuts (`Ctrl+↑` rather than `Ctrl+ArrowUp`).
 - Ergonomics: targets of 32 px and more for frequent gestures, WCAG AA contrast checked by axe in the three themes, keyboard focus always visible, focus on the first field when a window opens, animations off if the system asks for it.
 
-### Since v0.3 (current version: 0.6.8)
+### Since v0.3 (current version: 0.7.0)
 
 **Writing**
 - Compact fret picker (a bar under the staff), opened on click, on double-click or never.
@@ -96,7 +96,11 @@ The interface borrows the materials of a guitar rather than the codes of notatio
 - Comments on bars (right-click → Comment the bar) with replies and resolution; 💬 bubble above the bar; they follow the bar when it is moved and travel in the .glab file.
 - File → Share: send the file, get the comments of a received copy (merged without duplicates), MP3, text tab to paste.
 - File → Version history: a version at each save and every 5 minutes of work, named versions, restore (the current state is kept first), open a copy.
-- Not yet: an online listening link and live co-editing (a server is needed).
+- **Co-editing in real time** (File → Co-editing…): several people write the same song at once. Two people in different bars never get in each other's way; inserting or deleting bars and tracks merges; if two people change the very same bar at the same time, the last change wins. Everyone sees who is connected and which bar they are in. The Undo history restarts when someone else changes the song.
+  - It needs a relay server. Run your own (free software, AGPL): `node packages/collab/server.mjs` (port 1234; `PORT=8080 DATA_DIR=./rooms` to choose the port and keep rooms across restarts). For public use put a TLS proxy in front (`wss://`).
+  - The person who starts gives the invitation (`wss://server/SECRET-CODE`, or a link in the web version); anyone with it can join and edit.
+  - Under the hood: the song is mirrored in a Yjs document (CRDT, `packages/collab`).
+- Not yet: an online listening link, accounts and permissions (editor / reader), cursors drawn on the score.
 
 **Help**
 - Help → Sound diagnostic: a report to copy when no sound comes out.

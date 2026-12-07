@@ -28,6 +28,7 @@ export default defineConfig({
       '@guitar-lab/core': pkg('core'),
       '@guitar-lab/alphatab-bridge': pkg('alphatab-bridge'),
       '@guitar-lab/features': pkg('features'),
+      '@guitar-lab/collab': pkg('collab'),
     },
   },
   clearScreen: false,

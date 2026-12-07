@@ -26,6 +26,9 @@ import { TrackPanel } from './components/TrackPanel';
 import { TranscribeDialog } from './components/TranscribeDialog';
 import { VersionsDialog } from './components/VersionsDialog';
 import { ShareDialog } from './components/ShareDialog';
+import { CoEditDialog } from './components/CoEditDialog';
+import { CoChip } from './components/CoChip';
+import { readInviteFromUrl, useCollab } from './app/collab';
 import { AssembleDialog } from './components/AssembleDialog';
 import { Transport } from './components/Transport';
 import { TunerDialog } from './components/TunerDialog';
@@ -86,6 +89,14 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    const invite = readInviteFromUrl();
+    if (invite) {
+      useCollab.setState({ pendingInvite: invite });
+      useApp.getState().openDialog('coedit');
+    }
+  }, []);
+
+  useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
@@ -97,11 +108,14 @@ export function App() {
     <div className={`app${playing ? ' playing' : ''}`}>
       <MenuBar
         right={
+          <>
+            <CoChip />
           <button type="button" className="doc-title" onClick={() => useApp.getState().openDialog('song')} title={tl('Informations du morceau')}>
             {title}
             {fileName && <span className="file">{fileName}</span>}
             {dirty && <span className="dirty" aria-label={tl('modifications non enregistrées')}>●</span>}
           </button>
+          </>
         }
       />
       <Toolbar />
@@ -126,6 +140,7 @@ export function App() {
       {dialog === 'transcribe' && <TranscribeDialog />}
       {dialog === 'versions' && <VersionsDialog />}
       {dialog === 'share' && <ShareDialog />}
+      {dialog === 'coedit' && <CoEditDialog />}
       {dialog === 'assemble' && <AssembleDialog />}
       {dialog === 'roadmap' && <RoadmapDialog />}
       {dialog === 'about' && <About />}

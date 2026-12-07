@@ -1,6 +1,6 @@
 {
   "name": "@guitar-lab/desktop",
-  "version": "0.6.8",
+  "version": "0.7.0",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
@@ -16,6 +16,7 @@
     "@guitar-lab/alphatab-bridge": "0.1.0",
     "@guitar-lab/core": "0.1.0",
     "@guitar-lab/features": "0.1.0",
+    "@guitar-lab/collab": "0.1.0",
     "@tauri-apps/api": "^2.1.0",
     "@tauri-apps/plugin-dialog": "^2.0.0",
     "@tauri-apps/plugin-fs": "^2.0.0",

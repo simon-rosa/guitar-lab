@@ -19,6 +19,7 @@ Note: the `sonivox.sf2` file is a SoundFont conversion of Android's SONiVOX EAS 
 |---|---|
 | React, React DOM, zustand, immer | MIT |
 | `@tauri-apps/api`, `@tauri-apps/plugin-dialog`, `@tauri-apps/plugin-fs` | MIT or Apache-2.0 |
+| `yjs`, `y-websocket`, `y-protocols`, `lib0` (co-editing), `ws` (co-editing server) | MIT |
 | `@breezystack/lamejs` (MP3 export) | LGPL-3.0 — LGPL v3 is compatible with AGPL v3; this library's code remains modifiable and replaceable |
 
 ## Desktop application (Rust, Tauri 2)

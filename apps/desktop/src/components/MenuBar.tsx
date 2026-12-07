@@ -131,6 +131,7 @@ export function MenuBar({ right }: { right?: ReactNode }) {
           { label: isPreview() ? tl('Télécharger une copie (.glab)') : tl('Enregistrer sous… (fichier .glab)'), run: () => void saveFileCopy(true) },
           { label: tl('Historique des versions…'), run: open('versions') },
           { label: tl('Partager…'), run: open('share') },
+          { label: tl('Co-rédaction…'), run: open('coedit') },
           sep,
           { label: tl('Exporter en audio (MP3 / WAV)…'), action: 'file.exportAudio' },
           { label: tl('Exporter en Guitar Pro (.gp)'), run: () => void exportAs('gp') },

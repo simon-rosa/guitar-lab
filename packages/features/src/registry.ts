@@ -163,7 +163,7 @@ export const FEATURES: Feature[] = [
   f(CO, 'V1', 'skeleton', 'cloud-sync', tl('Synchronisation cloud'), 'packages/features/src/cloud/sync.ts'),
   f(CO, 'V1', 'partial', 'versions', tl('Historique de versions'), 'apps/desktop/src/app/library.ts', tl('Sur l’appareil : à chaque enregistrement et toutes les 5 min, versions nommées, restauration ; synchronisation cloud à faire')),
   f(CO, 'V1', 'partial', 'share-link', tl('Partage par lien'), 'apps/desktop/src/components/ShareDialog.tsx', tl('Partager : fichier avec commentaires, MP3, tablature texte ; lien en ligne à faire (serveur)')),
-  f(CO, 'V2', 'skeleton', 'realtime-collab', tl('Co-édition temps réel'), 'packages/features/src/collab/realtime.ts'),
+  f(CO, 'V2', 'partial', 'realtime-collab', tl('Co-édition temps réel'), 'packages/collab/src/sync.ts', tl('Fichier → Co-rédaction : synchronisation par mesure (Yjs) via un serveur libre à héberger ; curseurs sur la partition, historique commun et compte à faire')),
   f(CO, 'V2', 'partial', 'comments', tl('Commentaires ancrés'), 'apps/desktop/src/components/CommentsPanel.tsx', tl('Sur les mesures, avec réponses ; dans le fichier, fusion d’une copie reçue ; en direct à faire')),
   f(CO, 'V1', 'partial', 'library', tl('Bibliothèque personnelle'), 'apps/desktop/src/app/library.ts', tl('Mes morceaux sur l’appareil : récents, recherche, favoris ; synchronisation cloud à faire')),
   f(CO, 'V2', 'skeleton', 'community', tl('Communauté'), 'packages/features/src/cloud/community.ts'),

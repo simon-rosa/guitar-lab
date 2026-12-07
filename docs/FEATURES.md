@@ -6,8 +6,8 @@
 | --- | --- | --- | --- | --- |
 | MVP | 31 | 0 | 0 | 31 |
 | V1 | 12 | 25 | 17 | 54 |
-| V2 | 0 | 4 | 19 | 23 |
-| **All** | 43 | 29 | 36 | 108 |
+| V2 | 0 | 5 | 18 | 23 |
+| **All** | 43 | 30 | 35 | 108 |
 
 ## Editing
 
@@ -150,7 +150,7 @@
 | V1 | Cloud sync | ⬜ Skeleton | `packages/features/src/cloud/sync.ts` |  |
 | V1 | Version history | 🟡 Partial | `apps/desktop/src/app/library.ts` | On the device: at each save and every 5 min, named versions, restore; cloud sync to do |
 | V1 | Sharing by link | 🟡 Partial | `apps/desktop/src/components/ShareDialog.tsx` | Share: file with comments, MP3, text tab; online link to do (server) |
-| V2 | Real-time co-editing | ⬜ Skeleton | `packages/features/src/collab/realtime.ts` |  |
+| V2 | Real-time co-editing | 🟡 Partial | `packages/collab/src/sync.ts` | File → Co-editing: bar-level sync (Yjs) through a free server you host; cursors on the score, shared history and accounts to do |
 | V2 | Anchored comments | 🟡 Partial | `apps/desktop/src/components/CommentsPanel.tsx` | On bars, with replies; in the file, merge of a received copy; live to do |
 | V1 | Personal library | 🟡 Partial | `apps/desktop/src/app/library.ts` | My songs on the device: recent, search, favourites; cloud sync to do |
 | V2 | Community | ⬜ Skeleton | `packages/features/src/cloud/community.ts` |  |

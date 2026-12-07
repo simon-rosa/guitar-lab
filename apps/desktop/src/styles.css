@@ -3339,3 +3339,11 @@ legend {
 .assemble-summary.warn {
   border: 1px solid var(--brass);
 }
+
+/* Co-rédaction */
+.co-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 2px 10px; margin-right: 8px; border-radius: 14px; border: 1px solid var(--line, #444); background: transparent; color: inherit; cursor: pointer; }
+.co-chip.connecting, .co-chip.disconnected { opacity: 0.7; }
+.co-chip .co-count { font-variant-numeric: tabular-nums; font-size: 0.85em; }
+.peer-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.peers { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
+.peers li { display: flex; align-items: center; gap: 8px; }

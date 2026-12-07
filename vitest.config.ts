@@ -9,6 +9,7 @@ export default defineConfig({
       '@guitar-lab/core': r('./packages/core/src/index.ts'),
       '@guitar-lab/alphatab-bridge': r('./packages/alphatab-bridge/src/index.ts'),
       '@guitar-lab/features': r('./packages/features/src/index.ts'),
+      '@guitar-lab/collab': r('./packages/collab/src/index.ts'),
     },
   },
   test: {

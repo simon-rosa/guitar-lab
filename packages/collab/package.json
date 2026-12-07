@@ -1,0 +1,20 @@
+{
+  "name": "@guitar-lab/collab",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "server": "node server.mjs"
+  },
+  "dependencies": {
+    "@guitar-lab/core": "*",
+    "lib0": "^0.2.99",
+    "ws": "^8.18.0",
+    "y-protocols": "^1.0.6",
+    "y-websocket": "^3.0.0",
+    "yjs": "^13.6.0"
+  }
+}
