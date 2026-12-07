@@ -106,8 +106,8 @@ function onlyMixerChanged(a: Song, b: Song): boolean {
 
 /** Encre de la partition selon le thème (mêmes valeurs que --score-ink / --score-soft dans styles.css). */
 const SCORE_INK = {
-  dark: { ink: '#efe6df', soft: '#94848a' },
-  light: { ink: '#172021', soft: '#66726e' },
+  dark: { ink: '#f4ecdc', soft: '#9a8c7c' },
+  light: { ink: '#231b17', soft: '#7a6e63' },
   stage: { ink: '#ffffff', soft: '#bdbdbd' },
 } as const;
 

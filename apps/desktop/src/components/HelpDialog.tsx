@@ -3,7 +3,7 @@ import { useApp } from '../app/store';
 import { Modal } from './Modal';
 
 const STEPS: Array<{ title: string; text: string }> = [
-  { title: 'Cliquez sur une corde', text: 'Dans la tablature, cliquez sur la ligne de la corde, à l’endroit du temps voulu. Un cadre de couleur nacre montre où la note va s’écrire.' },
+  { title: 'Cliquez sur une corde', text: 'Dans la tablature, cliquez sur la ligne de la corde, à l’endroit du temps voulu. Un cadre vermillon montre où la note va s’écrire.' },
   { title: 'Choisissez la frette', text: 'Le sélecteur qui s’ouvre propose les frettes 0 à 24 avec le nom de la note. Le curseur passe ensuite au temps suivant.' },
   { title: 'Réglez la durée', text: 'Noire, croche, blanche… : choisissez la durée dans la barre « Durée » ou dans le sélecteur, avant ou après avoir posé la note.' },
   { title: 'Écoutez', text: 'Appuyez sur Espace ou sur le bouton Lecture (le rond doré). Réglez le tempo (♩ = BPM) et la vitesse de lecture en bas de l’écran.' },
@@ -78,7 +78,7 @@ export function HelpDialog() {
       <div className="help-topics">
         <section>
           <h3>Couleurs</h3>
-          <p>{"La nacre (vert d’eau) montre ce que vous éditez : curseur, sélection, outil actif. Le laiton (doré) montre ce qui joue : bouton Lecture, tête de lecture, notes jouées, boucle et métronome actifs. Chaque piste affiche ses cordes en filets ; cliquez sur une piste pour déplier ses réglages (son, ampli, réverbération)."}</p>
+          <p>{"Le vermillon (rouge d’ampli) montre ce que vous éditez : curseur, sélection, outil actif. La crème (jaune pâle) montre ce qui joue : bouton Lecture, tête de lecture, notes jouées, boucle et métronome actifs. Chaque piste affiche ses cordes en filets ; cliquez sur une piste pour déplier ses réglages (son, ampli, réverbération)."}</p>
         </section>
         <section>
           <h3>Mesures incomplètes ou plus longues</h3>

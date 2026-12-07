@@ -1,6 +1,6 @@
 [package]
 name = "guitar-lab"
-version = "0.6.2"
+version = "0.6.3"
 description = "Guitar Lab — éditeur de tablatures et partitions"
 authors = ["Simon Rosa"]
 edition = "2021"

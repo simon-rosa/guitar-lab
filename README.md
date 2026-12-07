@@ -50,13 +50,13 @@ Tout le MVP du cahier des charges est terminé (31 fonctionnalités faites sur 3
 
 L'interface reprend les matériaux d'une guitare plutôt que les codes d'un logiciel de partition :
 
-- **Palissandre** (thème sombre par défaut) : le bois brun-violet d'une touche. **Porcelaine** (thème clair) : un gris-vert froid. **Scène** : noir et blanc, gros caractères.
-- **Nacre** = édition : curseur, sélection ; un outil actif s'allume d'un point de nacre, comme un repère incrusté dans la touche (pas de tuile teintée). **Laiton** = lecture : bouton Lecture, tête de lecture, notes jouées, boucle et métronome actifs. On voit d'un coup d'œil si l'on écrit ou si ça joue.
+- **Braise** (thème sombre par défaut) : charbon chaud et crème, comme la face avant d'un ampli. **Crème** (thème clair) : papier chaud, encre brune. **Scène** : noir et blanc, gros caractères.
+- **Vermillon** = édition : curseur, sélection ; un outil actif s'allume d'un point vermillon, comme le voyant d'un ampli (pas de tuile teintée). **Crème** = lecture : bouton Lecture, tête de lecture, notes jouées, boucle et métronome actifs. On voit d'un coup d'œil si l'on écrit ou si ça joue.
 - Chaque piste montre ses cordes en filets (6 pour une guitare, 4 pour une basse) ; seule la piste active déplie ses réglages (son, ampli, réverbération).
 - Durées dessinées avec la police de gravure Bravura, icônes au trait, raccourcis lisibles (`Ctrl+↑` plutôt que `Ctrl+ArrowUp`).
 - Ergonomie : cibles de 32 px et plus pour les gestes fréquents, contraste WCAG AA vérifié par axe dans les trois thèmes, focus clavier toujours visible, focus sur le premier champ à l'ouverture d'une fenêtre, animations coupées si le système le demande.
 
-### Depuis la v0.3 (version actuelle : 0.6.2)
+### Depuis la v0.3 (version actuelle : 0.6.3)
 
 **Écriture**
 - Sélecteur de cases compact (une barre sous la portée), ouvert au clic, au double-clic ou jamais.
