@@ -24,6 +24,7 @@ export * as editing_auto_fingering from './editing/auto-fingering';
 export * as editing_find_replace from './editing/find-replace';
 export * as input_mic_input from './input/mic-input';
 export * as transcription from './input/transcribe';
+export * as chordTranscription from './input/chords';
 export * as input_midi_input from './input/midi-input';
 export * as io_image from './io/image';
 export * as io_legacy_formats from './io/legacy-formats';

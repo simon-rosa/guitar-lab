@@ -17,4 +17,7 @@ for f in dist/soundfont/msbasic/*.sf3; do
   if [ "$(stat -c %s "$f")" -lt 2300000 ]; then base64 -w 0 "$f" > "$OUT/soundfont/msbasic/$(basename "$f").b64.txt"; fi
 done
 cp dist/soundfont/msbasic/LICENSE.txt "$OUT/soundfont/msbasic/LICENSE.txt"
+# Modèle de transcription d'accords (Basic Pitch).
+mkdir -p "$OUT/models/basic-pitch"
+cp dist/models/basic-pitch/* "$OUT/models/basic-pitch/"
 find "$OUT" -type f | sort | wc -l

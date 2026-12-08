@@ -1161,4 +1161,9 @@ export const EN: Record<string, string> = {
   "fichier trop volumineux": "file too large",
   "Fichiers GP": "GP files",
   "Fichiers GP 7/8": "GP 7/8 files",
+  "Accords et notes simultanées (analyse plus longue, modèle intégré de ≈ 1 Mo)": "Chords and simultaneous notes (slower analysis, built-in model of about 1 MB)",
+  "L’analyse des accords a échoué : {0}": "Chord analysis failed: {0}",
+  "Analyse de l’enregistrement… {0} %": "Analysing the recording… {0} %",
+  "Une note à la fois, ou accords et arpèges avec le modèle intégré, au micro ou depuis un fichier audio (Outils → Transcrire) ; techniques à faire": "One note at a time, or chords and arpeggios with the built-in model, from the microphone or an audio file (Tools → Transcribe); techniques to do",
+  "Mélodies note par note (sans IA) et accords/arpèges (modèle Basic Pitch local) ; morceaux complets et séparation des instruments à faire": "Single-note melodies (no AI) and chords/arpeggios (local Basic Pitch model); full songs and instrument separation to do",
 };

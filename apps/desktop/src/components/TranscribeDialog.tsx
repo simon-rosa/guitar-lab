@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { addTrack, placeBars, setSongTempo, tempoAtBars, type Song } from '@guitar-lab/core';
-import { practice_tuner, transcription as tr } from '@guitar-lab/features';
+import { chordTranscription as ch, practice_tuner, transcription as tr } from '@guitar-lab/features';
 import { getEditor, useApp } from '../app/store';
 import { isPreview } from '../app/platform';
 import { Modal } from './Modal';
@@ -51,6 +51,10 @@ export function TranscribeDialog() {
   const [grid, setGrid] = useState<tr.Grid>(16);
   const [target, setTarget] = useState<'new' | 'current'>('new');
   const [useTempo, setUseTempo] = useState(false);
+  /** Mode « plusieurs notes à la fois » (modèle d'apprentissage) ; `polyUsed` : mode de l'enregistrement analysé. */
+  const [poly, setPoly] = useState(false);
+  const [polyUsed, setPolyUsed] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [live, setLive] = useState<{ level: number; note: string; seconds: number; beat: number }>({ level: 0, note: '', seconds: 0, beat: 0 });
   const rec = useRef<{ stop: () => void } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -177,7 +181,21 @@ export function TranscribeDialog() {
     setPhase('analyzing');
     setTake(t);
     await new Promise((r) => setTimeout(r, 30));
-    const found = tr.detectNotes(t.samples, t.sampleRate, { ...rangeOf(ed.song, cursor.track), ignoreOnsets: t.clicks });
+    let found: tr.DetectedNote[];
+    if (poly) {
+      try {
+        setProgress(0);
+        const { detectPolyphonic } = await import('../audio/polyModel');
+        found = ch.cleanPolyNotes(await detectPolyphonic(t.samples, t.sampleRate, setProgress), rangeOf(ed.song, cursor.track));
+      } catch (e) {
+        setError(tl('L’analyse des accords a échoué : {0}', [(e as Error).message]));
+        setPhase('setup');
+        return;
+      }
+    } else {
+      found = tr.detectNotes(t.samples, t.sampleRate, { ...rangeOf(ed.song, cursor.track), ignoreOnsets: t.clicks });
+    }
+    setPolyUsed(poly);
     // Les notes jouées pendant le décompte ne comptent pas.
     const kept = t.downbeat !== null ? found.filter((n) => n.start > t.downbeat! - 0.06) : found;
     setNotes(kept);
@@ -194,11 +212,17 @@ export function TranscribeDialog() {
   const offset = take?.downbeat ?? notes[0]?.start ?? 0;
   const result = useMemo(() => {
     if (!notes.length) return null;
+    if (polyUsed) {
+      const qc = ch.quantizeChords(ch.groupChords(notes), { tempo, offset, grid });
+      const fingerings = ch.assignChordFrets(qc.map((c) => c.midis), track.tuning, track.capo);
+      const bars = ch.buildBarsChords(qc, fingerings, mb);
+      return { qn: qc, bars, count: qc.reduce((a, c) => a + c.midis.length, 0), unplayable: fingerings.reduce((a, f) => a + f.filter((p) => !p).length, 0) };
+    }
     const qn = tr.quantize(notes, { tempo, offset, grid });
     const pos = tr.assignFrets(qn.map((n) => n.midi), track.tuning, track.capo);
     const bars = tr.buildBars(qn, pos, mb);
-    return { qn, pos, bars, unplayable: pos.filter((p) => !p).length };
-  }, [notes, tempo, offset, grid, track.tuning, track.capo, mb]);
+    return { qn, bars, count: qn.length, unplayable: pos.filter((p) => !p).length };
+  }, [notes, tempo, offset, grid, track.tuning, track.capo, mb, polyUsed]);
 
   const insert = () => {
     if (!result) return;
@@ -213,7 +237,7 @@ export function TranscribeDialog() {
       if (useTempo) x = setSongTempo(x, tempo);
       return x;
     });
-    useApp.getState().notify(tl('{0} notes écrites à partir de la mesure {1}. Ctrl+Z pour annuler.', [result.qn.length, cursor.bar + 1]));
+    useApp.getState().notify(tl('{0} notes écrites à partir de la mesure {1}. Ctrl+Z pour annuler.', [result.count, cursor.bar + 1]));
     useApp.getState().openDialog(null);
   };
 
@@ -228,7 +252,7 @@ export function TranscribeDialog() {
         phase === 'result' && result ? (
           <>
             <button type="button" className="ghost" onClick={() => { setPhase('setup'); setNotes([]); setTake(null); }}>{tl('Recommencer')}</button>
-            <button type="button" className="primary" onClick={insert}>{tl('Écrire {0} notes', [result.qn.length])}</button>
+            <button type="button" className="primary" onClick={insert}>{tl('Écrire {0} notes', [result.count])}</button>
           </>
         ) : undefined
       }
@@ -241,6 +265,9 @@ export function TranscribeDialog() {
           {(phase === 'setup' || busy) && (
             <>
               <p className="hint">{tl('Jouez une note à la fois (mélodie, solo, riff note par note). Guitar Lab détecte les notes, les cale sur le rythme et choisit les cordes pour l’accordage de « {0} ». Les accords ne sont pas encore reconnus.', [track.name])}</p>
+              <label className="check">
+                <input type="checkbox" checked={poly} disabled={busy} onChange={(e) => setPoly(e.target.checked)} /> {' '}{tl('Accords et notes simultanées (analyse plus longue, modèle intégré de ≈ 1 Mo)')}
+              </label>
               <div className="transcribe-sources">
                 <section>
                   <h3>{tl('Jouer au micro')}</h3>
@@ -270,7 +297,7 @@ export function TranscribeDialog() {
               </div>
             </>
           )}
-          {phase === 'analyzing' && <p className="hint">{tl('Analyse de l’enregistrement…')}</p>}
+          {phase === 'analyzing' && <p className="hint">{poly && progress > 0 ? tl('Analyse de l’enregistrement… {0} %', [Math.round(progress * 100)]) : tl('Analyse de l’enregistrement…')}</p>}
           {phase === 'result' && (
             notes.length === 0 ? (
               <p className="error">{tl('Aucune note détectée. Jouez plus fort ou plus près du micro, une note à la fois.')}</p>
