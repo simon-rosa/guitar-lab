@@ -54,7 +54,7 @@ function About() {
   return (
     <Modal title={tl('Guitar Lab')}>
       <p>{tl('Éditeur de tablatures et partitions pour guitaristes, bassistes et musiciens professionnels.')}</p>
-      <p className="hint">{tl('Version {0} · {1} fonctionnalités faites, {2} partielles, {3} en squelette sur {4}. Rendu et lecture : alphaTab (MPL-2.0), police Bravura (SIL OFL), sons SONiVOX.', [__APP_VERSION__, s.done, s.partial, s.skeleton, s.total])}</p>
+      <p className="hint">{tl('Version {0} · {1} fonctionnalités faites, {2} partielles, {3} en squelette sur {4}. Rendu et lecture : alphaTab (MPL-2.0), police Bravura (SIL OFL), sons SONiVOX et MuseScore General (MIT, S. Christian Collins, Frank Wen et autres).', [__APP_VERSION__, s.done, s.partial, s.skeleton, s.total])}</p>
       <p className="hint">
         {tl('Logiciel libre sous licence GNU AGPL v3 : vous pouvez lire, modifier et partager le code source (')}<a href="https://github.com/simon-rosa/guitar-lab" target="_blank" rel="noreferrer">{tl('github.com/simon-rosa/guitar-lab')}</a>
         {tl('). Copyright © 2026 Simon Rosa.')}</p>

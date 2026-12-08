@@ -1,7 +1,6 @@
 /** English translations of the French source texts (see i18n.ts). */
 export const EN: Record<string, string> = {
   "Éditeur de tablatures et partitions pour guitaristes, bassistes et musiciens professionnels.": "Tab and score editor for guitarists, bassists and professional musicians.",
-  "Version {0} · {1} fonctionnalités faites, {2} partielles, {3} en squelette sur {4}. Rendu et lecture : alphaTab (MPL-2.0), police Bravura (SIL OFL), sons SONiVOX.": "Version {0} · {1} features done, {2} partial, {3} skeleton out of {4}. Rendering and playback: alphaTab (MPL-2.0), Bravura font (SIL OFL), SONiVOX sounds.",
   "Logiciel libre sous licence GNU AGPL v3 : vous pouvez lire, modifier et partager le code source (": "Free software under the GNU AGPL v3 license: you can read, modify and share the source code (",
   "Informations du morceau": "Song information",
   "modifications non enregistrées": "unsaved changes",
@@ -1115,4 +1114,11 @@ export const EN: Record<string, string> = {
   "Rejoindre": "Join",
   "Session en cours": "Session in progress",
   "Fichier → Co-rédaction : synchronisation par mesure (Yjs) via un serveur libre à héberger ; curseurs sur la partition, historique commun et compte à faire": "File → Co-editing: bar-level sync (Yjs) through a free server you host; cursors on the score, shared history and accounts to do",
+  "Instruments MuseScore (sons plus réalistes)": "MuseScore instruments (more realistic sounds)",
+  "Instruments MuseScore activés : ils se chargent au fur et à mesure.": "MuseScore instruments on: they load as needed.",
+  "Instruments MuseScore désactivés : effet au prochain démarrage de l’application.": "MuseScore instruments off: takes effect the next time the app starts.",
+  "Instruments MuseScore : {0} · chargés : {1} · absents : {2}": "MuseScore instruments: {0} · loaded: {1} · missing: {2}",
+  "désactivés": "off",
+  "activés": "on",
+  "Version {0} · {1} fonctionnalités faites, {2} partielles, {3} en squelette sur {4}. Rendu et lecture : alphaTab (MPL-2.0), police Bravura (SIL OFL), sons SONiVOX et MuseScore General (MIT, S. Christian Collins, Frank Wen et autres).": "Version {0} · {1} features done, {2} partial, {3} skeleton out of {4}. Rendering and playback: alphaTab (MPL-2.0), Bravura font (SIL OFL), SONiVOX and MuseScore General sounds (MIT, S. Christian Collins, Frank Wen and others).",
 };

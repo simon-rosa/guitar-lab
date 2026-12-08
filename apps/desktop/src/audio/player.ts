@@ -11,8 +11,32 @@ import { isPreview } from '../app/platform';
 import { bypassEffects, effectsBypassed, installOutputEffects, outputLevels } from './fx';
 import { DEFAULT_REVERB, reverbConfig, sendReverb } from './synthReverb';
 import { tl } from '@guitar-lab/core';
+import { MSBASIC_DRUMS_FILE, MSBASIC_FILES, MSBASIC_PROGRAM_FILE } from './msBasic';
 
 installOutputEffects();
+
+/** Choix de l'utilisateur : rester sur la banque de base (SONiVOX) sans instruments MuseScore. */
+const BASIC_ONLY_KEY = 'guitar-lab:basic-sounds';
+export function basicSoundsOnly(): boolean {
+  try {
+    return localStorage.getItem(BASIC_ONLY_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+export function setBasicSoundsOnly(on: boolean) {
+  try {
+    localStorage.setItem(BASIC_ONLY_KEY, on ? '1' : '0');
+  } catch { /* stockage indisponible */ }
+}
+
+/** Banque SoundFont complète et intacte : en-tête RIFF « sfbk » et taille exacte. */
+function isValidBank(b: Uint8Array): boolean {
+  if (b.length < 12) return false;
+  const tag = (o: number) => String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]);
+  const size = b[4] | (b[5] << 8) | (b[6] << 16) | (b[7] << 24);
+  return tag(0) === 'RIFF' && tag(8) === 'sfbk' && size + 8 === b.length;
+}
 
 /** Lit un fichier de sons livré avec l'app (en base64 dans l'aperçu web, qui ne sert pas les banques). */
 async function fetchBank(path: string): Promise<Uint8Array> {
@@ -143,7 +167,10 @@ class Player {
     });
     api.soundFontLoaded.on(() => {
       this.soundStatus.loadedEvents++;
-      if (this.soundStatus.loadedEvents === 1) this.soundStatus.base = tl('chargée');
+      if (this.soundStatus.loadedEvents === 1) {
+        this.soundStatus.base = tl('chargée');
+        if (this.lastSong) this.ensureMsBanks(this.lastSong);
+      }
       window.dispatchEvent(new CustomEvent('guitarlab:sounds-ready'));
     });
     api.soundFontLoad.on((e) => useApp.getState().setPlayer({ loadingSoundFont: e.total ? e.loaded / e.total : 0 }));
@@ -226,9 +253,52 @@ class Player {
     }
   }
 
+  /** Fichiers MuseScore déjà demandés (index dans MSBASIC_FILES), pour ne les charger qu'une fois. */
+  private msRequested = new Set<number>();
+
+  /**
+   * Ajoute par-dessus la banque de base les instruments MuseScore (MS Basic) utilisés par le morceau :
+   * un petit fichier par groupe d'instruments, chargé seulement quand une piste en a besoin.
+   * Un fichier absent (aperçu web, cordes d'orchestre) laisse simplement jouer la banque de base.
+   */
+  private ensureMsBanks(song: Song) {
+    const api = this.api;
+    if (!api || !this.audio || this.soundStatus.loadedEvents === 0 || basicSoundsOnly()) return;
+    const wanted = new Set<number>();
+    for (const t of song.tracks) wanted.add(t.kind === 'drums' ? MSBASIC_DRUMS_FILE : MSBASIC_PROGRAM_FILE[t.program] ?? -1);
+    const missing = [...wanted].filter((i) => i >= 0 && !this.msRequested.has(i));
+    if (!missing.length) return;
+    missing.forEach((i) => this.msRequested.add(i));
+    void Promise.all(
+      missing.map(async (i) => {
+        try {
+          const bytes = await fetchBank(`soundfont/msbasic/${MSBASIC_FILES[i]}`);
+          return { i, bytes: isValidBank(bytes) ? bytes : null };
+        } catch {
+          return { i, bytes: null };
+        }
+      }),
+    ).then((list) => {
+      if (this.api !== api) return;
+      for (const { i, bytes } of list) {
+        if (bytes) {
+          api.loadSoundFont(bytes, true);
+          this.soundStatus.musescore.push(MSBASIC_FILES[i].split('.')[0]);
+        } else this.soundStatus.musescoreMissing.push(MSBASIC_FILES[i].split('.')[0]);
+      }
+    });
+  }
+
+  /** Recharge les instruments du morceau ouvert (après réactivation des sons MuseScore). */
+  refreshSounds() {
+    if (this.lastSong) this.ensureMsBanks(this.lastSong);
+  }
+
   /** État du chargement des sons, pour le diagnostic. */
   soundStatus = {
     base: tl('pas encore demandée'),
+    musescore: [] as string[],
+    musescoreMissing: [] as string[],
     loadedEvents: 0,
     errors: [] as string[],
   };
@@ -292,6 +362,7 @@ class Player {
     }
     this.lastSong = song;
     this.lastOpts = optsKey;
+    this.ensureMsBanks(song);
     try {
       if (songChanged || !this.score) {
         this.score = toAlphaTabScore(song, api.settings);

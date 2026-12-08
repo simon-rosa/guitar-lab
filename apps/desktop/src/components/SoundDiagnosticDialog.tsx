@@ -12,7 +12,7 @@ import { logEntries } from '../app/diagnostics';
 import { isPreview, isTauri } from '../app/platform';
 import { getEditor, useApp } from '../app/store';
 import { audioContextsInfo, effectsBypassed, measureOutput, probeEffects } from '../audio/fx';
-import { player } from '../audio/player';
+import { basicSoundsOnly, player } from '../audio/player';
 import { Modal } from './Modal';
 import { tl } from '@guitar-lab/core';
 
@@ -106,6 +106,7 @@ export function SoundDiagnosticDialog() {
     lines.push(tl('Navigateur intégré : {0}', [navigator.userAgent]));
     lines.push(tl('Lecteur prêt : {0} · lecture en cours : {1}', [st.player.ready ? tl('oui') : tl('non'), st.player.playing ? tl('oui') : tl('non')]));
     lines.push(tl('Banque de base (SONiVOX) : {0} · événements de chargement : {1}', [player.soundStatus.base, player.soundStatus.loadedEvents]));
+    lines.push(tl('Instruments MuseScore : {0} · chargés : {1} · absents : {2}', [basicSoundsOnly() ? tl('désactivés') : tl('activés'), player.soundStatus.musescore.join(', ') || '—', player.soundStatus.musescoreMissing.join(', ') || '—']));
     lines.push(tl('Effets : {0} · réverbération du morceau : {1} %', [effectsBypassed() ? tl('contournés') : 'actifs', Math.round((getEditor().song.reverb ?? 0.25) * 100)]));
     lines.push(`Sortie : ${player.outputInfo()}`);
     lines.push(tl('Piste courante : {0} · son {1} ({2}) · volume {3} %{4}{5}', [track.name, GM_PROGRAMS[track.program] ?? track.program, track.program, Math.round(track.volume * 100), track.mute ? tl(' · MUETTE') : '', track.solo ? tl(' · solo') : '']));

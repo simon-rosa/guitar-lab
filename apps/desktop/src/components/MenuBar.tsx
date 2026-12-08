@@ -12,6 +12,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { getEditor, useApp, type DialogId } from '../app/store';
 import { isPreview, isTauri } from '../app/platform';
 import { getLang, setLang, tl } from '@guitar-lab/core';
+import { basicSoundsOnly, player, setBasicSoundsOnly } from '../audio/player';
 
 interface Item {
   label: string;
@@ -204,6 +205,18 @@ export function MenuBar({ right }: { right?: ReactNode }) {
               st.setPrefs({ autoRests: !st.autoRests });
               // Activé : on complète tout de suite le morceau ouvert.
               if (!st.autoRests) useApp.getState().edit((x) => completeBars(x));
+            },
+          },
+          {
+            label: tl('Instruments MuseScore (sons plus réalistes)'),
+            checked: !basicSoundsOnly(),
+            run: () => {
+              const wasBasic = basicSoundsOnly();
+              setBasicSoundsOnly(!wasBasic);
+              if (wasBasic) {
+                player.refreshSounds();
+                useApp.getState().notify(tl('Instruments MuseScore activés : ils se chargent au fur et à mesure.'), 'info');
+              } else useApp.getState().notify(tl('Instruments MuseScore désactivés : effet au prochain démarrage de l’application.'), 'info');
             },
           },
           { label: tl('Accordeur'), run: open('tuner') },
