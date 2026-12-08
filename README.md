@@ -10,6 +10,10 @@ A tab and score editor for guitarists, bassists and professional musicians. It a
 - **Home-made effects**: per-track amp and reverb, computed inside alphaTab's synthesizer (see "Sound" below).
 - **Interface font**: Atkinson Hyperlegible Next (SIL OFL, licence in `apps/desktop/public/font/`).
 
+## Download
+
+Windows installer (`-setup.exe`) and other platforms: see the [Releases](https://github.com/simon-rosa/guitar-lab/releases) page. Windows installers are signed: free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org). See the [code signing policy](CODE_SIGNING_POLICY.md) and the [privacy policy](PRIVACY.md).
+
 ## Getting started
 
 ```bash
@@ -58,7 +62,7 @@ The interface borrows the materials of a guitar rather than the codes of notatio
 - Durations drawn with the Bravura engraving font, line icons, readable shortcuts (`Ctrl+↑` rather than `Ctrl+ArrowUp`).
 - Ergonomics: targets of 32 px and more for frequent gestures, WCAG AA contrast checked by axe in the three themes, keyboard focus always visible, focus on the first field when a window opens, animations off if the system asks for it.
 
-### Since v0.3 (current version: 0.7.2)
+### Since v0.3 (current version: 0.7.3)
 
 **Writing**
 - Compact fret picker (a bar under the staff), opened on click, on double-click or never.
@@ -141,4 +145,4 @@ Guitar Lab is free software, published under the **GNU Affero General Public Lic
 
 Copyright © 2026 Simon Rosa.
 
-Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org) (once the project is accepted into the programme).
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org)
