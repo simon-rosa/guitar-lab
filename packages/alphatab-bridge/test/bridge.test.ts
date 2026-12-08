@@ -127,3 +127,11 @@ describe('batterie', () => {
     expect(score.tracks[1].staves[0].bars[0].voices[0].beats[0].notes.length).toBe(1);
   });
 });
+
+describe('morceaux importés : toujours valides', () => {
+  it('un export Guitar Pro relu passe le contrôle de structure', async () => {
+    const { validateSong } = await import('@guitar-lab/core');
+    const song = importScoreFile(exportGp(fixture().song));
+    expect(() => validateSong(song)).not.toThrow();
+  });
+});

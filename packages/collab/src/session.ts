@@ -37,10 +37,12 @@ export interface SessionOptions {
 /** Découpe une invitation « wss://serveur/CODE » en serveur et salle. */
 export function parseInvite(text: string): { server: string; room: string } | null {
   const m = text.trim().match(/^(wss?:\/\/[^\s]+?)\/([A-Za-z0-9_-]{8,64})\/?$/);
-  return m ? { server: m[1], room: m[2] } : null;
+  // Pas de segments « .. » ni d'identifiants dans l'adresse du serveur.
+  if (!m || /\/\.{1,2}(\/|$)/.test(m[1].slice(m[1].indexOf('//') + 2)) || m[1].includes('@')) return null;
+  return { server: m[1], room: m[2] };
 }
 
-/** Code de salle aléatoire (96 bits). */
+/** Code de salle aléatoire (20 caractères, 80 bits de hasard). */
 export function newRoomCode(): string {
   const a = new Uint8Array(12);
   crypto.getRandomValues(a);

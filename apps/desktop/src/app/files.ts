@@ -15,7 +15,7 @@ import {
 import { player } from '../audio/player';
 import { zipSingle } from '../audio/audioExport';
 import { askConfirm, demoState, getEditor, useApp } from './store';
-import { isPreview, isTauri, openFile, safeFileName, saveFile } from './platform';
+import { isPreview, isTauri, MAX_OPEN_BYTES, openFile, safeFileName, saveFile } from './platform';
 import { addVersion, loadFromLibrary, saveToLibrary } from './library';
 import { tl } from '@guitar-lab/core';
 
@@ -47,6 +47,7 @@ export let lastImportNote = '';
 
 /** Lit un morceau depuis un fichier (Guitar Lab, Guitar Pro, MusicXML, MIDI, tablature texte). */
 export function songFromFile(name: string, bytes: Uint8Array) {
+  if (bytes.length > MAX_OPEN_BYTES) throw new Error(tl('fichier trop volumineux'));
   const ext = name.split('.').pop()?.toLowerCase() ?? '';
   let song;
   lastImportNote = '';

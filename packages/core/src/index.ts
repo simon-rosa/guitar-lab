@@ -7,6 +7,8 @@ export * from './editor';
 export * from './history';
 export * from './keymap';
 export * from './formats/native';
+export * from './formats/validate';
+export * from './filename';
 export * from './formats/alphatex';
 export * from './formats/ascii';
 export * from './formats/midi';

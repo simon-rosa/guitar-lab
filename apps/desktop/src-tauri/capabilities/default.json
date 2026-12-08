@@ -9,6 +9,6 @@
     "fs:default",
     "fs:allow-read-file",
     "fs:allow-write-file",
-    { "identifier": "fs:scope", "allow": [{ "path": "$HOME/**" }, { "path": "$DOCUMENT/**" }, { "path": "$DOWNLOAD/**" }, { "path": "$DESKTOP/**" }] }
+    { "identifier": "fs:scope", "allow": [{ "path": "$DOCUMENT/**" }, { "path": "$DOWNLOAD/**" }, { "path": "$DESKTOP/**" }] }
   ]
 }

@@ -13,7 +13,7 @@
  * un simple objet JSON immuable, le document Yjs n'est qu'un miroir synchronisé.
  */
 import * as Y from 'yjs';
-import { createBar, uid, type Bar, type MasterBar, type Song, type SongComment, type Track } from '@guitar-lab/core';
+import { createBar, normalize, uid, validateSong, type Bar, type MasterBar, type Song, type SongComment, type Track } from '@guitar-lab/core';
 
 /** Origine des transactions faites par cette machine (pour ne pas se rappeler soi-même). */
 export const LOCAL_ORIGIN = 'guitar-lab-local';
@@ -152,6 +152,19 @@ export function writeSong(doc: Y.Doc, song: Song): void {
 
 /** Reconstruit le morceau à partir du document ; null tant que le document est vide. */
 export function readSong(doc: Y.Doc): Song | null {
+  try {
+    const song = readSongUnchecked(doc);
+    if (!song) return null;
+    // Les données viennent d'autres machines : on refuse tout ce qui n'a pas la forme d'un morceau.
+    validateSong(song);
+    return normalize(song);
+  } catch (e) {
+    console.warn('Document de co-rédaction ignoré (invalide)', e);
+    return null;
+  }
+}
+
+function readSongUnchecked(doc: Y.Doc): Song | null {
   const headData = doc.getMap<string>('head').get('d');
   if (!headData) return null;
   const head = JSON.parse(headData) as Pick<Song, 'formatVersion' | 'meta' | 'tempo' | 'reverb' | 'reverbType'>;

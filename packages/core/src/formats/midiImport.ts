@@ -178,11 +178,11 @@ export function parseMidi(bytes: Uint8Array): ParsedMidi {
         const p = r.pos;
         if (meta === 0x51 && l >= 3) {
           const us = (r.u8() << 16) | (r.u8() << 8) | r.u8();
-          if (us > 0) out.tempos.push({ tick: abs, value: 60_000_000 / us });
+          if (us > 0) out.tempos.push({ tick: abs, value: Math.min(1000, Math.max(10, 60_000_000 / us)) });
         } else if (meta === 0x58 && l >= 2) {
           const num = r.u8();
           const den = 2 ** r.u8();
-          if (num > 0 && den >= 1 && den <= 64) out.timeSignatures.push({ tick: abs, value: [num, den] });
+          if (num > 0 && num <= 64 && den >= 1 && den <= 64) out.timeSignatures.push({ tick: abs, value: [num, den] });
         } else if (meta === 0x59 && l >= 2) {
           const sf = (r.u8() << 24) >> 24;
           const mi = r.u8();
@@ -680,7 +680,7 @@ export function importMidiReport(bytes: Uint8Array, opts: { title?: string } = {
     const vol = midi.volumes[channel];
     if (vol !== undefined) t.volume = Math.round((vol / 127) * 100) / 100;
     const pan = midi.pans[channel];
-    if (pan !== undefined) t.pan = Math.round(((pan - 64) / 63) * 100) / 100;
+    if (pan !== undefined) t.pan = Math.max(-1, Math.min(1, Math.round(((pan - 64) / 63) * 100) / 100));
     const name = midi.trackNames[raw[0].track];
     const multi = (channelsPerTrack.get(raw[0].track)?.size ?? 1) > 1 && midi.format === 1;
     const fallback = isDrums ? tl('Batterie') : INSTRUMENT_PRESETS.find((p) => p.id === presetId && p.program === program)?.name ?? GM_PROGRAMS[program];

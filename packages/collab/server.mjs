@@ -25,6 +25,9 @@ const HOST = process.env.HOST ?? '0.0.0.0';
 const DATA_DIR = process.env.DATA_DIR ?? '';
 const MAX_ROOMS = Number(process.env.MAX_ROOMS ?? 500);
 const MAX_MESSAGE = Number(process.env.MAX_MESSAGE ?? 8 * 1024 * 1024);
+// Taille maximale de l'état d'une salle : au-delà, les nouvelles écritures sont refusées (anti-saturation mémoire/disque).
+const MAX_DOC = Number(process.env.MAX_DOC ?? 32 * 1024 * 1024);
+const MAX_CONNS_PER_ROOM = Number(process.env.MAX_CONNS_PER_ROOM ?? 50);
 const MESSAGE_SYNC = 0;
 const MESSAGE_AWARENESS = 1;
 
@@ -42,7 +45,13 @@ function getRoom(name) {
   const doc = new Y.Doc();
   const awareness = new awarenessProtocol.Awareness(doc);
   awareness.setLocalState(null);
-  if (DATA_DIR && fs.existsSync(roomFile(name))) Y.applyUpdate(doc, fs.readFileSync(roomFile(name)));
+  if (DATA_DIR && fs.existsSync(roomFile(name))) {
+    try {
+      Y.applyUpdate(doc, fs.readFileSync(roomFile(name)));
+    } catch (e) {
+      console.error('room file unreadable, starting empty', name, e);
+    }
+  }
   r = { name, doc, awareness, conns: new Map(), saveTimer: null };
   rooms.set(name, r);
   doc.on('update', (update, origin) => {
@@ -74,6 +83,16 @@ function getRoom(name) {
   return r;
 }
 
+/** Vérifie (au plus une fois par seconde) que l'état de la salle reste raisonnable. */
+function sizeOk(room) {
+  const now = Date.now();
+  if (!room.sizeCheckedAt || now - room.sizeCheckedAt > 1000) {
+    room.sizeCheckedAt = now;
+    room.sizeValue = Y.encodeStateAsUpdate(room.doc).length <= MAX_DOC;
+  }
+  return room.sizeValue;
+}
+
 function send(conn, msg) {
   if (conn.readyState === 1) conn.send(msg, (err) => err && conn.close());
 }
@@ -85,10 +104,16 @@ const server = http.createServer((req, res) => {
 const wss = new WebSocketServer({ server, maxPayload: MAX_MESSAGE });
 
 wss.on('connection', (conn, req) => {
-  const name = decodeURIComponent((req.url ?? '/').split('?')[0].replace(/^\/+/, ''));
+  let name = '';
+  try {
+    name = decodeURIComponent((req.url ?? '/').split('?')[0].replace(/^\/+/, ''));
+  } catch {
+    return conn.close(1008, 'invalid room');
+  }
   if (!/^[A-Za-z0-9_-]{8,64}$/.test(name)) return conn.close(1008, 'invalid room');
   const room = getRoom(name);
   if (!room) return conn.close(1013, 'too many rooms');
+  if (room.conns.size >= MAX_CONNS_PER_ROOM) return conn.close(1013, 'room full');
   conn.binaryType = 'arraybuffer';
   room.conns.set(conn, new Set());
   conn.on('message', (data) => {
@@ -96,6 +121,8 @@ wss.on('connection', (conn, req) => {
       const dec = decoding.createDecoder(new Uint8Array(data));
       const type = decoding.readVarUint(dec);
       if (type === MESSAGE_SYNC) {
+        // Salle trop grosse : on n'accepte plus d'écriture (la lecture reste possible).
+        if (sizeOk(room) === false && decoding.peekVarUint(dec) !== syncProtocol.messageYjsSyncStep1) return conn.close(1009, 'room too large');
         const enc = encoding.createEncoder();
         encoding.writeVarUint(enc, MESSAGE_SYNC);
         syncProtocol.readSyncMessage(dec, enc, room.doc, conn);

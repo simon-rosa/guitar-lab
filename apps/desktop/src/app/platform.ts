@@ -1,4 +1,5 @@
-import { tl } from '@guitar-lab/core';
+import { safeFileName, tl } from '@guitar-lab/core';
+export { safeFileName };
 /**
  * Accès aux fichiers : boîtes de dialogue natives sous Tauri,
  * sélecteur de fichier et téléchargement dans le navigateur.
@@ -81,6 +82,5 @@ export async function saveFile(suggestedName: string, data: Uint8Array | string,
   return suggestedName;
 }
 
-export function safeFileName(title: string): string {
-  return (title || 'morceau').replace(/[\\/:*?"<>|]+/g, '-').trim().slice(0, 80) || 'morceau';
-}
+/** Taille maximale d'un fichier ouvert : au-delà, ce n'est pas une partition. */
+export const MAX_OPEN_BYTES = 64 * 1024 * 1024;
