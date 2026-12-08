@@ -71,7 +71,6 @@ export const FEATURES: Feature[] = [
   f(ED, 'V1', 'partial', 'engraving', tl('Gravure pro (SMuFL, espacement)'), 'apps/desktop/src/components/ScoreView.tsx', tl('Police Bravura via alphaTab ; réglages fins à faire')),
   f(ED, 'V1', 'done', 'extended-range', tl('Guitares 7-9 cordes, basses 5-6 cordes'), 'packages/core/src/pitch.ts', tl('Multiscale : affichage seulement à faire')),
   f(ED, 'V2', 'skeleton', 'find-replace', tl('Recherche et remplacement de motifs'), 'packages/features/src/editing/find-replace.ts'),
-  f(ED, 'V2', 'partial', 'mic-input', tl('Saisie au micro'), 'packages/features/src/input/transcribe.ts', tl('Une note à la fois, ou accords et arpèges avec le modèle intégré, au micro ou depuis un fichier audio (Outils → Transcrire) ; techniques à faire')),
   f(ED, 'V2', 'skeleton', 'auto-fingering', tl('Doigté automatique'), 'packages/features/src/editing/auto-fingering.ts'),
   f(ED, 'V2', 'skeleton', 'arranging', tl('Arrangement assisté'), 'packages/features/src/editing/arranging.ts'),
 
@@ -123,7 +122,7 @@ export const FEATURES: Feature[] = [
   f(AP, 'V2', 'skeleton', 'play-detection', tl('Détection de jeu au micro'), 'packages/features/src/practice/play-detection.ts'),
   f(AP, 'V2', 'skeleton', 'practice-stats', tl('Statistiques de pratique'), 'packages/features/src/practice/stats.ts'),
   f(AP, 'V2', 'skeleton', 'exercise-generator', tl('Générateur d’exercices'), 'packages/features/src/practice/exercises.ts'),
-  f(AP, 'V2', 'partial', 'ai-transcription', tl('Transcription audio par IA'), 'packages/features/src/input/transcribe.ts', tl('Mélodies note par note (sans IA) et accords/arpèges (modèle Basic Pitch local) ; morceaux complets et séparation des instruments à faire')),
+  f(AP, 'V2', 'skeleton', 'ai-transcription', tl('Transcription audio par IA'), 'packages/features/src/ai/transcription.ts', tl('Une première version (mélodie, accords) a été retirée : résultats insuffisants sur de vrais enregistrements')),
   f(AP, 'V2', 'skeleton', 'stem-separation', tl('Séparation de pistes par IA'), 'packages/features/src/ai/separation.ts'),
 
   // ------------------------------------------------------------ Import / export

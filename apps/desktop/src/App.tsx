@@ -23,7 +23,6 @@ import { SongDialog } from './components/SongDialog';
 import { Toolbar } from './components/Toolbar';
 import { TrackDialog } from './components/TrackDialog';
 import { TrackPanel } from './components/TrackPanel';
-import { TranscribeDialog } from './components/TranscribeDialog';
 import { VersionsDialog } from './components/VersionsDialog';
 import { ShareDialog } from './components/ShareDialog';
 import { CoEditDialog } from './components/CoEditDialog';
@@ -137,7 +136,6 @@ export function App() {
       {dialog === 'shortcuts' && <ShortcutsDialog />}
       {dialog === 'palette' && <CommandPalette />}
       {dialog === 'tuner' && <TunerDialog />}
-      {dialog === 'transcribe' && <TranscribeDialog />}
       {dialog === 'versions' && <VersionsDialog />}
       {dialog === 'share' && <ShareDialog />}
       {dialog === 'coedit' && <CoEditDialog />}

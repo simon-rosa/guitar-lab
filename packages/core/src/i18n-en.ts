@@ -1166,4 +1166,6 @@ export const EN: Record<string, string> = {
   "Analyse de l’enregistrement… {0} %": "Analysing the recording… {0} %",
   "Une note à la fois, ou accords et arpèges avec le modèle intégré, au micro ou depuis un fichier audio (Outils → Transcrire) ; techniques à faire": "One note at a time, or chords and arpeggios with the built-in model, from the microphone or an audio file (Tools → Transcribe); techniques to do",
   "Mélodies note par note (sans IA) et accords/arpèges (modèle Basic Pitch local) ; morceaux complets et séparation des instruments à faire": "Single-note melodies (no AI) and chords/arpeggios (local Basic Pitch model); full songs and instrument separation to do",
+  "Une première version (mélodie, accords) a été retirée : résultats insuffisants sur de vrais enregistrements": "A first version (melody, chords) was removed: results were not good enough on real recordings",
+  "Commenter et partager": "Comment and share",
 };

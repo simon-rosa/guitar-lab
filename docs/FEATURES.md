@@ -6,8 +6,8 @@
 | --- | --- | --- | --- | --- |
 | MVP | 31 | 0 | 0 | 31 |
 | V1 | 12 | 25 | 17 | 54 |
-| V2 | 0 | 5 | 18 | 23 |
-| **All** | 43 | 30 | 35 | 108 |
+| V2 | 0 | 3 | 19 | 22 |
+| **All** | 43 | 28 | 36 | 107 |
 
 ## Editing
 
@@ -37,7 +37,6 @@
 | V1 | Professional engraving (SMuFL, spacing) | 🟡 Partial | `apps/desktop/src/components/ScoreView.tsx` | Bravura font via alphaTab; fine settings to do |
 | V1 | 7-9 string guitars, 5-6 string basses | ✅ Done | `packages/core/src/pitch.ts` | Multiscale: display only to do |
 | V2 | Pattern search and replace | ⬜ Skeleton | `packages/features/src/editing/find-replace.ts` |  |
-| V2 | Microphone input | 🟡 Partial | `packages/features/src/input/transcribe.ts` | One note at a time, or chords and arpeggios with the built-in model, from the microphone or an audio file (Tools → Transcribe); techniques to do |
 | V2 | Automatic fingering | ⬜ Skeleton | `packages/features/src/editing/auto-fingering.ts` |  |
 | V2 | Assisted arranging | ⬜ Skeleton | `packages/features/src/editing/arranging.ts` |  |
 
@@ -98,7 +97,7 @@
 | V2 | Play detection from the microphone | ⬜ Skeleton | `packages/features/src/practice/play-detection.ts` |  |
 | V2 | Practice statistics | ⬜ Skeleton | `packages/features/src/practice/stats.ts` |  |
 | V2 | Exercise generator | ⬜ Skeleton | `packages/features/src/practice/exercises.ts` |  |
-| V2 | AI audio transcription | 🟡 Partial | `packages/features/src/input/transcribe.ts` | Single-note melodies (no AI) and chords/arpeggios (local Basic Pitch model); full songs and instrument separation to do |
+| V2 | AI audio transcription | ⬜ Skeleton | `packages/features/src/ai/transcription.ts` | A first version (melody, chords) was removed: results were not good enough on real recordings |
 | V2 | AI track separation | ⬜ Skeleton | `packages/features/src/ai/separation.ts` |  |
 
 ## Import / export

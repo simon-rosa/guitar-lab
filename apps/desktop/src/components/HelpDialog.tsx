@@ -110,8 +110,8 @@ export function HelpDialog() {
           <p>{tl('Fichier → « Importer » lit les fichiers GP (.gp, .gp5…), MusicXML, tablature texte et MIDI (une piste par instrument, accords placés sur les cordes, triolets reconnus). Fichier → « Assembler avec un autre morceau » le met à la suite, en même temps, ou bloc par bloc.')}</p>
         </section>
         <section>
-          <h3>{tl('Transcrire et partager')}</h3>
-          <p>{tl('Outils → « Transcrire un enregistrement » écrit la tablature d’une mélodie jouée au micro ou d’un fichier audio, une note à la fois. Clic droit → « Commenter la mesure » ouvre une discussion ; Fichier → « Partager » envoie le fichier avec ses commentaires, et « Historique des versions » revient à un état précédent.')}</p>
+          <h3>{tl('Commenter et partager')}</h3>
+          <p>{tl('Clic droit → « Commenter la mesure » ouvre une discussion ; Fichier → « Partager » envoie le fichier avec ses commentaires, et « Historique des versions » revient à un état précédent.')}</p>
         </section>
         <section>
           <h3>{tl('Astuce')}</h3>

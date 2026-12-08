@@ -220,7 +220,6 @@ export function MenuBar({ right }: { right?: ReactNode }) {
             },
           },
           { label: tl('Accordeur'), run: open('tuner') },
-          { label: tl('Transcrire un enregistrement (micro ou fichier)…'), run: open('transcribe') },
           { label: tl('Saisie MIDI (clavier / guitare MIDI)'), checked: midiOn, run: () => void toggleMidi() },
           { label: tl('Raccourcis clavier…'), run: open('shortcuts') },
         ]}

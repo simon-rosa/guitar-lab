@@ -62,7 +62,7 @@ The interface borrows the materials of a guitar rather than the codes of notatio
 - Durations drawn with the Bravura engraving font, line icons, readable shortcuts (`Ctrl+↑` rather than `Ctrl+ArrowUp`).
 - Ergonomics: targets of 32 px and more for frequent gestures, WCAG AA contrast checked by axe in the three themes, keyboard focus always visible, focus on the first field when a window opens, animations off if the system asks for it.
 
-### Since v0.3 (current version: 0.8.0)
+### Since v0.3 (current version: 0.8.1)
 
 **Writing**
 - Compact fret picker (a bar under the staff), opened on click, on double-click or never.
@@ -92,9 +92,6 @@ The interface borrows the materials of a guitar rather than the codes of notatio
 - File → Assemble with another song (from My songs or a GP file, .glab…): one then the other, the other then the one, both at the same time (from a given bar), or block by block like an interactive rebase (blocks by sections or by 4 / 8 bars: keep, remove, reorder, duplicate, play together with the previous block).
 - Tracks: separate (default), everything in the tracks of the open song or of the other, or track by track (keep, merge into another, do not take).
 - Differences handled: tunings (notes change string to keep their pitch), tempos (tempo change at the start of each part), sections at the start of each part, D.C./D.S. jumps removed, collisions (other voice, keep or replace); summary before assembling, Ctrl+Z, or result in a new song.
-
-**Transcription**
-- Tools → Transcribe a recording: a melody played into the microphone (count-in and metronome at the song's tempo) or an audio file (WAV, MP3…) becomes a tab. One note at a time: pitch (YIN), attacks (including hammer-ons and slides), estimated tempo, snapping to eighth or sixteenth notes, ties, and string choice according to hand position. For chords and arpeggios, tick "Chords and simultaneous notes": a small neural model (Basic Pitch, Apache-2.0, about 1 MB, runs locally) finds several notes at once, then Guitar Lab cleans them, groups them into chords and picks a playable fingering. This mode has only been checked on generated sound so far, not on real recordings, and full multi-track songs are not supported yet. Measured on rendered guitar clips (`npx tsx scripts/eval-transcribe.ts`): 98% of notes and rhythm exact on clean takes, 93% with a reverberant room, background noise and mains hum. The string is chosen by playability (pitch alone cannot tell it); fix it afterwards with the arrow keys.
 
 **Working with others (no server)**
 - Comments on bars (right-click → Comment the bar) with replies and resolution; 💬 bubble above the bar; they follow the bar when it is moved and travel in the .glab file.
