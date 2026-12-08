@@ -4,12 +4,21 @@
  * TensorFlow.js et le modèle ne sont chargés qu'au premier usage.
  */
 import { chordTranscription as ch, transcription as tr } from '@guitar-lab/features';
+import { isPreview } from '../app/platform';
 
 const MODEL_RATE = 22050;
 /** Tessiture d'une guitare : Mi grave (≈ 82 Hz) à la 24e case de la corde aiguë (≈ 1319 Hz), avec un peu de marge. */
 const MIN_HZ = 70;
 const MAX_HZ = 1500;
 const FRAMES_PER_SECOND = MODEL_RATE / 256;
+
+async function fetchBase64(url: string): Promise<ArrayBuffer> {
+  const text = (await (await fetch(url)).text()).trim();
+  const bin = atob(text);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out.buffer;
+}
 
 let modelPromise: Promise<unknown> | null = null;
 
@@ -23,7 +32,13 @@ async function loadModel() {
         } catch { /* backend indisponible : on essaie le suivant */ }
       }
       await tf.ready();
-      return tf.loadGraphModel(`${import.meta.env.BASE_URL}models/basic-pitch/model.json`);
+      // Les poids sont lus à la main : l'aperçu en ligne ne sert pas les fichiers .bin (livrés en base64).
+      const base = `${import.meta.env.BASE_URL}models/basic-pitch/`;
+      const json = await (await fetch(`${base}model.json`)).json();
+      const weights = isPreview() ? await fetchBase64(`${base}group1-shard1of1.bin.b64.txt`) : await (await fetch(`${base}group1-shard1of1.bin`)).arrayBuffer();
+      return tf.loadGraphModel(
+        tf.io.fromMemory({ modelTopology: json.modelTopology, weightSpecs: json.weightsManifest[0].weights, weightData: weights, format: json.format, generatedBy: json.generatedBy, convertedBy: json.convertedBy }),
+      );
     })();
     modelPromise.catch(() => { modelPromise = null; });
   }
