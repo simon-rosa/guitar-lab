@@ -124,7 +124,7 @@ export function MenuBar({ right }: { right?: ReactNode }) {
         items={[
           { label: tl('Nouveau'), run: newSong, action: 'file.new' },
           { label: tl('Mes morceaux…'), action: 'file.library' },
-          { label: tl('Importer un fichier… (Guitar Pro, MIDI, MusicXML…)'), action: 'file.open' },
+          { label: tl('Importer un fichier… (GP, MIDI, MusicXML…)'), action: 'file.open' },
           { label: tl('Assembler avec un autre morceau…'), run: open('assemble') },
           ...recentItems,
           sep,
@@ -135,7 +135,7 @@ export function MenuBar({ right }: { right?: ReactNode }) {
           { label: tl('Co-rédaction…'), run: open('coedit') },
           sep,
           { label: tl('Exporter en audio (MP3 / WAV)…'), action: 'file.exportAudio' },
-          { label: tl('Exporter en Guitar Pro (.gp)'), run: () => void exportAs('gp') },
+          { label: tl('Exporter en GP (.gp)'), run: () => void exportAs('gp') },
           { label: tl('Exporter en MIDI (.mid)'), run: () => void exportAs('midi') },
           { label: tl('Exporter en tablature texte (.txt)'), run: () => void exportAs('ascii') },
           { label: tl('Imprimer / PDF'), action: 'file.print' },
@@ -238,7 +238,7 @@ export function MenuBar({ right }: { right?: ReactNode }) {
       <div className="menubar-right">
         {right}
         {isPreview() ? (
-          <span className="env-badge preview" title={tl('Version de test en ligne. Les exports Guitar Pro/MIDI, l’impression et le micro sont réservés à l’app desktop.')}>{tl('Aperçu')}</span>
+          <span className="env-badge preview" title={tl('Version de test en ligne. Les exports GP/MIDI, l’impression et le micro sont réservés à l’app desktop.')}>{tl('Aperçu')}</span>
         ) : (
           !isTauri() && <span className="env-badge" title={tl('Lancez « npm run tauri dev » pour l’app desktop')}>{tl('Web')}</span>
         )}

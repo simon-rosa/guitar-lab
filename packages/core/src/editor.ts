@@ -316,7 +316,7 @@ export function setCursor(s: EditorState, c: Partial<Cursor>, extendSelection = 
 }
 
 /**
- * Déplacement libre vers la droite (flèche →), comme dans Guitar Pro :
+ * Déplacement libre vers la droite (flèche →), comme dans les éditeurs classiques :
  * après la dernière note vient toujours un emplacement libre dans la même
  * mesure, même si elle est pleine. On peut donc écrire autant de notes que
  * voulu ; une mesure dont le total ne colle pas est signalée, pas bloquée.

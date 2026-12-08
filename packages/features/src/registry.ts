@@ -128,7 +128,7 @@ export const FEATURES: Feature[] = [
 
   // ------------------------------------------------------------ Import / export
   f(IO, 'MVP', 'done', 'native-format', tl('Format natif ouvert (.glab)'), 'packages/core/src/formats/native.ts'),
-  f(IO, 'MVP', 'done', 'gp-import-legacy', tl('Import Guitar Pro 3-5'), 'packages/alphatab-bridge/src/index.ts'),
+  f(IO, 'MVP', 'done', 'gp-import-legacy', tl('Import GP 3-5'), 'packages/alphatab-bridge/src/index.ts'),
   f(IO, 'V1', 'done', 'gp-modern', tl('Import / export GP6-8'), 'packages/alphatab-bridge/src/index.ts'),
   f(IO, 'V1', 'partial', 'musicxml', tl('MusicXML'), 'packages/features/src/io/musicxml.ts', tl('Import OK (alphaTab) ; export à faire')),
   f(IO, 'MVP', 'done', 'midi-io', 'MIDI', 'packages/core/src/formats/midiImport.ts', tl('Import (pistes, accords sur les cordes, triolets, tempo, signatures) et export')),
@@ -142,7 +142,7 @@ export const FEATURES: Feature[] = [
 
   // ------------------------------------------------------------ Interface
   f(UI, 'MVP', 'done', 'themes', tl('Thèmes clair / sombre / scène'), 'apps/desktop/src/styles.css'),
-  f(UI, 'MVP', 'done', 'custom-shortcuts', tl('Raccourcis configurables + préréglage Guitar Pro'), 'apps/desktop/src/components/ShortcutsDialog.tsx'),
+  f(UI, 'MVP', 'done', 'custom-shortcuts', tl('Raccourcis configurables + préréglage classique'), 'apps/desktop/src/components/ShortcutsDialog.tsx'),
   f(UI, 'V1', 'done', 'command-palette', tl('Palette de commandes (Ctrl+K)'), 'apps/desktop/src/components/CommandPalette.tsx'),
   f(UI, 'MVP', 'done', 'zoom-layout', tl('Zoom et modes d’affichage'), 'apps/desktop/src/components/ScoreView.tsx'),
   f(UI, 'V1', 'skeleton', 'touch', tl('Interface tactile (tablette)'), 'packages/features/src/ui/touch.ts'),

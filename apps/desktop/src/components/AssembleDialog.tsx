@@ -208,7 +208,7 @@ export function AssembleDialog() {
                 <option key={e.id} value={e.id}>{tl('{0}{1} ({2} mesures)', [e.title, e.artist ? ` — ${e.artist}` : '', e.bars])}</option>
               ))}
             </select>
-            <button type="button" onClick={() => void pickFile()}>{tl('Importer un fichier… (Guitar Pro, .glab…)')}</button>
+            <button type="button" onClick={() => void pickFile()}>{tl('Importer un fichier… (GP, .glab…)')}</button>
           </div>
           {error && <p className="error">{error}</p>}
           {b && (

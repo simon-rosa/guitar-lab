@@ -99,7 +99,7 @@ describe('aller-retour Song → alphaTab → Song', () => {
   });
 });
 
-describe('Guitar Pro', () => {
+describe('GP', () => {
   it('exporte un .gp puis le réimporte', () => {
     const original = fixture().song;
     const bytes = exportGp(original);
@@ -129,7 +129,7 @@ describe('batterie', () => {
 });
 
 describe('morceaux importés : toujours valides', () => {
-  it('un export Guitar Pro relu passe le contrôle de structure', async () => {
+  it('un export GP relu passe le contrôle de structure', async () => {
     const { validateSong } = await import('@guitar-lab/core');
     const song = importScoreFile(exportGp(fixture().song));
     expect(() => validateSong(song)).not.toThrow();

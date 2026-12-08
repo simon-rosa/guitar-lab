@@ -1,8 +1,8 @@
 /**
  * Passerelle entre le modèle Guitar Lab et alphaTab :
  *  - Song → Score alphaTab (via alphaTex) pour le rendu et la lecture ;
- *  - Score alphaTab → Song pour l'import Guitar Pro 3-8, MusicXML, Capella ;
- *  - Song → fichier .gp (Guitar Pro 7/8) via l'exporteur d'alphaTab.
+ *  - Score alphaTab → Song pour l'import GP 3-8, MusicXML, Capella ;
+ *  - Song → fichier .gp (GP 7/8) via l'exporteur d'alphaTab.
  */
 import * as alphaTab from '@coderline/alphatab';
 import {
@@ -233,7 +233,7 @@ function convertMasterBar(mb: alphaTab.model.MasterBar): MasterBar {
 }
 
 /**
- * Les fichiers Guitar Pro stockent un volume par note : les accents y font alterner
+ * Les fichiers GP stockent un volume par note : les accents y font alterner
  * fff / f d'une note à l'autre, ce qui couvrirait la partition de nuances. On ne garde
  * une nuance que si elle change vraiment et dure au moins deux notes.
  */
@@ -332,7 +332,7 @@ export function importScoreFile(bytes: Uint8Array, settings: alphaTab.Settings =
   return fromAlphaTabScore(score);
 }
 
-/** Export Guitar Pro 7/8 (.gp). */
+/** Export GP 7/8 (.gp). */
 export function exportGp(song: Song, settings: alphaTab.Settings = new alphaTab.Settings()): Uint8Array {
   const score = toAlphaTabScore(song, settings);
   return new alphaTab.exporter.Gp7Exporter().export(score, settings);

@@ -200,7 +200,7 @@ describe('propriétés de mesure', () => {
   });
 });
 
-describe('mesures trop longues (comme Guitar Pro)', () => {
+describe('mesures trop longues (comme les éditeurs classiques)', () => {
   it('laisse écrire au-delà de la mesure avec la flèche → et la signale', () => {
     let s = createEditorState(createSong({ bars: 2 }));
     for (let i = 0; i < 4; i++) s = moveRightFree(setFret(s, i));

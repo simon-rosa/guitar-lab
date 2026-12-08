@@ -180,8 +180,8 @@ export const DEFAULT_KEYMAP: Keymap = {
   'view.help': ['F1', '?'],
 };
 
-/** Préréglage pour les utilisateurs venant de Guitar Pro (touches les plus courantes). */
-export const GUITAR_PRO_KEYMAP: Keymap = {
+/** Préréglage « éditeur classique » (touches les plus courantes des éditeurs de tablatures). */
+export const CLASSIC_KEYMAP: Keymap = {
   ...DEFAULT_KEYMAP,
   'duration.shorter': ['NumpadAdd', '='],
   'duration.longer': ['NumpadSubtract', '-'],

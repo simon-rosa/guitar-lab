@@ -106,7 +106,7 @@
 | Priority | Feature | Status | Code | Note |
 | --- | --- | --- | --- | --- |
 | MVP | Open native format (.glab) | ✅ Done | `packages/core/src/formats/native.ts` |  |
-| MVP | Guitar Pro 3-5 import | ✅ Done | `packages/alphatab-bridge/src/index.ts` |  |
+| MVP | GP 3-5 import | ✅ Done | `packages/alphatab-bridge/src/index.ts` |  |
 | V1 | GP6-8 import / export | ✅ Done | `packages/alphatab-bridge/src/index.ts` |  |
 | V1 | MusicXML | 🟡 Partial | `packages/features/src/io/musicxml.ts` | Import OK (alphaTab); export to do |
 | MVP | MIDI | ✅ Done | `packages/core/src/formats/midiImport.ts` | Import (tracks, chords on the strings, triplets, tempo, signatures) and export |
@@ -123,7 +123,7 @@
 | Priority | Feature | Status | Code | Note |
 | --- | --- | --- | --- | --- |
 | MVP | Light / dark / stage themes | ✅ Done | `apps/desktop/src/styles.css` |  |
-| MVP | Configurable shortcuts + Guitar Pro preset | ✅ Done | `apps/desktop/src/components/ShortcutsDialog.tsx` |  |
+| MVP | Configurable shortcuts + classic preset | ✅ Done | `apps/desktop/src/components/ShortcutsDialog.tsx` |  |
 | V1 | Command palette (Ctrl+K) | ✅ Done | `apps/desktop/src/components/CommandPalette.tsx` |  |
 | MVP | Zoom and view modes | ✅ Done | `apps/desktop/src/components/ScoreView.tsx` |  |
 | V1 | Touch interface (tablet) | ⬜ Skeleton | `packages/features/src/ui/touch.ts` |  |

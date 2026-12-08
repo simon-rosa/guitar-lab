@@ -7,7 +7,7 @@ Please do not open a public issue for a security problem. Use GitHub's private r
 
 ## What is protected
 
-- **Files you open** (`.glab`, Guitar Pro, MusicXML, MIDI, text tabs) are parsed defensively: size is limited
+- **Files you open** (`.glab`, GP, MusicXML, MIDI, text tabs) are parsed defensively: size is limited
   (64 MB), the structure of a `.glab` song is validated (ranges, sizes, counts) before it is loaded, and corrupted
   MIDI or tab files are rejected with a message instead of freezing the app.
 - **Co-editing**: data received from other participants goes through the same validation; an invalid document is

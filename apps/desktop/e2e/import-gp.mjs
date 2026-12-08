@@ -1,6 +1,6 @@
-// Import de vrais fichiers Guitar Pro 3/4/5 (jeu de test de PyGuitarPro, à télécharger à part).
+// Import de vrais fichiers GP 3/4/5 (jeu de test à télécharger à part).
 import { chromium } from 'playwright';
-const D = '/home/claude/dl/pgp2/pyguitarpro-0.11/tests/';
+const D = '/chemin/vers/jeu-de-test-gp/';
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const page = await browser.newPage({ locale: 'fr-FR', viewport: { width: 1440, height: 900 } });
 const errors = [];

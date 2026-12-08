@@ -34,7 +34,7 @@ export function CommandPalette() {
         run: () => runAction(a.id),
       })),
       { id: 'save-as', label: tl('Enregistrer sous…'), group: tl('Fichier'), run: () => void saveSong(true) },
-      { id: 'export-gp', label: tl('Exporter en Guitar Pro (.gp)'), group: tl('Fichier'), run: () => void exportAs('gp') },
+      { id: 'export-gp', label: tl('Exporter en GP (.gp)'), group: tl('Fichier'), run: () => void exportAs('gp') },
       { id: 'export-midi', label: tl('Exporter en MIDI'), group: tl('Fichier'), run: () => void exportAs('midi') },
       { id: 'export-ascii', label: tl('Exporter en tablature texte'), group: tl('Fichier'), run: () => void exportAs('ascii') },
       { id: 'song', label: tl('Informations du morceau, tempo, transposition'), group: tl('Morceau'), run: open('song') },

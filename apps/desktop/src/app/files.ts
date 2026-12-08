@@ -36,7 +36,7 @@ export async function newSong() {
 export const OPEN_FILTERS = [
   { name: tl('Partitions'), extensions: ALL_OPENABLE },
   { name: tl('Guitar Lab'), extensions: [NATIVE_EXTENSION, 'json'] },
-  { name: tl('Guitar Pro'), extensions: ['gp3', 'gp4', 'gp5', 'gpx', 'gp'] },
+  { name: tl('Fichiers GP'), extensions: ['gp3', 'gp4', 'gp5', 'gpx', 'gp'] },
   { name: tl('MusicXML'), extensions: ['musicxml', 'xml', 'mxl'] },
   { name: tl('MIDI'), extensions: MIDI_EXTENSIONS },
   { name: tl('Tablature texte'), extensions: ['txt'] },
@@ -45,7 +45,7 @@ export const OPEN_FILTERS = [
 /** Remarque sur le dernier import (notes MIDI ignorées ou déplacées), à ajouter au message. */
 export let lastImportNote = '';
 
-/** Lit un morceau depuis un fichier (Guitar Lab, Guitar Pro, MusicXML, MIDI, tablature texte). */
+/** Lit un morceau depuis un fichier (Guitar Lab, GP, MusicXML, MIDI, tablature texte). */
 export function songFromFile(name: string, bytes: Uint8Array) {
   if (bytes.length > MAX_OPEN_BYTES) throw new Error(tl('fichier trop volumineux'));
   const ext = name.split('.').pop()?.toLowerCase() ?? '';
@@ -163,7 +163,7 @@ export async function exportAs(kind: 'gp' | 'midi' | 'ascii') {
   const deliver = (name: string, data: Uint8Array, filters: Parameters<typeof saveFile>[2], mime?: string) =>
     isPreview() ? saveFile(`${name}.zip`, zipSingle(name, data), [{ name: tl('Archive'), extensions: ['zip'] }], 'application/zip') : saveFile(name, data, filters, mime);
   try {
-    if (kind === 'gp') await deliver(`${base}.gp`, exportGp(song), [{ name: tl('Guitar Pro 7/8'), extensions: ['gp'] }]);
+    if (kind === 'gp') await deliver(`${base}.gp`, exportGp(song), [{ name: tl('Fichiers GP 7/8'), extensions: ['gp'] }]);
     if (kind === 'midi') await deliver(`${base}.mid`, exportMidi(song), [{ name: tl('MIDI'), extensions: ['mid'] }], 'audio/midi');
     if (kind === 'ascii')
       await saveFile(`${base}.txt`, exportAsciiTab(song, { track: getEditor().cursor.track }), [{ name: tl('Texte'), extensions: ['txt'] }], 'text/plain');

@@ -1,6 +1,6 @@
 # Guitar Lab
 
-A tab and score editor for guitarists, bassists and professional musicians. It aims at Guitar Pro's ambition, with faster input, an open file format and a web version.
+A tab and score editor for guitarists, bassists and professional musicians. It aims to be a complete, professional tool, with fast input, an open file format and a web version.
 
 > The interface is available in **English and French**: View → Language. The documentation is in English.
 
@@ -45,8 +45,8 @@ The whole MVP of the specification is done (31 of 31 features; out of the 108 pl
 - **Bars**: time signature, key signature, tempo, repeats, alternate endings, sections, pickup bar, automatic filling with rests.
 - **Editing**: copy/cut/paste across several bars, unlimited undo.
 - **Playback**: SoundFont, cursor, mixer (volume, pan, solo, mute), metronome, count-in, speed from 25 to 200%, loop with gradual speed-up (+5% per pass), virtual fretboard.
-- **Formats**: native `.glab` (open JSON). Import of Guitar Pro 3 to 8, MusicXML, MIDI and text tab; export to `.gp`, MIDI, text tab and PDF.
-- **Interface**: light, dark and stage themes, configurable shortcuts (with a Guitar Pro preset), `Ctrl+K` command palette, microphone tuner, MIDI input, automatic saving, English and French.
+- **Formats**: native `.glab` (open JSON). Import of GP files (versions 3 to 8), MusicXML, MIDI and text tab; export to `.gp`, MIDI, text tab and PDF.
+- **Interface**: light, dark and stage themes, configurable shortcuts (with a classic tab-editor preset), `Ctrl+K` command palette, microphone tuner, MIDI input, automatic saving, English and French.
 
 ### "Atelier" art direction (v0.6.0)
 
@@ -85,7 +85,7 @@ The interface borrows the materials of a guitar rather than the codes of notatio
 - WAV or MP3 audio export (`Ctrl+Shift+E`) with the mix, amps and reverb of each track.
 
 **Assembling two songs**
-- File → Assemble with another song (from My songs or a Guitar Pro file, .glab…): one then the other, the other then the one, both at the same time (from a given bar), or block by block like an interactive rebase (blocks by sections or by 4 / 8 bars: keep, remove, reorder, duplicate, play together with the previous block).
+- File → Assemble with another song (from My songs or a GP file, .glab…): one then the other, the other then the one, both at the same time (from a given bar), or block by block like an interactive rebase (blocks by sections or by 4 / 8 bars: keep, remove, reorder, duplicate, play together with the previous block).
 - Tracks: separate (default), everything in the tracks of the open song or of the other, or track by track (keep, merge into another, do not take).
 - Differences handled: tunings (notes change string to keep their pitch), tempos (tempo change at the start of each part), sections at the start of each part, D.C./D.S. jumps removed, collisions (other voice, keep or replace); summary before assembling, Ctrl+Z, or result in a new song.
 

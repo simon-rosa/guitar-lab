@@ -137,7 +137,7 @@ export function BarDialog() {
               <label className="check compact"><input type="checkbox" checked={coda} onChange={(e) => setCoda(e.target.checked)} /> {DIRECTION_LABELS.coda}</label>
             </div>
           </Field>
-          <Field label={tl('À la fin de la mesure')} hint="La lecture suit ces renvois, comme dans Guitar Pro.">
+          <Field label={tl('À la fin de la mesure')} hint="La lecture suit ces renvois, comme dans les éditeurs classiques.">
             <select value={endDirection} onChange={(e) => setEndDirection(e.target.value as Direction | '')}>
               {END_DIRECTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>

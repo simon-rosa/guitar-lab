@@ -107,7 +107,7 @@ export function HelpDialog() {
         </section>
         <section>
           <h3>{tl('Importer et assembler')}</h3>
-          <p>{tl('Fichier → « Importer » lit Guitar Pro (.gp, .gp5…), MusicXML, tablature texte et MIDI (une piste par instrument, accords placés sur les cordes, triolets reconnus). Fichier → « Assembler avec un autre morceau » le met à la suite, en même temps, ou bloc par bloc.')}</p>
+          <p>{tl('Fichier → « Importer » lit les fichiers GP (.gp, .gp5…), MusicXML, tablature texte et MIDI (une piste par instrument, accords placés sur les cordes, triolets reconnus). Fichier → « Assembler avec un autre morceau » le met à la suite, en même temps, ou bloc par bloc.')}</p>
         </section>
         <section>
           <h3>{tl('Transcrire et partager')}</h3>

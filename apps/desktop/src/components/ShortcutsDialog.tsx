@@ -1,6 +1,6 @@
 /** Raccourcis clavier : consultation, réaffectation, préréglages. */
 import { useState } from 'react';
-import { ACTIONS, comboFromEvent, DEFAULT_KEYMAP, findConflicts, GUITAR_PRO_KEYMAP, type ActionId } from '@guitar-lab/core';
+import { ACTIONS, comboFromEvent, DEFAULT_KEYMAP, findConflicts, CLASSIC_KEYMAP, type ActionId } from '@guitar-lab/core';
 import { useApp } from '../app/store';
 import { Modal } from './Modal';
 import { tl } from '@guitar-lab/core';
@@ -30,7 +30,7 @@ export function ShortcutsDialog() {
       wide
       footer={
         <>
-          <button type="button" className="ghost" onClick={() => setPrefs({ keymap: GUITAR_PRO_KEYMAP })}>{tl('Préréglage Guitar Pro')}</button>
+          <button type="button" className="ghost" onClick={() => setPrefs({ keymap: CLASSIC_KEYMAP })}>{tl('Préréglage classique')}</button>
           <button type="button" className="ghost" onClick={() => setPrefs({ keymap: DEFAULT_KEYMAP })}>{tl('Réinitialiser')}</button>
           <button type="button" className="primary" onClick={() => useApp.getState().openDialog(null)}>{tl('Fermer')}</button>
         </>

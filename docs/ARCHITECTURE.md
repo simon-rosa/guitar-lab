@@ -27,7 +27,7 @@ The **Guitar Lab model** (`packages/core/src/model.ts`) is the single source of 
 | Package | Role | Depends on |
 | --- | --- | --- |
 | `@guitar-lab/core` | Model, pure editing operations, timing, tunings, shortcuts, formats, i18n | immer |
-| `@guitar-lab/alphatab-bridge` | Song ⇄ alphaTab Score, Guitar Pro import/export | core, alphaTab |
+| `@guitar-lab/alphatab-bridge` | Song ⇄ alphaTab Score, GP import/export | core, alphaTab |
 | `@guitar-lab/features` | Feature registry; V1/V2 modules | core |
 | `@guitar-lab/desktop` | React interface, player, files; Tauri backend | all |
 

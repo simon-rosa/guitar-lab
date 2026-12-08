@@ -6,7 +6,7 @@ The full specification (vision, target audience, ~110 features ranked MVP / V1 /
 
 ## Summary
 
-**Goal**: a tab and score editor as complete as Guitar Pro 8, demanding enough for professional use (studio, stage, publishing), faster to write in, cross-platform and open.
+**Goal**: a tab and score editor as complete as the best existing editors, demanding enough for professional use (studio, stage, publishing), faster to write in, cross-platform and open.
 
 **Audience**: professional musicians (session players, touring, musical directors), arrangers and orchestrators, producers, teachers, transcribers, amateurs.
 
@@ -19,14 +19,14 @@ The full specification (vision, target audience, ~110 features ranked MVP / V1 /
 5. Synchronised web and mobile
 6. Real-time collaboration
 7. AI-assisted transcription
-8. Open format, reliable Guitar Pro 3 to 8 import
+8. Open format, reliable GP 3 to 8 import
 
 **Roadmap**:
 
 - **MVP**: edit and listen to a tab.
 - **Milestone 1**: public beta (a GP5 file opens and plays back faithfully).
-- **V1**: replace Guitar Pro.
+- **V1**: a full replacement for existing tab editors.
 - **Milestone 2**: parity with GP8.
-- **V2**: do better than Guitar Pro.
+- **V2**: go beyond existing editors.
 
 The progress of each feature in the code is in [FEATURES.md](FEATURES.md).

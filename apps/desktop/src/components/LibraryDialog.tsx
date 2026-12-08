@@ -102,7 +102,7 @@ export function LibraryDialog() {
       {items && items.length === 0 ? (
         <div className="lib-empty">
           <p><strong>{tl('Aucun morceau pour l’instant.')}</strong></p>
-          <p>{tl('Écrivez quelques notes : le morceau apparaîtra ici tout seul. Vous pouvez aussi importer un fichier Guitar Pro, MIDI, MusicXML ou une tablature texte.')}</p>
+          <p>{tl('Écrivez quelques notes : le morceau apparaîtra ici tout seul. Vous pouvez aussi importer un fichier GP, MIDI, MusicXML ou une tablature texte.')}</p>
         </div>
       ) : shown.length === 0 && items ? (
         <p className="muted">{tl('Aucun morceau ne correspond.')}</p>
