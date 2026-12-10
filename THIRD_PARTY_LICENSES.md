@@ -9,10 +9,7 @@ Guitar Lab is published under **AGPL-3.0-or-later** (see `LICENSE`). It bundles 
 | [alphaTab](https://alphatab.net) (`@coderline/alphatab`) | Score rendering, playback, synthesizer | MPL-2.0 |
 | Bravura (Steinberg Media Technologies GmbH) | Music notation font (SMuFL) | SIL OFL 1.1 — `apps/desktop/public/font/Bravura-OFL.txt` |
 | Atkinson Hyperlegible Next (Braille Institute) | Interface font | SIL OFL 1.1 — `apps/desktop/public/font/AtkinsonHyperlegibleNext-OFL.txt` |
-| SONiVOX GM (Sonic Network Inc.) | Sound bank (all instruments) | Apache-2.0 — `apps/desktop/public/soundfont/LICENSE` |
-| MuseScore General / "MS Basic" (MuseScore, from `@jean-is/sounds`) | Optional realistic instruments, loaded per instrument on demand | MIT — `apps/desktop/public/soundfont/msbasic/LICENSE.txt` (includes the notices of Frank Wen, Michael Cowgill, S. Christian Collins, Ethan Winer and Michael Schorsch) |
-
-Note: the `sonivox.sf2` file is a SoundFont conversion of Android's SONiVOX EAS synthesizer, made by a third party (see `apps/desktop/public/soundfont/README.md`). The original EAS code is under Apache-2.0, but the exact provenance of this conversion is not documented. To be re-checked before any commercial use.
+| MuseScore General / "MS Basic" (MuseScore, from `@jean-is/sounds`) | Sound bank (all instruments and drums), one file per instrument loaded on demand | MIT — `apps/desktop/public/soundfont/msbasic/LICENSE.txt` (includes the notices of Frank Wen, Michael Cowgill, S. Christian Collins, Ethan Winer and Michael Schorsch) |
 
 ## JavaScript libraries
 

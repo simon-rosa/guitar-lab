@@ -17,7 +17,7 @@ export interface SoundBank {
   programs: number[];
 }
 
-export const DEFAULT_SOUNDFONT = 'sonivox.sf2';
+export const DEFAULT_SOUNDFONT = 'msbasic/steel-string-guitar.4c1e3f8e096b.sf3';
 
 export function installSoundBank(_bank: SoundBank): Promise<void> {
   return notImplemented('realistic-sounds');

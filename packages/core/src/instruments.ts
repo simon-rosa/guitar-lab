@@ -131,7 +131,7 @@ export const KEYS_TONES: InstrumentTone[] = [
   { program: 18, name: tl('Orgue rock'), hint: tl('Orgue saturé') },
 ];
 
-/** Un seul kit de batterie : la banque SONiVOX n'en propose pas d'autre. */
+/** Un seul kit de batterie : la banque MuseScore n'en propose pas d'autre. */
 export const DRUM_KITS: InstrumentTone[] = [{ program: 0, name: tl('Standard'), hint: tl('Batterie acoustique') }];
 
 export function tonesFor(kind: InstrumentKind): InstrumentTone[] {

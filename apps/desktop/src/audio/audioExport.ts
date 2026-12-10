@@ -10,7 +10,7 @@
 import * as alphaTab from '@coderline/alphatab';
 import type { Song } from '@guitar-lab/core';
 import { buildEffects } from './fx';
-import { DEFAULT_TRACK_VOLUME, player } from './player';
+import { DEFAULT_TRACK_VOLUME, instrumentGain, player } from './player';
 import { DEFAULT_REVERB, reverbConfig, setExportReverb } from './synthReverb';
 import { tl } from '@guitar-lab/core';
 
@@ -52,7 +52,7 @@ export async function renderSong(opts: RenderOptions): Promise<RenderedAudio> {
   const anySolo = song.tracks.some((t) => t.solo);
   song.tracks.forEach((t, i) => {
     const silent = t.mute || (anySolo && !t.solo);
-    options.trackVolume.set(i, silent ? 0 : t.volume / DEFAULT_TRACK_VOLUME);
+    options.trackVolume.set(i, silent ? 0 : (t.volume / DEFAULT_TRACK_VOLUME) * instrumentGain(t));
   });
   setExportReverb(reverbConfig(song.reverb ?? DEFAULT_REVERB, song.reverbType ?? 'hall', song, player.score, opts.reverb));
   let exporter: Awaited<ReturnType<typeof api.exportAudio>>;

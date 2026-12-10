@@ -8,7 +8,13 @@ import { pitchName } from '../pitch';
 import { barCapacityTicks, ticksToDurations, tupletDenominator } from '../timing';
 import { tl } from '../i18n';
 
-const q = (s: string) => `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+/**
+ * Chaîne alphaTex entre guillemets. Les caractères de contrôle (et les sauts de ligne Unicode) font échouer
+ * l'analyse de tout le morceau : on les remplace par une espace, quel que soit l'auteur du texte
+ * (fichier ouvert, co-rédaction, collage).
+ */
+// eslint-disable-next-line no-control-regex
+const q = (s: string) => `"${s.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ').replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 
 const LEFT_FINGER: Record<string, number> = { T: 1, '1': 2, '2': 3, '3': 4, '4': 5 };
 const RIGHT_FINGER: Record<string, number> = { p: 1, i: 2, m: 3, a: 4, c: 5 };

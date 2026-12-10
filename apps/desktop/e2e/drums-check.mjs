@@ -1,4 +1,4 @@
-// Batterie avec la seule banque SONiVOX : la piste joue et produit du son, quel que soit le programme enregistré.
+// Batterie (banque MuseScore) : la piste joue et produit du son, quel que soit le programme enregistré.
 import { chromium } from 'playwright';
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage({ locale: 'fr-FR', viewport: { width: 1366, height: 900 } });

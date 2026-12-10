@@ -378,13 +378,15 @@ export function selectTrack(s: EditorState, track: number): EditorState {
 // ---------------------------------------------------------------- mesures
 
 export function insertBarAfter(s: EditorState, barIndex: number, count = 1): EditorState {
-  return withSong(s, (song) => {
+  const st = withSong(s, (song) => {
     const ref = song.masterBars[barIndex];
     for (let k = 0; k < count; k++) {
       song.masterBars.splice(barIndex + 1, 0, createMasterBar(ref as MasterBar));
       for (const t of song.tracks) t.bars.splice(barIndex + 1, 0, createBar());
     }
   });
+  // Le curseur suit son contenu quand on insère avant sa mesure.
+  return barIndex < s.cursor.bar ? setCursor(st, { bar: s.cursor.bar + count }) : st;
 }
 
 /**
@@ -493,7 +495,8 @@ export function insertBarBefore(s: EditorState, barIndex: number): EditorState {
     song.masterBars.splice(barIndex, 0, createMasterBar(song.masterBars[barIndex] as MasterBar));
     for (const t of song.tracks) t.bars.splice(barIndex, 0, createBar());
   });
-  return st;
+  // Le curseur se place sur la mesure vide créée (son ancien temps n'y existerait pas).
+  return setCursor(st, { bar: barIndex, beat: 0 });
 }
 
 export function deleteBars(s: EditorState, from: number, to = from): EditorState {

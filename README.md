@@ -6,7 +6,7 @@ A tab and score editor for guitarists, bassists and professional musicians. It a
 
 - **Desktop**: Tauri 2 (Rust), on Windows, macOS and Linux.
 - **Web**: the same interface runs in the browser.
-- **Rendering and playback**: [alphaTab](https://alphatab.net) (MPL-2.0), Bravura font, SONiVOX SoundFont, MuseScore General instruments (MIT).
+- **Rendering and playback**: [alphaTab](https://alphatab.net) (MPL-2.0), Bravura font, MuseScore General instruments (MIT).
 - **Home-made effects**: per-track amp and reverb, computed inside alphaTab's synthesizer (see "Sound" below).
 - **Interface font**: Atkinson Hyperlegible Next (SIL OFL, licence in `apps/desktop/public/font/`).
 
@@ -62,7 +62,7 @@ The interface borrows the materials of a guitar rather than the codes of notatio
 - Durations drawn with the Bravura engraving font, line icons, readable shortcuts (`Ctrl+↑` rather than `Ctrl+ArrowUp`).
 - Ergonomics: targets of 32 px and more for frequent gestures, WCAG AA contrast checked by axe in the three themes, keyboard focus always visible, focus on the first field when a window opens, animations off if the system asks for it.
 
-### Since v0.3 (current version: 0.8.1)
+### Since v0.3 (current version: 0.8.2)
 
 **Writing**
 - Compact fret picker (a bar under the staff), opened on click, on double-click or never.
@@ -108,7 +108,7 @@ The interface borrows the materials of a guitar rather than the codes of notatio
 
 ## Sound
 
-- **Sounds**: SONiVOX bank (Apache-2.0) as the base, plus optional more realistic MuseScore General instruments (MIT, Tools menu → "MuseScore instruments"), loaded per instrument as a song needs them; orchestral strings stay on the base bank; a safeguard flags when playback stays silent. The "Synth" track type, electric pianos and organs use this bank's General MIDI programs. Drums have a single kit (Standard).
+- **Sounds**: MuseScore General instruments (MIT), one file per instrument loaded as a song needs it (all 128 General MIDI programs and the drum kit, including orchestral strings in the desktop app); instrument levels are matched to each other (`e2e/sound-levels.mjs` measures them); the SoundFont containers are normalised by `scripts/fix-soundfont-padding.mjs` (alphaTab otherwise reads no instrument at all from files with an odd-sized chunk); a safeguard flags when playback stays silent. The "Synth" track type, electric pianos and organs use General MIDI programs of this bank. Drums have a single kit (Standard).
 - **Amp per track** (Tracks panel → Amp): Clean, Crunch, Lead, Metal, with a Gain knob. Equalised preamp, 4× oversampled saturation, noise gate, tone stack, simulated cabinet; volume matched from one amp to another. With an amp, start from the "Clean electric" sound.
 - **Reverb**: room chosen at the bottom of the screen (Room, Studio, Hall, Large hall — 80s ballad, Cathedral) and overall amount; each track sets its own share (Tracks panel → Reverb). 8-line delay network with pre-delay and early reflections; the tail dies out completely at the end of exports.
 - **How it is made**: alphaTab's synthesizer mixes all the notes into a single buffer. `apps/desktop/vite/alphatabPatch.ts` modifies it at build time to render each track in its own bus (engine in `vite/glReverb.js`); each replacement checks the original code, so an incompatible alphaTab update fails the build instead of silently cutting the effects. Application-side settings: `apps/desktop/src/audio/synthReverb.ts`.

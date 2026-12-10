@@ -97,7 +97,7 @@ export const FEATURES: Feature[] = [
   f(AU, 'MVP', 'done', 'mixer', tl('Mixeur volume / pan / solo / mute'), 'apps/desktop/src/components/TrackPanel.tsx'),
   f(AU, 'MVP', 'done', 'metronome', tl('Métronome et décompte'), 'apps/desktop/src/components/Transport.tsx'),
   f(AU, 'V1', 'partial', 'technique-playback', tl('Rendu audio des techniques'), 'apps/desktop/src/audio/player.ts', tl('Assuré par le synthé alphaTab')),
-  f(AU, 'V1', 'partial', 'realistic-sounds', tl('Banque de sons échantillonnés'), 'apps/desktop/src/audio/player.ts', tl('banque SONiVOX seule (aucune banque tierce dont la provenance est incertaine) ; banques haut de gamme à faire')),
+  f(AU, 'V1', 'partial', 'realistic-sounds', tl('Banque de sons échantillonnés'), 'apps/desktop/src/audio/player.ts', tl('instruments MuseScore General (MIT), un fichier par instrument chargé à la demande ; banques haut de gamme à faire')),
   f(AU, 'V1', 'partial', 'amp-sim', tl('Amplis et effets'), 'apps/desktop/vite/glReverb.js', tl('Ampli par piste (Clean, Crunch, Lead, Métal + gain), réverbération par piste (5 salles) ; pédales et égaliseur réglable à faire')),
   f(AU, 'V1', 'skeleton', 'humanize', tl('Humanisation'), 'packages/features/src/audio/humanize.ts'),
   f(AU, 'V1', 'skeleton', 'low-latency', tl('Audio basse latence ASIO / CoreAudio'), 'apps/desktop/src-tauri/src/audio/mod.rs'),

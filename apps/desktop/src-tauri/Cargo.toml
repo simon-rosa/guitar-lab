@@ -1,6 +1,6 @@
 [package]
 name = "guitar-lab"
-version = "0.8.1"
+version = "0.8.2"
 description = "Guitar Lab — éditeur de tablatures et partitions"
 authors = ["Simon Rosa"]
 license = "AGPL-3.0-or-later"

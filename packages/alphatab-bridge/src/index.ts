@@ -13,6 +13,7 @@ import {
   songToAlphaTex,
   TRACK_COLORS,
   uid,
+  validateSong,
   type Bar,
   type Beat,
   type Cursor,
@@ -329,7 +330,14 @@ export function fromAlphaTabScore(score: ATScore): Song {
 /** Import d'un fichier binaire ou texte reconnu par alphaTab (GP3-8, MusicXML, CAP). */
 export function importScoreFile(bytes: Uint8Array, settings: alphaTab.Settings = new alphaTab.Settings()): Song {
   const score = alphaTab.importer.ScoreLoader.loadScoreFromBytes(bytes, settings);
-  return fromAlphaTabScore(score);
+  const song = fromAlphaTabScore(score);
+  // Même garde-fou que pour le format natif : un fichier fabriqué ne doit pas produire un morceau hors limites.
+  try {
+    validateSong(song);
+  } catch (e) {
+    throw new Error(tl('Fichier refusé : {0}', [(e as Error).message]));
+  }
+  return song;
 }
 
 /** Export GP 7/8 (.gp). */

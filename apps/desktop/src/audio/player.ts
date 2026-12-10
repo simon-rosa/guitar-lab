@@ -1,7 +1,7 @@
 /**
  * Moteur de rendu et de lecture, adossé à alphaTab.
  * Un seul AlphaTabApi pour toute l'application : il dessine la partition
- * (Song → alphaTex → Score) et joue le MIDI généré avec la banque SONiVOX.
+ * (Song → alphaTex → Score) et joue le MIDI généré avec les instruments MuseScore (MS Basic, MIT).
  */
 import * as alphaTab from '@coderline/alphatab';
 import { AlphaTexError, cursorFromAlphaTabBeat, findAlphaTabBeat, playWrittenLength, stringFromAlphaTabNote, toAlphaTabScore } from '@guitar-lab/alphatab-bridge';
@@ -11,24 +11,13 @@ import { isPreview } from '../app/platform';
 import { bypassEffects, effectsBypassed, installOutputEffects, outputLevels } from './fx';
 import { DEFAULT_REVERB, reverbConfig, sendReverb } from './synthReverb';
 import { tl } from '@guitar-lab/core';
-import { MSBASIC_DRUMS_FILE, MSBASIC_FILES, MSBASIC_PROGRAM_FILE } from './msBasic';
+import { MSBASIC_DRUMS_FILE, MSBASIC_DRUMS_GAIN, MSBASIC_FILES, MSBASIC_PROGRAM_FILE, MSBASIC_PROGRAM_GAIN } from './msBasic';
 
 installOutputEffects();
 
-/** Choix de l'utilisateur : rester sur la banque de base (SONiVOX) sans instruments MuseScore. */
-const BASIC_ONLY_KEY = 'guitar-lab:basic-sounds';
-export function basicSoundsOnly(): boolean {
-  try {
-    return localStorage.getItem(BASIC_ONLY_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-export function setBasicSoundsOnly(on: boolean) {
-  try {
-    localStorage.setItem(BASIC_ONLY_KEY, on ? '1' : '0');
-  } catch { /* stockage indisponible */ }
-}
+/** Fichier chargé en premier (guitare acoustique) : il sert de base, les autres instruments s'y ajoutent à la demande. */
+const BASE_BANK = MSBASIC_PROGRAM_FILE[25];
+const BASE_PATH = `soundfont/msbasic/${MSBASIC_FILES[BASE_BANK]}`;
 
 /** Banque SoundFont complète et intacte : en-tête RIFF « sfbk » et taille exacte. */
 function isValidBank(b: Uint8Array): boolean {
@@ -86,6 +75,11 @@ const MIXER_KEYS = new Set(['volume', 'mute', 'solo', 'reverb', 'amp', 'ampGain'
 export const DEFAULT_TRACK_VOLUME = 0.8;
 const BASE_TRACK_VOLUME = Math.round(DEFAULT_TRACK_VOLUME * 16);
 
+/** Coefficient qui égalise le niveau de l'instrument de la piste avec celui des autres (voir MSBASIC_PROGRAM_GAIN). */
+export function instrumentGain(t: { kind: string; program: number }): number {
+  return t.kind === 'drums' ? MSBASIC_DRUMS_GAIN : MSBASIC_PROGRAM_GAIN[t.program] ?? 1;
+}
+
 /** Vrai si seuls les réglages de mixage diffèrent (immer garde l'identité du reste). */
 function onlyMixerChanged(a: Song, b: Song): boolean {
   if (a.meta !== b.meta || a.masterBars !== b.masterBars || a.tempo !== b.tempo || a.tracks.length !== b.tracks.length) return false;
@@ -142,7 +136,7 @@ class Player {
     settings.core.logLevel = alphaTab.LogLevel.Warning;
     settings.player.playerMode = alphaTab.PlayerMode.EnabledSynthesizer;
     // L'aperçu en ligne ne sert pas les .sf2 : la banque y est livrée en base64 (.txt) et décodée ici.
-    if (!isPreview()) settings.player.soundFont = new URL('soundfont/sonivox.sf2', document.baseURI).href;
+    if (!isPreview()) settings.player.soundFont = new URL(BASE_PATH, document.baseURI).href;
     settings.player.scrollElement = scrollElement;
     // Défilement pendant la lecture : on garde visible la rangée au-dessus de la ligne
     // (compte des temps, poignées ⠿ de déplacement des mesures).
@@ -169,6 +163,7 @@ class Player {
       this.soundStatus.loadedEvents++;
       if (this.soundStatus.loadedEvents === 1) {
         this.soundStatus.base = tl('chargée');
+        this.soundStatus.musescore.push(MSBASIC_FILES[BASE_BANK].split('.')[0]);
         if (this.lastSong) this.ensureMsBanks(this.lastSong);
       }
       window.dispatchEvent(new CustomEvent('guitarlab:sounds-ready'));
@@ -247,23 +242,23 @@ class Player {
 
   private async loadPreviewSoundFont(api: Api) {
     try {
-      api.loadSoundFont(await fetchBank('soundfont/sonivox.sf2'), false);
+      api.loadSoundFont(await fetchBank(BASE_PATH), false);
     } catch (e) {
       useApp.getState().notify(tl('Sons indisponibles : {0}', [(e as Error).message]), 'error');
     }
   }
 
   /** Fichiers MuseScore déjà demandés (index dans MSBASIC_FILES), pour ne les charger qu'une fois. */
-  private msRequested = new Set<number>();
+  private msRequested = new Set<number>([BASE_BANK]);
 
   /**
-   * Ajoute par-dessus la banque de base les instruments MuseScore (MS Basic) utilisés par le morceau :
-   * un petit fichier par groupe d'instruments, chargé seulement quand une piste en a besoin.
-   * Un fichier absent (aperçu web, cordes d'orchestre) laisse simplement jouer la banque de base.
+   * Ajoute à la banque de base les instruments MuseScore (MS Basic) utilisés par le morceau :
+   * un fichier par groupe d'instruments, chargé seulement quand une piste en a besoin.
+   * Dans l'aperçu web, les trois fichiers de cordes d'orchestre (trop lourds) ne sont pas servis.
    */
   private ensureMsBanks(song: Song) {
     const api = this.api;
-    if (!api || !this.audio || this.soundStatus.loadedEvents === 0 || basicSoundsOnly()) return;
+    if (!api || !this.audio || this.soundStatus.loadedEvents === 0 ) return;
     const wanted = new Set<number>();
     for (const t of song.tracks) wanted.add(t.kind === 'drums' ? MSBASIC_DRUMS_FILE : MSBASIC_PROGRAM_FILE[t.program] ?? -1);
     const missing = [...wanted].filter((i) => i >= 0 && !this.msRequested.has(i));
@@ -287,11 +282,6 @@ class Player {
         } else this.soundStatus.musescoreMissing.push(MSBASIC_FILES[i].split('.')[0]);
       }
     });
-  }
-
-  /** Recharge les instruments du morceau ouvert (après réactivation des sons MuseScore). */
-  refreshSounds() {
-    if (this.lastSong) this.ensureMsBanks(this.lastSong);
   }
 
   /** État du chargement des sons, pour le diagnostic. */
@@ -530,7 +520,7 @@ class Player {
       pi.balance = Math.round((t.pan + 1) * 8);
       pi.isMute = t.mute;
       pi.isSolo = t.solo;
-      // Un seul kit de batterie (standard) : la banque SONiVOX n'en a pas d'autre.
+      // Un seul kit de batterie (standard) : la banque MuseScore n'en a pas d'autre.
       pi.program = t.kind === 'drums' ? 0 : t.program;
     });
   }
@@ -563,7 +553,7 @@ class Player {
       if (!at) return;
       this.api!.changeTrackMute([at], t.mute);
       this.api!.changeTrackSolo([at], t.solo);
-      this.api!.changeTrackVolume([at], t.volume / DEFAULT_TRACK_VOLUME);
+      this.api!.changeTrackVolume([at], (t.volume / DEFAULT_TRACK_VOLUME) * instrumentGain(t));
     });
   }
 

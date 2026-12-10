@@ -69,7 +69,7 @@
 | MVP | Volume / pan / solo / mute mixer | ✅ Done | `apps/desktop/src/components/TrackPanel.tsx` |  |
 | MVP | Metronome and count-in | ✅ Done | `apps/desktop/src/components/Transport.tsx` |  |
 | V1 | Audio rendering of techniques | 🟡 Partial | `apps/desktop/src/audio/player.ts` | Provided by the alphaTab synthesizer |
-| V1 | Sampled sound bank | 🟡 Partial | `apps/desktop/src/audio/player.ts` | SONiVOX bank only (no third-party bank of uncertain origin); high-end banks to do |
+| V1 | Sampled sound bank | 🟡 Partial | `apps/desktop/src/audio/player.ts` | MuseScore General instruments (MIT), one file per instrument loaded on demand; high-end banks to do |
 | V1 | Amps and effects | 🟡 Partial | `apps/desktop/vite/glReverb.js` | Amp per track (Clean, Crunch, Lead, Metal + gain), reverb per track (5 rooms); pedals and adjustable equaliser to do |
 | V1 | Humanisation | ⬜ Skeleton | `packages/features/src/audio/humanize.ts` |  |
 | V1 | Low-latency ASIO / CoreAudio audio | ⬜ Skeleton | `apps/desktop/src-tauri/src/audio/mod.rs` |  |
